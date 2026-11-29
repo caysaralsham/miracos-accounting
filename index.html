@@ -1708,8 +1708,24 @@ function renderAllViews(){
   renderReceiptsTable(); // آخر وحدة: بعدها بتتعلّم أزرار «إرسال للمعمل» بكل الجداول
 }
 function scheduleRender(){ clearTimeout(renderTimer); renderTimer = setTimeout(renderAllViews, 40); }
+// عدّاد «مشروع منجز» بالصفحة الرئيسية للموقع: كل وصل أو Facture خلص تنفيذها (أو تسلّمت) بتزيد الرقم.
+// بنكتب العدد بس (بدون أسماء ولا مبالغ) بـ cesar_website/site_stats، والموقع بيقراه كل 3 ساعات.
+let _siteDoneSent = null;
+function syncSiteDoneCount(){
+  try{
+    if(!firebase.auth().currentUser) return;
+    const MADE = ['تم التنفيذ','جاهزة للاستلام','تم التسليم'];
+    const done = x => x && (x.delivered || MADE.includes(x.workStatus));
+    const n = receipts.filter(done).length + invoices.filter(i => i.docType==='facture' && !i.cancelled && done(i)).length;
+    if(n === _siteDoneSent) return;
+    _siteDoneSent = n;
+    firebase.firestore().collection('cesar_website').doc('site_stats').set({['done_' + FS_DOC]: n, updatedAt: Date.now()}, {merge:true})
+      .catch(e => { _siteDoneSent = null; console.warn('site count', e); });
+  }catch(e){ console.warn(e); }
+}
 function afterDataReady(){
   if(!allPartsLoaded()) return; // ما منعمل تنظيف ولا نسخ قبل ما توصل كل الأقسام
+  syncSiteDoneCount();
   purgeOldTrash();
   runDailyBackupIfNeeded();
   runCloudBackupIfNeeded();
