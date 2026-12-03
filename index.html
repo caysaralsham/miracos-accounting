@@ -3746,7 +3746,7 @@ function debtLateLabel(r){
 
 // خانة «موعد التسليم»: إذا الوصل «جاهز للتسليم» بيضل أزرق (مش متأخر علينا)، وبعد الموعد بيعدّ كم يوم تأخر الزبون عن الاستلام
 function deliveryCell(r, compact){
-  if(r.delivered) return '<span style="color:var(--verdigris-deep); font-weight:700;">✔ تم التسليم</span>';
+  if(r.delivered) return '<span style="color:var(--verdigris-deep); font-weight:700;">✔ تم التسليم</span>' + (Number(r.remaining) > 0.5 ? ' <span style="color:var(--danger); font-weight:800; white-space:nowrap;">— عليه دين</span>' : '');
   if(!r.ready) return daysUntilLabel(computeDeliveryDate(r));
   const due = computeDeliveryDate(r), rd = r.readyDate || '';
   const from = [due, rd].filter(Boolean).sort().pop();
@@ -3775,9 +3775,12 @@ function rcpNoMatch(r, q){
   const a = n(q); return /^\d+$/.test(a) && n(r.no)===a;
 }
 function renderReceiptsTable(){
+  try{ if(window.__syncArchive) window.__syncArchive(); }catch(e){}
   const wrap = document.getElementById('receiptsTableWrap');
   const q = (document.getElementById('customerSearch').value || '').trim();
-  let list = [...activeFactureRows().filter(r => !r.delivered).reverse(), ...receipts.filter(r => !r.delivered).reverse()];
+  // الوصل المسلَّم اللي عليه دين بيضل بالقائمة الرئيسية لحد ما يتسدّد
+  const onMain = r => !r.delivered || Number(r.remaining) > 0.5;
+  let list = [...activeFactureRows().filter(onMain).reverse(), ...receipts.filter(onMain).reverse()];
   if(q) list = list.filter(r =>
     rcpNoMatch(r, q) || dmyMatch(q, r.date) ||
     (r.name||'').includes(q) ||
@@ -8047,12 +8050,12 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
   ov.innerHTML=`<div class="topbar"><h1>🏭 الطلبيات</h1></div>
     <div class="panel"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
       <input data-q placeholder="بحث بالاسم أو الرقم أو البند أو التاريخ (20.01.2026)..." style="flex:1;min-width:180px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px">
-      <select data-f style="font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);width:auto"><option value="all">الكل</option><option value="open">الشغّالة</option><option value="بدون تنفيذ">⚪ بدون تنفيذ</option><option value="قيد التنفيذ">🟠 قيد التنفيذ</option><option value="تم التنفيذ">🟢 تم التنفيذ</option><option value="جاهزة للاستلام">🔵 جاهزة للاستلام</option><option value="تم التسليم">✅ تم التسليم</option><option value="late">🔴 تأخر الزبون بالاستلام</option></select><button type="button" class="btn btn-sm" data-pall title="كل الطلبيات اللي بدون تنفيذ وقيد التنفيذ، مع الرسومات، بورقة وحدة للمعمل">🖨️ طباعة الطلبيات للمعمل</button></div>
+      <select data-f style="font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);width:auto"><option value="all">الكل</option><option value="open">الشغّالة</option><option value="بدون تنفيذ">⚪ بدون تنفيذ</option><option value="قيد التنفيذ">🟠 قيد التنفيذ</option><option value="تم التنفيذ">🟢 تم التنفيذ</option><option value="جاهزة للاستلام">🔵 جاهزة للاستلام</option><option value="تم التسليم">✅ تم التسليم</option><option value="late">🔴 تأخر الزبون بالاستلام</option><option value="archive">📦 الأرشيف</option></select><button type="button" class="btn btn-sm" data-pall title="كل الطلبيات اللي بدون تنفيذ وقيد التنفيذ، مع الرسومات، بورقة وحدة للمعمل">🖨️ طباعة الطلبيات للمعمل</button></div>
       <div style="font-size:12px;color:var(--text-dim);margin-bottom:10px">مشتركة بين المعرض والمعمل، بلا أسعار ولا دفعات. أي تعديل بيوصل إشعار للطرف التاني.</div>
       <div data-list></div><input type="file" accept="image/*" data-photo hidden></div>`;
   {const lv=document.getElementById('view-settings');(lv?lv.parentElement:document.body).appendChild(ov)}
   function render(){
-    const fl=jobs.filter(j=>filter==='all'||(filter==='open'&&j.status!=='تم التسليم')||(filter==='late'&&pickupLate(j))||j.status===filter)
+    const fl=jobs.filter(j=>filter==='archive'?!!j.archived:(!j.archived&&(filter==='all'||(filter==='open'&&j.status!=='تم التسليم')||(filter==='late'&&pickupLate(j))||j.status===filter)))
       .filter(j=>!q||dmyMatch(q,j.due)||dmyMatch(q,j.at?localDate(new Date(j.at)):'')||(ordNo(j)+' '+j.cust.name+' '+j.cust.phone+' '+lines(j)+' '+(j.note||'')).toLowerCase().includes(q));
     const rk=j=>{const i=ST.indexOf(j.status);return i<0?0:i};const list=fl.slice().sort((a,b)=>(rk(a)-rk(b))||((isUnseen(b)||freshIds.has(b.id))-(isUnseen(a)||freshIds.has(a.id)))||b.at-a.at);
     const keepOld=cardTop();
@@ -8155,6 +8158,23 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
     const ok=await osave(a=>a.map(x=>x.id===id?stamp({...x,...dates(x),status:v,seen:{...(x.seen||{}),[ME]:now}},'الحالة: '+v):x));
     if(ok){jobs=jobs.map(x=>x.id===id?{...x,status:v}:x);window.__ordersJobs=jobs}return ok}
   window.__setJobStatus=setJobStatus;
+  // ---- أرشيف الطلبيات: الوصل/الـ Facture «تم التسليم» وما عليه دين → الطلبية بتنتقل للأرشيف لحالها (ما بتنحذف).
+  // إذا رجع عليه دين (دفعة انمسحت أو تعديل) بترجع للقائمة. طلبية بلا وصل مربوط: بتتأرشف لما تصير «تم التسليم».
+  function rowOfJob(j){
+    if(j.invId){const inv=(invoices||[]).find(i=>i.id===j.invId&&i.docType==='facture'&&!i.cancelled);return inv?factureAsRow(inv):null}
+    if(j.rcpId)return receipts.find(r=>r.id===j.rcpId)||null;
+    if(j.rcpNo)return receipts.find(r=>String(r.no)===String(j.rcpNo)&&(r.name||'')===(j.cust.name||'@@'))||null;
+    return null}
+  const archWanted=j=>{const r=rowOfJob(j);return r?(!!r.delivered&&!(Number(r.remaining)>0.5)):j.status==='تم التسليم'};
+  let archBusy=false,archT=0;
+  async function syncArchive(){if(ME!=='main'||archBusy||!jobs.length||typeof receipts==='undefined')return;
+    const ch={};jobs.forEach(j=>{const w=archWanted(j);if(w!==!!j.archived)ch[j.id]=w});
+    const ids=Object.keys(ch);if(!ids.length)return;archBusy=true;
+    try{const now=Date.now();const ok=await osave(a=>a.map(x=>x.id in ch?{...x,archived:ch[x.id],archivedAt:ch[x.id]?now:null}:x),false);
+      if(ok){jobs=jobs.map(x=>x.id in ch?{...x,archived:ch[x.id]}:x);window.__ordersJobs=jobs;updBadges();if(ov.classList.contains('active'))render()}}
+    finally{archBusy=false}}
+  window.__syncArchive=()=>{clearTimeout(archT);archT=setTimeout(syncArchive,800)};
+  if(/^(127\.0\.0\.1|localhost)$/.test(location.hostname))window.__archWantedTest=j=>archWanted({items:[],cust:{},...j}); // للاختبارات المحلية فقط
   window.__jobForRow=r=>{if(ME!=='main'||!r)return null;
     if(r._inv)return jobs.find(x=>x.invId&&x.invId===r.id)||null;
     return jobs.find(x=>x.rcpId&&x.rcpId===r.id)||jobs.find(x=>!x.rcpId&&x.rcpNo&&String(x.rcpNo)===String(r.no)&&(x.cust.name||'@@')===(r.name||''))||null};

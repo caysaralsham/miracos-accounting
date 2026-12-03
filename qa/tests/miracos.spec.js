@@ -946,7 +946,8 @@ test('الـ Facture بتطلع مع الزبائن والوصولات (TTC)، �
   expect(num(r.rep.inv)).toBe(1190000); expect(num(r.rep.due)).toBe(1000000);
   expect(r.wrapShown).toBe(true); expect(r.fxDelivered).toBe(true);
   expect(r.deliv).toContain('اللجنة الدينية'); expect(r.ddue).toContain('اللجنة الدينية');
-  expect(r.rcpAfter).not.toContain('اللجنة الدينية');
+  // مسلَّمة وعليها دين (1.000.000) → بتضل بالقائمة الرئيسية لحد ما تتسدّد
+  expect(r.rcpAfter).toContain('اللجنة الدينية'); expect(r.rcpAfter).toContain('عليه دين');
   expect(r.fcCancelled).toBe(true);
 });
 
@@ -1069,7 +1070,8 @@ test('حالة العمل: عمود بالزبائن والوصولات بحال
   expect(r.before).toEqual({ w1: 'بدون تنفيذ', w2: 'جاهزة للاستلام', wf: 'بدون تنفيذ' });
   expect(r.menuItems).toEqual(['بدون تنفيذ', 'قيد التنفيذ', 'تم التنفيذ', 'جاهزة للاستلام', 'تم التسليم']);
   expect(r.afterRun).toEqual({ st: 'قيد التنفيذ', log: 1, chip: 'قيد التنفيذ' });
-  expect(r.delivered).toEqual({ d: true, dd: true, ready: false, gone: true });
+  // عليه دين (الباقي 1) → بيضل بالقائمة الرئيسية مع «عليه دين»
+  expect(r.delivered).toEqual({ d: true, dd: true, ready: false, gone: false });
   expect(r.wf).toEqual({ ready: true, st: 'جاهزة للاستلام' });
   expect(r.formVal).toBe('قيد التنفيذ');
   expect(r.boxes).toEqual({ ready: true, deliv: false });
@@ -1508,4 +1510,41 @@ test('طباعة الطلبيات للمعمل: بدون تنفيذ وقيد ا�
   await pop.emulateMedia({ media: 'print' });
   const pdf = await pop.pdf({ preferCSSPageSize: true, printBackground: true });
   expect((pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length).toBe(1);
+});
+
+// ---- أرشيف الطلبيات، والوصل المسلَّم اللي عليه دين ----
+test('الوصل «تم التسليم» وعليه دين بيضل بالقائمة الرئيسية، والمسدَّد بينتقل لـ«تم تسليمهم»', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    receipts.push({ id: 'd1', no: 901, name: 'مسلّم عليه دين', delivered: true, deliveredDate: '2026-11-01', total: 100000, remaining: 40000, items: [], payments: [] });
+    receipts.push({ id: 'd2', no: 902, name: 'مسلّم ومسدّد', delivered: true, deliveredDate: '2026-11-01', total: 100000, remaining: 0, items: [], payments: [] });
+    receipts.push({ id: 'd3', no: 903, name: 'لسا ما تسلّم', delivered: false, total: 50000, remaining: 50000, items: [], payments: [] });
+    renderReceiptsTable();
+    return document.getElementById('receiptsTableWrap').innerText;
+  });
+  expect(r).toContain('مسلّم عليه دين');
+  expect(r).toContain('عليه دين');
+  expect(r).toContain('لسا ما تسلّم');
+  expect(r).not.toContain('مسلّم ومسدّد');
+});
+
+test('أرشيف الطلبيات: تسليم بلا دين = أرشيف، تسليم مع دين = بتضل، والأرشيف ظاهر بفلتر «الأرشيف» بس', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    receipts.push({ id: 'r1', no: 911, name: 'أ', delivered: true, total: 100, remaining: 0, items: [], payments: [] });
+    receipts.push({ id: 'r2', no: 912, name: 'ب', delivered: true, total: 100, remaining: 30, items: [], payments: [] });
+    receipts.push({ id: 'r3', no: 913, name: 'ج', delivered: false, total: 100, remaining: 0, items: [], payments: [] });
+    const w = window.__archWantedTest;
+    const wanted = [w({ rcpId: 'r1', status: 'تم التسليم' }), w({ rcpId: 'r2', status: 'تم التسليم' }), w({ rcpId: 'r3', status: 'تم التنفيذ' }), w({ status: 'تم التسليم' }), w({ status: 'قيد التنفيذ' })];
+    const all = window.__fjobsTest([
+      { id: 'x1', no: 1, status: 'تم التسليم', at: 1, archived: true },
+      { id: 'x2', no: 2, status: 'قيد التنفيذ', at: 2 },
+    ]);
+    const sel = document.querySelector('#view-fjobs select[data-f]');
+    sel.value = 'archive'; sel.dispatchEvent(new Event('change', { bubbles: true }));
+    const arch = [...document.querySelectorAll('#view-fjobs [data-list] b[style*="brass"]')].map(b => b.textContent);
+    return { wanted, all, arch, opts: [...sel.options].map(o => o.value) };
+  });
+  expect(r.wanted).toEqual([true, false, false, true, false]);
+  expect(r.all).toEqual(['ط-002']);
+  expect(r.opts).toContain('archive');
+  expect(r.arch).toEqual(['ط-001']);
 });
