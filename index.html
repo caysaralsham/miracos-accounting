@@ -4731,12 +4731,12 @@ function convertInvoiceToReceipt(id){
     id: '',
     no: getNextReceiptNo(),
     date: localDate(),
-    duration: '',
+    duration: parseInt(inv.delay,10) || '',
     name: inv.clientName || '',
     phone: inv.clientPhone || '',
     address: inv.clientAddress || '',
-    note: `محوّل من ${inv.docType === 'facture' ? 'Facture' : (inv.docType === 'devis' ? 'Facture proforma' : 'Devis')} رقم ${inv.no}`,
-    items: (inv.items||[]).map(it=>({qty: it.qty, desc: it.desc, price: it.price, amount: it.amount, ...(it.measType ? {measType: it.measType} : {}), ...(it.draws && it.draws.length ? {draws: it.draws} : {})})),
+    note: [inv.note||'', `محوّل من ${inv.docType === 'facture' ? 'Facture' : (inv.docType === 'devis' ? 'Facture proforma' : 'Devis')} رقم ${inv.no}`].filter(Boolean).join('\n'),
+    items: (inv.items||[]).map(cloneItem),
     payments: carryInvoicePayments(inv)
   };
   openReceiptModal(pseudoReceipt);
@@ -5600,7 +5600,7 @@ function applyItemMeas(){
 const CONV_TARGETS = {receipt:'وصل', simple:'Devis', devis:'Facture proforma', facture:'Facture', calc:'حاسبة القياسات'};
 function cloneItem(it){
   return {qty: it.qty, desc: it.desc||'', unit: it.unit||'', price: it.price, amount: it.amount,
-    ...(it.measType ? {measType: it.measType} : {}), ...(it.draws && it.draws.length ? {draws: JSON.parse(JSON.stringify(it.draws))} : {})};
+    ...(it.measType ? {measType: it.measType} : {}), ...(it.draws && it.draws.length ? {draws: JSON.parse(JSON.stringify(it.draws))} : {}), ...(it.md ? {md: it.md} : {})};
 }
 function docFromReceipt(r){
   return {md: r.mirsamDrawing ? {...r.mirsamDrawing, dirty:false} : null, kind:'receipt', label:`وصل رقم ${r.no}`, name:r.name||'', phone:r.phone||'', address:r.address||'',
@@ -5739,7 +5739,8 @@ wireConvertMenu('btnConvReceiptEdit', 'receipt', ()=>{
     name: document.getElementById('rcpName').value.trim(), phone: document.getElementById('rcpPhone').value.trim(), address: document.getElementById('rcpAddress').value.trim(),
     delay: dur ? `${dur} يوم` : '', duration: dur, note: document.getElementById('rcpNote').value.trim(),
     items, discount: Number(document.getElementById('rcpDiscount').value)||0,
-    tables: (typeof receiptMeasTables!=='undefined' && receiptMeasTables.length) ? JSON.parse(JSON.stringify(receiptMeasTables)) : null};
+    tables: (typeof receiptMeasTables!=='undefined' && receiptMeasTables.length) ? JSON.parse(JSON.stringify(receiptMeasTables)) : null,
+    photos: window.__phSnap ? window.__phSnap('rcp') : []};
 }, ()=>{ convertingFromInvoiceId = null; document.getElementById('receiptOverlay').classList.remove('show'); });
 
 // من نافذة تعديل عرض السعر / Devis / Facture (حتى قبل الحفظ)
@@ -5756,7 +5757,10 @@ wireConvertMenu('btnConvInvoiceEdit', ()=>document.getElementById('invDocType').
   const dt = v('invDocType'), lbl = dt==='facture' ? 'Facture' : dt==='devis' ? 'Facture proforma' : 'Devis';
   return {md: window.__mdCurrent ? window.__mdCurrent('inv') : null, kind: dt, label: `${lbl} ${v('invNo')}`, name: v('invClientName').trim(), phone: v('invClientPhone').trim(), address: v('invClientAddress').trim(),
     rc: v('invClientRC'), nif: v('invClientNIF'), nis: v('invClientNIS'), delay: v('invDelay'), duration: parseInt(v('invDelay'),10)||'',
-    note: v('invNote').trim(), items, discount:0, tables:null};
+    note: v('invNote').trim(), items, discount:0, tables:null,
+    photos: window.__phSnap ? window.__phSnap('inv') : [],
+    // عرض سعر محفوظ: الدفعات بتنتقل متل التحويل من نافذة العرض
+    ...(v('invId') && invoices.some(i=>i.id===v('invId')) ? {srcInvoiceId: v('invId')} : {})};
 }, ()=>document.getElementById('invoiceOverlay').classList.remove('show'));
 
 // من الحاسبة / القياسات المحفوظة
@@ -7786,7 +7790,9 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
     return phOut(out);
   }
   window.__phCurrent=async k=>phPersist(k);
-  const phLoad=(k,doc)=>{PH[k]=(phCarry||((doc&&doc.productPhotos)||[])).map(p=>({id:p.id,caption:p.caption||'',dirty:false}));phCarry=null;phRender(k)};
+  // الصور المنقولة بالتحويل: المحفوظة بتنتقل برقمها، والجديدة (لسا ما انحفظت) بتنتقل بالصورة نفسها وبتنرفع وقت حفظ المستند الجديد
+  const phLoad=(k,doc)=>{PH[k]=(phCarry||((doc&&doc.productPhotos)||[])).filter(p=>p&&(p.id||p.img)).map(p=>({id:p.id||'',...(p.img?{img:p.img}:{}),caption:p.caption||'',dirty:!p.id}));phCarry=null;phRender(k)};
+  window.__phSnap=k=>PH[k].filter(p=>p.id||p.img).map(p=>({id:p.id||'',...(p.img?{img:p.img}:{}),caption:p.caption||''}));
   {const _o=openReceiptModal;openReceiptModal=function(r){const c=phCarry;_o(r);phCarry=c;phLoad('rcp',r)};
    const _i=openInvoiceModal;openInvoiceModal=function(v){const c=phCarry;_i(v);phCarry=c;phLoad('inv',v)};
    const _sr=buildAndSaveReceiptFromForm;buildAndSaveReceiptFromForm=async function(){window.__phSave={rcp:await phPersist('rcp')};try{return await _sr()}finally{window.__phSave=null}};
@@ -7796,7 +7802,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
    const _dr=docFromReceipt;docFromReceipt=function(r){return{..._dr(r),photos:phOut(r&&r.productPhotos)}};
    const _di=docFromInvoice;docFromInvoice=function(v){return{..._di(v),photos:phOut(v&&v.productPhotos)}};
    const _ci=convertInvoiceToReceipt;convertInvoiceToReceipt=function(id){const v=invoices.find(i=>i.id===id);phCarry=v?phOut(v.productPhotos):null;try{_ci(id)}finally{phCarry=null}};
-   const rtq=document.getElementById('btnReceiptToQuote');if(rtq)rtq.addEventListener('click',()=>{phCarry=phOut(PH.rcp.filter(p=>p.id))},true);
+   const rtq=document.getElementById('btnReceiptToQuote');if(rtq)rtq.addEventListener('click',()=>{phCarry=window.__phSnap('rcp')},true);
   }
   // ---- بالورقة: كل صورة بحدود 10×10 سم، وجنبها اسم المنتج والمقاسات والملاحظات ----
   const PH_CSS=document.createElement('style');PH_CSS.textContent=`
