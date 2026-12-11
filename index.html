@@ -768,7 +768,7 @@
 
       <div class="panel">
         <div class="panel-head">
-          <h2 style="color:var(--danger);">⚠ زبائن مستلمين البضاعة وعليهم دين</h2>
+          <h2 style="color:var(--danger);">⚠ زبائن استلموا البضاعة وعليهم دين</h2>
         </div>
         <div id="deliveredDueList"></div>
       </div>
@@ -808,7 +808,7 @@
 
       <details class="panel top-sales" id="quotesBox">
         <summary class="ts-sum"><span>عروض الأسعار <span id="quotesCount" style="font-size:13px; color:var(--text-dim);"></span></span><span class="ts-hint">اضغط للفتح</span></summary>
-        <div style="font-size:12px; color:var(--text-dim); margin:10px 0 12px;">Devis و Facture proforma — الـ Facture بتطلع فوق مع الزبائن والوصولات</div>
+        <div style="font-size:12px; color:var(--text-dim); margin:10px 0 12px;">Devis و Facture proforma — أما الـ Facture فتظهر في الأعلى مع الزبائن والوصولات</div>
         <div id="invoicesTableWrap"></div>
       </details>
     </section>
@@ -861,8 +861,8 @@
       <div class="topbar">
         <h1>حاسبة القياسات</h1>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button type="button" class="btn btn-sm" id="btnBlankMeasSheet" title="ورقة فاضية للطباعة: بتاخدها عالموقع وبتكتب القياسات بإيدك قبل التنفيذ">🖨 ورقة قياس فاضية — متر مربع (30 سطر)</button>
-          <button type="button" class="btn btn-sm" id="btnBlankMeasSheetMl" title="ورقة فاضية للطباعة: بتاخدها عالموقع وبتكتب القياسات بإيدك قبل التنفيذ">🖨 ورقة قياس فاضية — متر طول (30 سطر)</button>
+          <button type="button" class="btn btn-sm" id="btnBlankMeasSheet" title="ورقة فارغة للطباعة: تأخذها إلى الموقع وتكتب القياسات بيدك قبل التنفيذ">🖨 ورقة قياس فاضية — متر مربع (30 سطر)</button>
+          <button type="button" class="btn btn-sm" id="btnBlankMeasSheetMl" title="ورقة فارغة للطباعة: تأخذها إلى الموقع وتكتب القياسات بيدك قبل التنفيذ">🖨 ورقة قياس فاضية — متر طول (30 سطر)</button>
         </div>
       </div>
 
@@ -893,7 +893,7 @@
           <label>اروندي (نص القطر) <input data-es="ar" inputmode="decimal"> سم</label>
           <label>شطفة <input data-es="ch" inputmode="decimal"> سم</label>
           <label>ميلان الشطفة <input data-es="ang" inputmode="decimal"> °</label>
-          <span style="font-size:12px;">— اختار، بعدين اكبس على الأضلاع بالرسمة</span>
+          <span style="font-size:12px;">— اختر، ثم اضغط على الأضلاع في الرسمة</span>
         </div>
 
         <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
@@ -968,12 +968,12 @@
         <div class="panel-head">
           <h2>سجل الدفعات (تاريخي)</h2>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn btn-ghost btn-sm" id="btnPaymentAudit" title="فحص كامل للدفعات بكل الوصولات وعروض الأسعار والفواتير والسجل — قراءة فقط، ما بيعدّل شي">🧾 تقرير الدفعات المشكوك فيها</button>
+            <button class="btn btn-ghost btn-sm" id="btnPaymentAudit" title="فحص كامل للدفعات في كل الوصولات وعروض الأسعار والفواتير والسجل — قراءة فقط، لا يعدّل شيئًا">🧾 تقرير الدفعات المشكوك فيها</button>
             <button class="btn btn-ghost btn-sm" id="btnReconcilePayments" title="يصحّح السجل حتى يطابق الدفعات الموجودة فعلاً بالوصولات والفواتير">🔎 مطابقة مع الوصولات</button>
             <button class="btn btn-primary btn-sm" id="btnPrintPaymentHistory">طباعة السجل</button>
           </div>
         </div>
-        <p style="font-size:12.5px; color:var(--text-dim); margin-top:0;">السجل هون مرآة للزبائن والوصولات والفواتير: أي دفعة بتنضاف أو بتتعدّل أو بتنحذف هونيك بتتحدّث هون تلقائيًا، وحذف دفعة من هون بيحذفها من الوصل كمان.</p>
+        <p style="font-size:12.5px; color:var(--text-dim); margin-top:0;">السجل هنا مرآة للزبائن والوصولات والفواتير: أي دفعة تُضاف أو تُعدَّل أو تُحذف هناك تتحدّث هنا تلقائيًا، وحذف دفعة من هنا يحذفها من الوصل أيضًا.</p>
         <div class="grid2" style="margin-bottom:10px;">
           <div class="search-box" style="max-width:none;">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
@@ -1055,7 +1055,7 @@
           <span id="fbStatusBadge" class="tag tag-due">غير متصل</span>
         </div>
         <p style="font-size:12.5px; color:var(--text-dim); margin-top:0; line-height:1.9;">
-          هذا يجعل بياناتك (الزبائن، الوصولات، المصاريف) محفوظة على السحابة، فتقدر تفتح نفس البيانات من الهاتف والكمبيوتر بنفس الوقت.<br>
+          هذا يجعل بياناتك (الزبائن، الوصولات، المصاريف) محفوظة على السحابة، فتستطيع فتح البيانات نفسها من الهاتف والحاسوب في الوقت نفسه.<br>
           <b>خطوات الحصول على المفاتيح:</b><br>
           1) روح لـ <b>console.firebase.google.com</b> وأنشئ مشروع جديد (مجاني).<br>
           2) من القائمة الجانبية، اختر <b>Build → Firestore Database</b> ثم "Create database" واختر وضع <b>test mode</b>.<br>
@@ -2761,7 +2761,7 @@ async function runCloudBackupIfNeeded(force){
 }
 document.getElementById('btnCloudBackupNow').addEventListener('click', async ()=>{
   toast('جارٍ حفظ نسخة سحابية...');
-  toast(await runCloudBackupIfNeeded(true) ? '✓ انحفظت نسخة سحابية' : 'ما انحفظت — تأكد من الإنترنت');
+  toast(await runCloudBackupIfNeeded(true) ? '✓ انحفظت نسخة سحابية' : 'لم تُحفَظ — تأكد من الإنترنت');
 });
 document.getElementById('btnCloudBackupList').addEventListener('click', async ()=>{
   try{
@@ -2794,7 +2794,7 @@ function updateLastDailyBackupLabel(){
 
 // النسخة اليومية الساعة 5: بتنزل على هالجهاز، فمنسجّل تاريخها على هالجهاز (مش بس بالإعدادات المشتركة —
 // كان جهاز تاني يعملها فيسجّلها «صارت اليوم» وهالجهاز ما يعمل شي).
-// قبل: الفحص كان كل 5 دقايق بس، والمتصفح بيجمّد/بيأخّر المؤقتات إذا البرنامج مصغّر أو الجهاز نام،
+// قبل: الفحص كان كل 5 دقائق بس، والمتصفح بيجمّد/بيأخّر المؤقتات إذا البرنامج مصغّر أو الجهاز نام،
 // فكانت تفوت ولا تصير إلا لما يطفي البرنامج ويرجع يشغّله. هلق: فحص كل دقيقة + موعد دقيق على 5:00
 // + فحص فوري أول ما ترجع للبرنامج (فتح النافذة، تكبيرها، صحيان الجهاز، رجوع النت).
 function dailyBkKey(){ return 'miracos_last_daily_backup_' + FS_DOC; }
@@ -2828,8 +2828,8 @@ function showDailyBackupNotice(){
   n = document.createElement('div'); n.id = 'dailyBackupNotice';
   n.style.cssText = 'position:fixed;bottom:18px;inset-inline-start:18px;z-index:9000;background:#2E1F14;color:#F3EADB;padding:12px 14px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:13.5px;max-width:340px;line-height:1.6';
   n.innerHTML = `<div style="font-weight:800;margin-bottom:4px">✓ نزلت النسخة الاحتياطية اليومية (${fmtTimeLatn(new Date())})</div>
-    <div>ملفين بالتنزيلات: تقرير Excel + ملف الاسترجاع. إذا ما لقيتهن اكبس «نزّل مرة تانية».</div>
-    <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn btn-sm" data-again style="background:#C9A46A;color:#2E1F14;border:none">⬇ نزّل مرة تانية</button><button type="button" class="btn btn-sm" data-x style="background:transparent;color:#F3EADB;border:1px solid #7a6450">تمام</button></div>`;
+    <div>ملفين بالتنزيلات: تقرير Excel + ملف الاسترجاع. إذا ما لقيتهن اكبس «نزّل مرة أخرى».</div>
+    <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn btn-sm" data-again style="background:#C9A46A;color:#2E1F14;border:none">⬇ نزّل مرة أخرى</button><button type="button" class="btn btn-sm" data-x style="background:transparent;color:#F3EADB;border:1px solid #7a6450">تمام</button></div>`;
   n.querySelector('[data-again]').onclick = ()=>{ downloadDailyBackupFiles(); toast('عم ينزّل الملفين…'); };
   n.querySelector('[data-x]').onclick = ()=>n.remove();
   document.body.appendChild(n);
@@ -2875,7 +2875,7 @@ document.getElementById('btnImportRestore').addEventListener('click', ()=>{
 document.getElementById('restoreFileInput').addEventListener('change', (e)=>{
   const file = e.target.files[0];
   if(!file) return;
-  e.target.value = ''; // حتى لو اخترت نفس الملف مرة تانية يشتغل
+  e.target.value = ''; // حتى لو اخترت نفس الملف مرة أخرى يشتغل
   const reader = new FileReader();
   reader.onload = async ()=>{
     try{
@@ -3444,7 +3444,7 @@ async function buildAndSaveReceiptFromForm(){
     if(amount) payments.push({id: pid, date, amount, method, ...(row.dataset.from ? {from: JSON.parse(row.dataset.from)} : {})});
   });
   const paid = payments.reduce((s,p)=>s+p.amount,0);
-  if(paid > total && !confirm(`المدفوع (${fmt(paid)}) أكبر من الإجمالي (${fmt(total)}) بـ ${fmt(paid-total)}.\nالباقي رح يصير بالسالب. متأكد بدك تحفظ؟`)) return null;
+  if(paid > total && !confirm(`المدفوع (${fmt(paid)}) أكبر من الإجمالي (${fmt(total)}) بـ ${fmt(paid-total)}.\nسيصبح الباقي بالسالب. هل أنت متأكد أنك تريد الحفظ؟`)) return null;
 
   const measTablesToSave = receiptMeasTables
     .map(tbl => ({type: tbl.type, rows: tbl.rows.filter(measRowFilled)}))
@@ -3831,7 +3831,7 @@ function renderReceiptsTable(){
         <div class="row-actions">
           <button class="btn btn-sm btn-ghost" onclick="viewReceipt('${r.id}')" title="عرض/طباعة">👁</button>
           <button class="btn btn-sm btn-ghost" onclick="editReceipt('${r.id}')" title="تعديل">✎</button>
-          <button class="btn btn-sm btn-ghost" onclick="duplicateReceipt('${r.id}')" title="نسخ (لعمل نسخة تانية بنفس الزبون)">⧉</button>
+          <button class="btn btn-sm btn-ghost" onclick="duplicateReceipt('${r.id}')" title="نسخ (لإنشاء نسخة أخرى بالزبون نفسه)">⧉</button>
           <button class="btn btn-sm btn-ghost" onclick="deleteReceipt('${r.id}')" title="حذف">🗑</button>
         </div>
       </td>
@@ -3873,7 +3873,7 @@ function duplicateReceipt(id){
   openReceiptModal(pseudoReceipt);
   document.getElementById('rcpId').value = '';
   document.getElementById('receiptModalTitle').textContent = `نسخة جديدة (من وصل رقم ${r.no})`;
-  toast('نسخة جديدة جاهزة — عدّل نوع البضاعة/الأسعار زي ما بدك واحفظ');
+  toast('نسخة جديدة جاهزة — عدّل نوع البضاعة/الأسعار كما تريد ثم احفظ');
 }
 // دفعة لسا موجودة بوصل أو فاتورة تانية (مثلاً وصل مكرر انعمل من نفس عرض السعر) → ما منشيلها من السجل
 function paymentIdStillUsed(pid){
@@ -4172,7 +4172,7 @@ function downloadBlob(blob, fileName){
 const REVIEW_URL='https://search.google.com/local/writereview?placeid=ChIJu3qTTPixjxIR-CVe1wPfIYE';
 function shareMsg(title){
   let head=String(title||'').split(' — ')[0].trim();head=/#/.test(head)?head.replace(/\s*#\s*/,' رقم '):head.replace(/\s+(\S*\d\S*)$/,' رقم $1');
-  return 'السلام عليكم،\n'+head+'\n\nرأيك بيهمّنا 🌹 من فضلك قيّمنا على غوغل:\n'+REVIEW_URL+'\n\ncesar-alcham.com';
+  return 'السلام عليكم،\n'+head+'\n\nرأيك يهمّنا 🌹 من فضلك قيّمنا على غوغل:\n'+REVIEW_URL+'\n\ncesar-alcham.com';
 }
 async function blobToPng(blob){
   const url=URL.createObjectURL(blob);
@@ -4205,8 +4205,8 @@ function saveImages(blob,info){
   const bl=Array.isArray(blob)?blob:[blob],nm=i=>bl.length>1?info.file.replace(/\.jpg$/,'-'+(i+1)+'.jpg'):info.file;
   const files=bl.map((b,i)=>new File([b],nm(i),{type:'image/jpeg'}));
   const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  if(ios&&navigator.canShare&&navigator.canShare({files})){navigator.share({files}).catch(()=>{});toast('اختار «حفظ الصورة» من القائمة');return}
-  bl.forEach((b,i)=>downloadBlob(b,nm(i)));toast(bl.length>1?'انحفظوا '+bl.length+' صور على الجهاز':'انحفظت الصورة على الجهاز');
+  if(ios&&navigator.canShare&&navigator.canShare({files})){navigator.share({files}).catch(()=>{});toast('اختر «حفظ الصورة» من القائمة');return}
+  bl.forEach((b,i)=>downloadBlob(b,nm(i)));toast(bl.length>1?'حُفِظوا '+bl.length+' صور على الجهاز':'حُفِظت الصورة على الجهاز');
 }
 // نافذة الاختيار: إرسال على واتساب أو حفظ الصورة
 function shareChooser(src,info,sendFn){
@@ -4216,7 +4216,7 @@ function shareChooser(src,info,sendFn){
   document.body.appendChild(ov);
   const btns=[...ov.querySelectorAll('[data-act="wa"],[data-act="save"]')],msg=ov.querySelector('[data-msg]');
   let blob=(src&&typeof src.then==='function')?null:src;
-  if(!blob){btns.forEach(b=>b.disabled=true);msg.textContent='ثانية، عم تتجهز الصورة…';
+  if(!blob){btns.forEach(b=>b.disabled=true);msg.textContent='ثانية، جارٍ تجهيز الصورة…';
     Promise.resolve(src).then(b=>{if(!document.body.contains(ov))return;if(!b){ov.remove();toast('تعذر إنشاء الصورة');return}blob=b;btns.forEach(x=>x.disabled=false);msg.textContent=''}).catch(()=>{ov.remove();toast('تعذر إنشاء الصورة')})}
   ov.addEventListener('click',e=>{if(e.target===ov){ov.remove();return}
     const a=e.target.closest('[data-act]');if(!a||a.disabled)return;ov.remove();
@@ -4255,7 +4255,7 @@ function shareImageSend(blob, fileName, title, phone){
     else{try{if(navigator.clipboard&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'image/png':await blobToPng(blob)})]);copied=true}}catch(e){}
       openWA(waPhone(phone),text)}
     if(!copied)downloadBlob(blob,fileName);
-    toast(copied?'الصورة منسوخة — بمحادثة واتساب اكبس Ctrl+V وبعدين إرسال':'نزلت الصورة — اسحبها على محادثة واتساب');
+    toast(copied?'الصورة منسوخة — في محادثة واتساب اضغط Ctrl+V ثم إرسال':'نزلت الصورة — اسحبها على محادثة واتساب');
     return true;
   };
   go().then(ok=>{if(ok)return;
@@ -4555,7 +4555,7 @@ async function buildAndSaveInvoiceFromForm(){
     if(amount) payments.push({id: pid, date, amount, method, ...(row.dataset.from ? {from: JSON.parse(row.dataset.from)} : {})});
   });
   const paid = payments.reduce((s,p)=>s+p.amount,0);
-  if(paid > ttc && !confirm(`المدفوع (${fmt(paid)}) أكبر من الإجمالي (${fmt(ttc)}) بـ ${fmt(paid-ttc)}.\nالباقي رح يصير بالسالب. متأكد بدك تحفظ؟`)) return null;
+  if(paid > ttc && !confirm(`المدفوع (${fmt(paid)}) أكبر من الإجمالي (${fmt(ttc)}) بـ ${fmt(paid-ttc)}.\nسيصبح الباقي بالسالب. هل أنت متأكد أنك تريد الحفظ؟`)) return null;
 
   const id = document.getElementById('invId').value;
   const prevInvoice = id ? invoices.find(i=>i.id===id) : null;
@@ -4639,7 +4639,7 @@ function renderInvoicesTable(){
     const typeTag = isFacture ? 'Facture' : (isDevis ? 'Facture proforma' : 'Devis');
     const typeClass = isFacture ? 'tag-paid' : (isDevis ? 'tag-partial' : 'tag-due');
     html += `<tr${inv.cancelled?' style="opacity:.55"':''}>
-      <td><span class="tag ${typeClass}">${typeTag}</span>${inv.cancelled?' <span class="tag tag-due">ملغاة</span>':''}${inv.convertedTo?` <span class="tag" title="انعمل منه وصل">تحوّل لوصل ${escHtmlText(inv.convertedTo.receiptNo||'')}</span>`:''}</td>
+      <td><span class="tag ${typeClass}">${typeTag}</span>${inv.cancelled?' <span class="tag tag-due">ملغاة</span>':''}${inv.convertedTo?` <span class="tag" title="أُنشئ منه وصل">تحوّل لوصل ${escHtmlText(inv.convertedTo.receiptNo||'')}</span>`:''}</td>
       <td>${inv.no}</td>
       <td>${inv.date||''}</td>
       <td>${escHtmlText(inv.clientName)}</td>
@@ -4649,7 +4649,7 @@ function renderInvoicesTable(){
         <div class="row-actions">
           <button class="btn btn-sm btn-ghost" onclick="viewInvoice('${inv.id}')" title="عرض/طباعة">👁</button>
           <button class="btn btn-sm btn-ghost" onclick="editInvoice('${inv.id}')" title="تعديل">✎</button>
-          <button class="btn btn-sm btn-ghost" onclick="duplicateInvoice('${inv.id}')" title="نسخ (لعمل نسخة تانية بنفس الزبون)">⧉</button>
+          <button class="btn btn-sm btn-ghost" onclick="duplicateInvoice('${inv.id}')" title="نسخ (لإنشاء نسخة أخرى بالزبون نفسه)">⧉</button>
           <button class="btn btn-sm btn-ghost" onclick="convertInvoiceToReceipt('${inv.id}')" title="تحويل إلى وصل زبون">➜🧾</button>
           <button class="btn btn-sm btn-ghost" onclick="deleteInvoice('${inv.id}')" title="${isFacture ? (inv.cancelled ? 'إرجاع الفاتورة فعّالة' : 'إلغاء الفاتورة') : 'حذف (للسلة)'}">${isFacture ? (inv.cancelled ? '↺' : '⊘') : '🗑'}</button>
         </div>
@@ -4688,12 +4688,12 @@ function duplicateInvoice(id){
   openInvoiceModal(pseudoInvoice);
   document.getElementById('invId').value = '';
   document.getElementById('invoiceModalTitle').textContent = `نسخة جديدة (من مستند رقم ${inv.no})`;
-  toast('نسخة جديدة جاهزة — عدّل نوع البضاعة/الأسعار زي ما بدك واحفظ');
+  toast('نسخة جديدة جاهزة — عدّل نوع البضاعة/الأسعار كما تريد ثم احفظ');
 }
 
 // تحويل Devis/Facture proforma/Facture لوصل: الدفعات المسجلة على الأصل بتنتقل للوصل بنفس رقمها وتاريخها وطريقتها
 // (مش دفعة جديدة)، وبعد حفظ الوصل بتنشال من الأصل وبيتسجّل عليه إنها انتقلت — فالمجموع بلوحة التحكم ما بيتغير
-// والدفعة ما بتنحسب مرتين. الدفعة اللي صارت بوصل من قبل (تحويل سابق) ما بتنقل مرة تانية.
+// والدفعة ما بتنحسب مرتين. الدفعة اللي صارت بوصل من قبل (تحويل سابق) ما بتنقل مرة أخرى.
 function invDocLabel(inv){ return `${inv.docType === 'facture' ? 'Facture' : (inv.docType === 'devis' ? 'Facture proforma' : 'Devis')} رقم ${inv.no}`; }
 function carryInvoicePayments(inv){
   if(!inv) return [];
@@ -4725,7 +4725,7 @@ function moveInvoicePaymentsMutator(invId, receipt){
 function convertInvoiceToReceipt(id){
   const inv = invoices.find(i=>i.id===id);
   if(!inv) return;
-  if(!confirm(`تحويل "${inv.clientName}" إلى وصل زبون جديد؟ بعد ما تحفظ الوصل، الأصلي بيروح لسلة المهملات 30 يوم (بتقدر ترجعه من الإعدادات)، والدفعات بتنتقل للوصل.`)) return;
+  if(!confirm(`تحويل "${inv.clientName}" إلى وصل زبون جديد؟ بعد حفظ الوصل، ينتقل الأصلي إلى سلة المهملات 30 يومًا (يمكنك استعادته من الإعدادات)، وتنتقل الدفعات إلى الوصل.`)) return;
   convertingFromInvoiceId = id;
   const pseudoReceipt = {
     id: '',
@@ -4742,20 +4742,20 @@ function convertInvoiceToReceipt(id){
   openReceiptModal(pseudoReceipt);
   document.getElementById('rcpId').value = '';
   document.getElementById('receiptModalTitle').textContent = 'وصل جديد (محوّل من عرض سعر)';
-  toast('عبّي الدفعة وانواع البضاعة إذا احتجت، ثم احفظ الوصل');
+  toast('املأ الدفعة وأنواع البضاعة إذا احتجت، ثم احفظ الوصل');
 }
 
 async function deleteInvoice(id){
   const inv = invoices.find(i=>i.id===id);
   if(!inv) return;
   if(inv.docType === 'facture'){
-    // الفاتورة القانونية ما بتنحذف: بتنلغى وبيضل رقمها محجوز
+    // الفاتورة القانونية ما بتنحذف: بتنلغى ويبقى رقمها محجوز
     if(inv.cancelled){
-      if(!confirm(`الفاتورة ${inv.no} ملغاة. بدك ترجعها فعّالة؟`)) return;
+      if(!confirm(`الفاتورة ${inv.no} ملغاة. هل تريد إعادتها فعّالة؟`)) return;
       inv.cancelled = false; delete inv.cancelledAt;
       toast('رجعت الفاتورة فعّالة');
     } else {
-      if(!confirm(`الفاتورة (Facture) ما بتنحذف قانونياً — بتنلغى.\nبيضل رقمها ${inv.no} محجوز وبتظهر «ملغاة» بالقائمة وعالطباعة.\nإلغاء الفاتورة؟`)) return;
+      if(!confirm(`الفاتورة (Facture) لا تُحذف قانونيًا — بل تُلغى.\nيبقى رقمها ${inv.no} محجوز وبتظهر «ملغاة» بالقائمة وعالطباعة.\nإلغاء الفاتورة؟`)) return;
       inv.cancelled = true; inv.cancelledAt = new Date().toISOString();
       toast('تم إلغاء الفاتورة');
     }
@@ -4763,7 +4763,7 @@ async function deleteInvoice(id){
     renderInvoicesTable(); renderDashboard();
     return;
   }
-  if(!confirm('حذف هذا المستند؟ رح ينحط بسلة المهملات 30 يوم وبتقدر ترجعه.')) return;
+  if(!confirm('حذف هذا المستند؟ سيوضع في سلة المهملات 30 يومًا ويمكنك استعادته.')) return;
   invoices = invoices.filter(i=>i.id!==id);
   const paymentIds = new Set((inv.payments||[]).map(p=>p.id).filter(id=>id && !paymentIdStillUsed(id)));
   const trashedPaymentEntries = paymentIds.size ? paymentHistory.filter(h=>paymentIds.has(h.paymentId)) : [];
@@ -4772,7 +4772,7 @@ async function deleteInvoice(id){
   await saveInvoices();
   saveDeletedInvoices();
   renderInvoicesTable(); renderDashboard(); renderTrash();
-  toast('انحط بسلة المهملات (من الإعدادات بتقدر ترجعه)');
+  toast('وُضع في سلة المهملات (يمكنك استعادته من الإعدادات)');
 }
 async function restoreInvoiceFromTrash(id){
   const target = deletedInvoices.find(i=>i.id===id);
@@ -5346,13 +5346,13 @@ function calcRowDrawHtml(type, r){
   const l = parseFloat(r.l)||0, w = parseFloat(r.w)||0, h = parseFloat(r.h)||0;
   const p = {shape: shapeOfMeasType(type), mt:type, l:l*100, w:w*100, h:h*100, h2:(parseFloat(r.h2)||0)*100};
   if(p.shape==='corner' && p.l>0 && p.w>0 && p.h>0 && (p.h >= p.w || (p.h2||p.h) >= p.l)){
-    return `<div class="meas-warn">الضلع لازم يكون أصغر من الطول والعرض — كل الخانات بالمتر، مثلاً 20 سم = <b>0.20</b></div>`;
+    return `<div class="meas-warn">يجب أن يكون الضلع أصغر من الطول والعرض — كل الخانات بالمتر، مثلًا 20 سم = <b>0.20</b></div>`;
   }
   if(!shapeHasDims(p)) return '';
   const cur = cornerDir(r.dir);
   const dirBtn = p.shape==='corner' ? `<div class="corner-dirs"><span>رأس الزاوية:</span>${['tl','tr','bl','br'].map(k=>`<button type="button" class="btn btn-sm corner-dir ${k===cur?'active':''}" data-dir="${k}" title="${CORNER_DIR_TXT[k]}">${CORNER_DIR_ARROW[k]} ${CORNER_DIR_TXT[k]}</button>`).join('')}</div>` : '';
   const big = {hit:true, dir:r.dir, c2:p.h2, maxW:300, maxH:170};
-  return shapeSvg(p.shape, p.l, p.w, p.h, r.edges, big) + edgeLegendHtml(edgeTypesOf([{edges:r.edges}])) + dirBtn + '<div class="piece-hint">اختار نوع الحافة فوق، وبعدين اكبس على الضلع بالرسمة</div>';
+  return shapeSvg(p.shape, p.l, p.w, p.h, r.edges, big) + edgeLegendHtml(edgeTypesOf([{edges:r.edges}])) + dirBtn + '<div class="piece-hint">اختر نوع الحافة في الأعلى، ثم اضغط على الضلع في الرسمة</div>';
 }
 document.querySelectorAll('.edge-spec input[data-es]').forEach(inp=>{
   inp.value = edgeSpec[inp.dataset.es];
@@ -5481,7 +5481,7 @@ function calcToFactoryOrder(tablesArg, customerArg, dateArg){
 }
 async function shareFactoryOrder(order){
   if(typeof html2canvas === 'undefined'){ toast('تعذر إنشاء الصورة — تأكد من الاتصال بالإنترنت'); return; }
-  if(!(order.pieces||[]).some(p=>shapeHasDims(p) || String(p.note||'').trim()) && !(order.extras||[]).length){ toast('ما في قطع لترسلها'); return; }
+  if(!(order.pieces||[]).some(p=>shapeHasDims(p) || String(p.note||'').trim()) && !(order.extras||[]).length){ toast('لا توجد قطع لإرسالها'); return; }
   const area = document.getElementById('factoryPrintArea');
   area.innerHTML = renderFactorySheetHtml(order);
   await new Promise(r=>setTimeout(r, 100));
@@ -5537,7 +5537,7 @@ function showItemMeasBanner(){
   }
   const lbl = itemMeasCtx && itemMeasCtx.kind==='invoice' ? 'عرض السعر / الفاتورة' : 'الوصل';
   b.style.display = 'flex';
-  b.innerHTML = `<span>📐 عم تعدّل قياسات بند من ${lbl}</span><span style="display:flex; gap:8px;"><button type="button" class="btn btn-primary btn-sm" id="btnItemMeasApply">✓ تطبيق على البند</button><button type="button" class="btn btn-sm" id="btnItemMeasCancel">إلغاء</button></span>`;
+  b.innerHTML = `<span>📐 أنت تعدّل قياسات بند من ${lbl}</span><span style="display:flex; gap:8px;"><button type="button" class="btn btn-primary btn-sm" id="btnItemMeasApply">✓ تطبيق على البند</button><button type="button" class="btn btn-sm" id="btnItemMeasCancel">إلغاء</button></span>`;
   document.getElementById('btnItemMeasApply').onclick = applyItemMeas;
   document.getElementById('btnItemMeasCancel').onclick = ()=>closeItemMeas();
 }
@@ -5571,7 +5571,7 @@ function applyItemMeas(){
   const c = itemMeasCtx; if(!c) return;
   const tables = measTables.map(t=>({type:t.type, rows: t.rows.filter(measRowFilled)})).filter(t=>t.rows.length);
   const items = measItemsFromTotals(computeMeasTotalsFrom(tables), tables);
-  if(!items.length){ toast('ما في قياسات — اكتب القياسات أو اضغط إلغاء'); return; }
+  if(!items.length){ toast('لا توجد قياسات — اكتب القياسات أو اضغط إلغاء'); return; }
   const row = c.row, kind = c.kind;
   // إذا البند كان فيه كتابة يدوية (بدون قياسات قبل)، منخلّيها ومنزيد القياسات بعدها
   const oldDesc = (row.querySelector('.it-desc, .inv-it-desc')||{}).value || '';
@@ -5639,7 +5639,7 @@ function convertDocTo(target, doc){
     document.getElementById('receiptModalTitle').textContent = 'وصل جديد' + from;
   } else if(target === 'calc'){
     const tables = (doc.tables && doc.tables.length) ? doc.tables.map(t=>({...t, open:true})) : tablesFromDocItems(doc.items);
-    if(!tables.length){ toast('ما في قياسات بهالمستند لتنقلها للحاسبة'); return; }
+    if(!tables.length){ toast('لا توجد قياسات في هذا المستند لنقلها إلى الحاسبة'); return; }
     document.querySelector('.nav-item[data-view="measurements"]').click();
     resetMeasForm();
     document.getElementById('measCustomerName').value = doc.name||'';
@@ -6160,7 +6160,7 @@ function convertMeasToQuote(rec){
   openInvoiceModal(pseudoInvoice);
   document.getElementById('invId').value = '';
   document.getElementById('invoiceModalTitle').textContent = 'Devis جديد (محوّل من قياسات)';
-  toast('عبّي السعر لكل بند ثم احفظ الـ Devis');
+  toast('املأ السعر لكل بند ثم احفظ الـ Devis');
 }
 
 document.getElementById('btnMeasConvertReceipt').addEventListener('click', ()=>{
@@ -6188,7 +6188,7 @@ function convertMeasToReceipt(rec){
   openReceiptModal(pseudoReceipt);
   document.getElementById('rcpId').value = '';
   document.getElementById('receiptModalTitle').textContent = 'وصل جديد (محوّل من قياسات)';
-  toast('عبّي السعر لكل بند ثم احفظ الوصل');
+  toast('املأ السعر لكل بند ثم احفظ الوصل');
 }
 
 // أزرار نافذة القياسات المحفوظة: تعديل / تحويل لوصل / تحويل لـ Devis
@@ -6234,7 +6234,7 @@ function updateMeasEditBanner(){
   document.getElementById('btnMeasSaveOnly').textContent = rec ? 'حفظ التعديل' : 'حفظ فقط';
   if(!rec){ b.style.display = 'none'; return; }
   b.style.display = 'flex';
-  b.innerHTML = `<span>✏️ عم تعدّل قياسات: ${escHtmlText(rec.customerName||'')} — <span dir="ltr">${(rec.date||'').split('-').reverse().join('/')}</span></span><button type="button" class="btn btn-sm" id="btnCancelMeasEdit">إلغاء التعديل</button>`;
+  b.innerHTML = `<span>✏️ أنت تعدّل قياسات: ${escHtmlText(rec.customerName||'')} — <span dir="ltr">${(rec.date||'').split('-').reverse().join('/')}</span></span><button type="button" class="btn btn-sm" id="btnCancelMeasEdit">إلغاء التعديل</button>`;
   document.getElementById('btnCancelMeasEdit').addEventListener('click', ()=>{ resetMeasForm(); });
 }
 
@@ -6373,7 +6373,7 @@ async function shareMeasurementRecord(rec){
 }
 document.getElementById('btnMeasShare').addEventListener('click', ()=>{
   const o = calcToFactoryOrder();
-  if(!o.pieces.length && !o.extras.length){ toast('ما في قياسات'); return; }
+  if(!o.pieces.length && !o.extras.length){ toast('لا توجد قياسات'); return; }
   openFactoryPreview(o);
 });
 document.getElementById('btnShareMeasurementsView').addEventListener('click', ()=>{
@@ -6707,7 +6707,7 @@ function renderDashboard(){
     .sort((a,b)=> (daysSinceDelivery(b) ?? -1) - (daysSinceDelivery(a) ?? -1));
   const deliveredDueWrap = document.getElementById('deliveredDueList');
   if(deliveredDue.length===0){
-    deliveredDueWrap.innerHTML = '<div class="empty-state" style="padding:20px;">لا يوجد زبائن مستلمين وعليهم دين 🎉</div>';
+    deliveredDueWrap.innerHTML = '<div class="empty-state" style="padding:20px;">لا يوجد زبائن استلموا وعليهم دين 🎉</div>';
   } else {
     deliveredDueWrap.innerHTML = `<table><thead><tr><th>الاسم</th><th>رقم الوصل</th><th>الباقي</th><th>تأخر السداد</th><th style="width:150px"></th></tr></thead><tbody>${
       deliveredDue.map(r=>`<tr><td>${escHtmlText(r.name)}</td><td>${rowNoHtml(r)}</td><td style="color:var(--danger); font-weight:700;">${fmt(r.remaining)}</td><td>${debtLateLabel(r)}</td><td><div class="row-actions"><button class="btn btn-sm" onclick="${rowViewJs(r)}" title="عرض">👁 عرض</button><button class="btn btn-sm btn-primary" ${r._inv?`onclick="editInvoice('${r.id}')"`:`data-dashboard-edit-receipt="${r.id}"`}>تعديل</button></div></td></tr>`).join('')
@@ -7114,12 +7114,12 @@ document.getElementById('btnReconcilePayments').addEventListener('click', async 
   if(!n){ alert('✓ سجل الدفعات مطابق للزبائن والوصولات والفواتير.\n\n' + why + dupTxt); return; }
   const parts = [];
   if(rec.updates.length) parts.push(`تعديل ${rec.updates.length} سطر (مبلغ أو تاريخ تغيّر، أو سطر قديم انربط بدفعته):\n` + rec.updates.slice(0,8).map(u=>line(u.m.customerName,u.m.docNo,u.p.amount)+(Number(u.h.amount)!==Number(u.p.amount)?`  (كان ${fmt(u.h.amount)})`:'')).join('\n'));
-  if(rec.adds.length) parts.push(`إضافة ${rec.adds.length} دفعة موجودة بالزبائن والوصولات وناقصة بالسجل:\n` + rec.adds.slice(0,8).map(a=>line(a.m.customerName,a.m.docNo,a.p.amount)+(a.m.delivered?'  (بـ «زبائن تم تسليمهم»)':'')).join('\n') + `\n⚠ إذا وحدة منهم مكررة: اضغط «إلغاء» واحذفها من الوصل نفسه بصفحة الزبائن والوصولات، بعدين ارجع طابق.`);
+  if(rec.adds.length) parts.push(`إضافة ${rec.adds.length} دفعة موجودة بالزبائن والوصولات وناقصة بالسجل:\n` + rec.adds.slice(0,8).map(a=>line(a.m.customerName,a.m.docNo,a.p.amount)+(a.m.delivered?'  (بـ «زبائن تم تسليمهم»)':'')).join('\n') + `\n⚠ إذا كانت إحداها مكرّرة: اضغط «إلغاء» واحذفها من الوصل نفسه في صفحة الزبائن والوصولات، ثم عُد وطابِق.`);
   if(rec.removes.length) parts.push(`حذف ${rec.removes.length} سطر من السجل (دفعة محذوفة، مكررة، أو قديمة بلا وصل):\n` + rec.removes.slice(0,8).map(r=>line(r.h.customerName,r.h.docNo,r.h.amount)).join('\n'));
-  const more = (rec.updates.length>8||rec.adds.length>8||rec.removes.length>8) ? '\n(والباقي بنفس الطريقة)' : '';
-  if(!confirm('مطابقة سجل الدفعات مع الوصولات والفواتير:\n\n' + parts.join('\n\n') + more + dupTxt + '\n\nبعد التصحيح:\n' + why + '\n\nقبل التصحيح رح تنزل نسخة احتياطية كاملة على جهازك. متابعة؟')) return;
+  const more = (rec.updates.length>8||rec.adds.length>8||rec.removes.length>8) ? '\n(والباقي بالطريقة نفسها)' : '';
+  if(!confirm('مطابقة سجل الدفعات مع الوصولات والفواتير:\n\n' + parts.join('\n\n') + more + dupTxt + '\n\nبعد التصحيح:\n' + why + '\n\nقبل التصحيح ستُنزَّل نسخة احتياطية كاملة إلى جهازك. متابعة؟')) return;
   try{ exportRestoreJSON(true); }catch(e){ console.error(e); if(!confirm('تعذّر تنزيل النسخة الاحتياطية. متابعة بدونها؟')) return; }
-  if(rec.idFixes.length && !(await saveReconcileIdFixes(rec))){ toast('ما انحفظ — تأكد من الإنترنت وجرّب مرة تانية'); return; }
+  if(rec.idFixes.length && !(await saveReconcileIdFixes(rec))){ toast('لم يُحفَظ — تأكّد من الاتصال بالإنترنت وحاول مرة أخرى'); return; }
   paymentHistory = applyPaymentReconcile(paymentHistory, rec);
   await savePaymentHistory();
   renderPaymentHistoryTable(); renderDashboard(); renderReports(); renderReceiptsTable(); renderInvoicesTable();
@@ -7168,7 +7168,7 @@ window.globalSearch = globalSearch;
   const run = ()=>{ const q = document.getElementById('globalSearchInput').value; const res = document.getElementById('globalSearchResults');
     if(!q.trim()){ res.innerHTML=''; last=[]; return; }
     last = globalSearch(q);
-    if(!last.length){ res.innerHTML = '<div style="color:var(--text-dim);padding:6px">ما في نتائج.</div>'; return; }
+    if(!last.length){ res.innerHTML = '<div style="color:var(--text-dim);padding:6px">لا توجد نتائج.</div>'; return; }
     const groups = {}; last.forEach((x,i)=>{ (groups[x.type]=groups[x.type]||[]).push(i); });
     res.innerHTML = `<div style="font-size:12.5px;color:var(--text-dim);margin-bottom:6px">${last.length} نتيجة</div>` + Object.keys(groups).map(g=>`<div style="font-weight:800;font-size:13px;margin:8px 2px 4px">${escHtmlText(g)} (${groups[g].length})</div>`+
       groups[g].slice(0,30).map(i=>{ const x=last[i]; return `<button type="button" data-gs="${i}" style="display:flex;gap:10px;align-items:flex-start;width:100%;text-align:right;font:inherit;background:var(--marble,#fff);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;cursor:pointer">
@@ -7191,41 +7191,41 @@ function waStats(list, now){
   return {dayContacts:inDay.length, dayCustomers:uniq(inDay), monthContacts:inMonth.length, monthCustomers:uniq(inMonth), allContacts:list.length, allCustomers:uniq(list)};
 }
 window.waStats = waStats;
-if(false && FS_DOC!=='factory'){ // ملغاة بطلب صاحب البرنامج (في قسم «زبائن» بيكفي) — التسجيلات القديمة ضلّت بالسحابة ما انحذفت
+if(false && FS_DOC!=='factory'){ // ملغاة بطلب صاحب البرنامج (في قسم «زبائن» بيكفي) — التسجيلات القديمة ضلّت بالسحابة لم يُحذَفت
   let waList = [];
   const waRef = ()=>db.collection(FS_COLLECTION).doc(FS_DOC + '_whatsapp');
   const box = document.createElement('div'); box.className='panel'; box.id='waPanel';
   box.innerHTML = `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:16px">📱 زبائن واتساب</b><span style="flex:1"></span><button type="button" class="btn btn-sm btn-primary" data-wa-add>+ سجّل زبون تواصل</button></div>
-    <div style="font-size:12px;color:var(--text-dim);margin:4px 0 8px">⚠️ البرنامج مش مربوط بواتساب، فهالأرقام من اللي بتسجّله إنت بس — مش العدد الحقيقي من واتساب. «زبائن» = أرقام مختلفة، «تواصلات» = كل تسجيل.</div>
+    <div style="font-size:12px;color:var(--text-dim);margin:4px 0 8px">⚠️ البرنامج غير مرتبط بواتساب، فهذه الأرقام مما تسجّله أنت فقط — وليست العدد الحقيقي من واتساب. «زبائن» = أرقام مختلفة، «تواصلات» = كل تسجيل.</div>
     <div data-wa-stats style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px"></div>
     <form data-wa-form style="display:none;margin-top:10px;gap:8px;flex-wrap:wrap;align-items:center">
       <input type="tel" dir="ltr" data-wa-phone placeholder="رقم الواتساب" required style="flex:1 1 140px;min-width:0;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px">
       <input data-wa-name placeholder="الاسم (اختياري)" style="flex:1 1 140px;min-width:0;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px">
-      <input data-wa-note placeholder="شو طلب؟ (اختياري)" style="flex:2 1 180px;min-width:0;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px">
+      <input data-wa-note placeholder="ماذا طلب؟ (اختياري)" style="flex:2 1 180px;min-width:0;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px">
       <button type="submit" class="btn btn-sm btn-primary">حفظ</button></form>
     <details style="margin-top:8px"><summary style="cursor:pointer;font-size:13px">آخر التسجيلات</summary><div data-wa-list></div></details>`;
   const gs = document.getElementById('globalSearchBox'); if(gs) gs.insertAdjacentElement('afterend', box);
   const card=(t,v,sub)=>`<div style="background:var(--marble-2,#f5ecdd);border-radius:10px;padding:8px 10px"><div style="font-size:12px;color:var(--text-dim)">${t}</div><div style="font-weight:800;font-size:18px">${v}</div><div style="font-size:11.5px;color:var(--text-dim)">${sub}</div></div>`;
   function waRender(){
     const st = waStats(waList);
-    box.querySelector('[data-wa-stats]').innerHTML = card('اليوم', st.dayCustomers+' زبون', st.dayContacts+' تواصل') + card('هالشهر', st.monthCustomers+' زبون', st.monthContacts+' تواصل') + card('الكل', st.allCustomers+' زبون', st.allContacts+' تواصل');
+    box.querySelector('[data-wa-stats]').innerHTML = card('اليوم', st.dayCustomers+' زبون', st.dayContacts+' تواصل') + card('هذا الشهر', st.monthCustomers+' زبون', st.monthContacts+' تواصل') + card('الكل', st.allCustomers+' زبون', st.allContacts+' تواصل');
     box.querySelector('[data-wa-list]').innerHTML = waList.slice().sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,15).map(x=>`<div style="display:flex;gap:8px;align-items:center;font-size:13px;border-bottom:1px dashed var(--line);padding:5px 0;flex-wrap:wrap">
       <span>${escHtmlText(x.date||'')}</span><bdi dir="ltr" class="ph">${escHtmlText(x.phone||'')}</bdi><b>${escHtmlText(x.name||'')}</b><span style="color:var(--text-dim);flex:1;min-width:0">${escHtmlText(x.note||'')}</span>
-      <button type="button" class="btn btn-ghost btn-sm" data-wa-find="${escHtmlText(x.phone||x.name||'')}" title="شوف وصولاته وطلبياته">🔍 سجلّه</button><button type="button" class="btn btn-ghost btn-sm" data-wa-del="${escHtmlText(x.id)}" title="حذف هالتسجيل">✕</button></div>`).join('') || '<div style="font-size:13px;color:var(--text-dim);padding:6px 0">ما في تسجيلات بعد.</div>';
+      <button type="button" class="btn btn-ghost btn-sm" data-wa-find="${escHtmlText(x.phone||x.name||'')}" title="شوف وصولاته وطلبياته">🔍 سجلّه</button><button type="button" class="btn btn-ghost btn-sm" data-wa-del="${escHtmlText(x.id)}" title="حذف هذا التسجيل">✕</button></div>`).join('') || '<div style="font-size:13px;color:var(--text-dim);padding:6px 0">لا توجد تسجيلات بعد.</div>';
   }
   window.__waTest = list=>{ waList = list; waRender(); };
   box.addEventListener('click', async e=>{
     if(e.target.closest('[data-wa-add]')){ const f=box.querySelector('[data-wa-form]'); f.style.display = f.style.display==='flex'?'none':'flex'; if(f.style.display==='flex') f.querySelector('[data-wa-phone]').focus(); return; }
     const fd = e.target.closest('[data-wa-find]'); if(fd){ const gi=document.getElementById('globalSearchInput'); gi.value=fd.dataset.waFind; gi.dispatchEvent(new Event('input',{bubbles:true})); gi.scrollIntoView({block:'center'}); return; }
-    const dl = e.target.closest('[data-wa-del]'); if(dl){ const x=waList.find(y=>y.id===dl.dataset.waDel); if(!x||!confirm('حذف هالتسجيل من عدّاد واتساب؟'))return;
-      try{ await waRef().set({contacts: firebase.firestore.FieldValue.arrayRemove(x)}, {merge:true}); }catch(err){ toast('ما انحذف — تأكد من الإنترنت'); } }
+    const dl = e.target.closest('[data-wa-del]'); if(dl){ const x=waList.find(y=>y.id===dl.dataset.waDel); if(!x||!confirm('حذف هذا التسجيل من عدّاد واتساب؟'))return;
+      try{ await waRef().set({contacts: firebase.firestore.FieldValue.arrayRemove(x)}, {merge:true}); }catch(err){ toast('لم يُحذَف — تأكّد من الاتصال بالإنترنت'); } }
   });
   box.querySelector('[data-wa-form]').addEventListener('submit', async e=>{
     e.preventDefault(); const f=e.target, phone=f.querySelector('[data-wa-phone]').value.trim();
     if(gsDigits(phone).length<8){ toast('اكتب رقم واتساب صحيح'); return; }
     const x = {id:uid(), phone, name:f.querySelector('[data-wa-name]').value.trim(), note:f.querySelector('[data-wa-note]').value.trim(), date:localDate(), at:Date.now()};
     waList = [...waList, x]; waRender(); f.reset(); f.style.display='none';
-    try{ await Promise.race([waRef().set({contacts: firebase.firestore.FieldValue.arrayUnion(x)}, {merge:true}), new Promise(r=>setTimeout(r,8000))]); toast('✓ انسجّل'); }catch(err){ console.error(err); toast('ما انحفظ بالسحابة — تأكد من الإنترنت'); }
+    try{ await Promise.race([waRef().set({contacts: firebase.firestore.FieldValue.arrayUnion(x)}, {merge:true}), new Promise(r=>setTimeout(r,8000))]); toast('✓ انسجّل'); }catch(err){ console.error(err); toast('لم يُحفَظ في السحابة — تأكّد من الاتصال بالإنترنت'); }
   });
   const start = ()=>{ try{ waRef().onSnapshot(d=>{ waList = (d.exists && d.data().contacts) || []; waRender(); }, e=>console.warn(e)); }catch(e){} };
   const w = setInterval(()=>{ if(typeof db!=='undefined' && db && firebase.auth().currentUser){ clearInterval(w); start(); } }, 1000);
@@ -7248,7 +7248,7 @@ function computePaymentAudit(rcpts, invs, hist){
   const byId = new Map();
   docs.forEach(x=>x.pays.forEach(p=>{ if(p && p.id && Number(p.amount)>0){ (byId.get(p.id)||byId.set(p.id,[]).get(p.id)).push({x,p}); } }));
   byId.forEach((list,id)=>{ if(list.length<2) return;
-    list.forEach(({x,p})=>add('مؤكد','نفس الدفعة (نفس الرقم الداخلي) موجودة بـ '+list.length+' مستندات — محسوبة أكتر من مرة بالمجموع',{ref:id, name:x.name, devNo:x.devNo, rcpNo:x.rcpNo, amount:Number(p.amount), date:p.date||''})); });
+    list.forEach(({x,p})=>add('مؤكد','الدفعة نفسها (الرقم الداخلي نفسه) موجودة في '+list.length+' مستندات — محسوبة أكتر من مرة بالمجموع',{ref:id, name:x.name, devNo:x.devNo, rcpNo:x.rcpNo, amount:Number(p.amount), date:p.date||''})); });
   // 2) تحويل قديم من Devis لوصل: الدفعة ضلّت على الأصل وانعادت كتابتها بالوصل (قبل الإصلاح)
   const rByNo = new Map((rcpts||[]).map(r=>[String(r.no), r]));
   (invs||[]).forEach(i=>{
@@ -7257,12 +7257,12 @@ function computePaymentAudit(rcpts, invs, hist){
     (i.payments||[]).forEach(p=>{ if(!(Number(p.amount)>0)) return;
       const twin = r && getReceiptPayments(r).find(q=>q.id!==p.id && Number(q.amount)===Number(p.amount));
       if(twin) add('مشتبه','الـ'+lbl(i)+' تحوّل للوصل '+(r.no||'')+'، والمبلغ نفسه مسجّل على الاتنين ('+(p.date||'-')+' / '+(twin.date||'-')+') — يمكن نفس الدفعة انكتبت مرتين',{ref:p.id||'', name:i.clientName||'', devNo:`${lbl(i)} ${i.no||''}`, rcpNo:r.no||'', amount:Number(p.amount), date:p.date||''});
-      else add('مشتبه','الـ'+lbl(i)+' تحوّل لوصل '+(i.convertedTo.receiptNo||'')+' وضلّت عليه هالدفعة — راجع إذا الوصل لازم ياخدها (وإلا الوصل بيبين الباقي أكتر من الحقيقي)',{ref:p.id||'', name:i.clientName||'', devNo:`${lbl(i)} ${i.no||''}`, rcpNo:i.convertedTo.receiptNo||'', amount:Number(p.amount), date:p.date||''});
+      else add('مشتبه','الـ'+lbl(i)+' تحوّل لوصل '+(i.convertedTo.receiptNo||'')+' وبقيت عليه هذه الدفعة — راجع إن كان يجب أن يأخذها الوصل (وإلا أظهر الوصل الباقي أكثر من الحقيقي)',{ref:p.id||'', name:i.clientName||'', devNo:`${lbl(i)} ${i.no||''}`, rcpNo:i.convertedTo.receiptNo||'', amount:Number(p.amount), date:p.date||''});
     });
   });
   // 3) بنفس المستند: نفس المبلغ ونفس التاريخ مرتين (ممكن تكون دفعتين حقيقيتين — للمراجعة)
   docs.forEach(x=>{ const seen = new Map();
-    x.pays.forEach(p=>{ if(!(Number(p.amount)>0)) return; const k = Number(p.amount)+'|'+(p.date||''); if(seen.has(k)) add('مشتبه','نفس المبلغ ونفس التاريخ مرتين بنفس '+(x.kind==='r'?'الوصل':'المستند'),{ref:p.id||'', name:x.name, devNo:x.devNo, rcpNo:x.rcpNo, amount:Number(p.amount), date:p.date||''}); else seen.set(k,1); }); });
+    x.pays.forEach(p=>{ if(!(Number(p.amount)>0)) return; const k = Number(p.amount)+'|'+(p.date||''); if(seen.has(k)) add('مشتبه','المبلغ نفسه والتاريخ نفسه مرتين في '+(x.kind==='r'?'الوصل':'المستند'),{ref:p.id||'', name:x.name, devNo:x.devNo, rcpNo:x.rcpNo, amount:Number(p.amount), date:p.date||''}); else seen.set(k,1); }); });
   // 4) نفس الزبون: نفس المبلغ ونفس التاريخ بوصل وبـ Devis مختلفين (بلا تحويل مسجّل بينهم)
   const rPays = []; docs.filter(x=>x.kind==='r').forEach(x=>x.pays.forEach(p=>{ if(Number(p.amount)>0) rPays.push({x,p}); }));
   docs.filter(x=>x.kind==='i').forEach(x=>x.pays.forEach(p=>{ if(!(Number(p.amount)>0)) return;
@@ -7272,13 +7272,13 @@ function computePaymentAudit(rcpts, invs, hist){
   docs.filter(x=>x.cancelled).forEach(x=>x.pays.forEach(p=>{ if(Number(p.amount)>0) add('مشتبه','دفعة على فاتورة ملغاة',{ref:p.id||'', name:x.name, devNo:x.devNo, rcpNo:'', amount:Number(p.amount), date:p.date||''}); }));
   // 6) الباقي المحفوظ مش مطابق (المجموع − الدفعات)
   docs.forEach(x=>{ if(!isFinite(x.remaining)) return; const calc = x.total - sum(x.pays);
-    if(Math.abs(calc - x.remaining) > 0.5) add('غير مطابق','الباقي المحفوظ '+fmt(x.remaining)+' بس المجموع − المدفوع = '+fmt(calc),{ref:x.d.id, name:x.name, devNo:x.devNo, rcpNo:x.rcpNo, amount:sum(x.pays), date:''}); });
+    if(Math.abs(calc - x.remaining) > 0.5) add('غير مطابق','الباقي المحفوظ '+fmt(x.remaining)+' لكن المجموع − المدفوع = '+fmt(calc),{ref:x.d.id, name:x.name, devNo:x.devNo, rcpNo:x.rcpNo, amount:sum(x.pays), date:''}); });
   // 7) دفعة بلا تاريخ
   docs.forEach(x=>x.pays.forEach(p=>{ if(Number(p.amount)>0 && !p.date) add('غير مطابق','دفعة بلا تاريخ',{ref:p.id||'', name:x.name, devNo:x.devNo, rcpNo:x.rcpNo, amount:Number(p.amount), date:''}); }));
   // 8) سجل الدفعات: سطر مكرر أو ما إله دفعة بأي مستند (نفس فحص زر المطابقة، بس قراءة)
   try{ const rec = computePaymentReconcile(rcpts, invs, hist);
-    rec.removes.forEach(({h,why})=>add(why==='مكررة بالسجل'?'مؤكد':'غير مطابق','سجل الدفعات: '+why+' (السجل بس، مش الوصل)',{ref:h.id||'', name:h.customerName||'', devNo:h.docType&&h.docType!=='وصل'?h.docType+' '+(h.docNo||''):'', rcpNo:h.docType==='وصل'?h.docNo||'':'', amount:Number(h.amount)||0, date:h.date||''}));
-    rec.adds.forEach(({p,m})=>add('غير مطابق','دفعة موجودة بالمستند بس ناقصة بسجل الدفعات',{ref:p.id||'', name:m.customerName||'', devNo:m.docType!=='وصل'?m.docType+' '+m.docNo:'', rcpNo:m.docType==='وصل'?m.docNo:'', amount:Number(p.amount)||0, date:p.date||''}));
+    rec.removes.forEach(({h,why})=>add(why==='مكررة بالسجل'?'مؤكد':'غير مطابق','سجل الدفعات: '+why+' (السجل فقط، وليس الوصل)',{ref:h.id||'', name:h.customerName||'', devNo:h.docType&&h.docType!=='وصل'?h.docType+' '+(h.docNo||''):'', rcpNo:h.docType==='وصل'?h.docNo||'':'', amount:Number(h.amount)||0, date:h.date||''}));
+    rec.adds.forEach(({p,m})=>add('غير مطابق','دفعة موجودة في المستند لكنها ناقصة في سجل الدفعات',{ref:p.id||'', name:m.customerName||'', devNo:m.docType!=='وصل'?m.docType+' '+m.docNo:'', rcpNo:m.docType==='وصل'?m.docNo:'', amount:Number(p.amount)||0, date:p.date||''}));
   }catch(e){ console.warn(e); }
   const rank = {'مؤكد':0,'مشتبه':1,'غير مطابق':2};
   return out.sort((a,b)=>(rank[a.level]-rank[b.level]) || String(a.name).localeCompare(String(b.name),'ar'));
@@ -7293,12 +7293,12 @@ function showPaymentAudit(){
   ov.innerHTML = `<div class="audit-box" style="background:var(--marble,#faf8f4);border-radius:14px;padding:16px;width:100%;max-width:1100px;box-sizing:border-box">
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><b style="font-size:17px">🧾 تقرير الدفعات المشكوك فيها</b><span style="flex:1"></span>
       <button type="button" class="btn btn-sm" data-xl>تنزيل Excel</button><button type="button" class="btn btn-sm" data-pr>طباعة</button><button type="button" class="btn btn-ghost btn-sm" data-x>إغلاق</button></div>
-    <div style="font-size:13px;color:var(--text-dim);margin-bottom:10px">قراءة فقط — ما انحذف ولا انعدّل شي. فحص ${receipts.length} وصل و${invoices.length} عرض سعر/فاتورة و${paymentHistory.length} سطر بالسجل.
+    <div style="font-size:13px;color:var(--text-dim);margin-bottom:10px">قراءة فقط — لم يُحذف أو يُعدَّل شيء. فحص ${receipts.length} وصل و${invoices.length} عرض سعر/فاتورة و${paymentHistory.length} سطر بالسجل.
       <b style="color:${col['مؤكد']}">مؤكد: ${c('مؤكد')}</b> · <b style="color:${col['مشتبه']}">مشتبه (للمراجعة): ${c('مشتبه')}</b> · <b style="color:${col['غير مطابق']}">غير مطابق: ${c('غير مطابق')}</b>.
-      تشابه المبلغ أو التاريخ لحاله مش دليل إن الدفعة مكررة. هالتقرير لبرنامج ${FS_DOC==='factory'?'المعمل':'المعرض'} — افتحه كمان من البرنامج التاني.</div>
+      تشابه المبلغ أو التاريخ وحده ليس دليلًا على أن الدفعة مكرّرة. هذا التقرير لبرنامج ${FS_DOC==='factory'?'المعمل':'المعرض'} — افتحه أيضًا من البرنامج الآخر.</div>
     ${list.length ? `<table class="rt-audit" style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr>${['#','الدرجة','رقم السجل','اسم الزبون','رقم الدوفي','رقم الوصل','قيمة الدفعة','تاريخ الدفعة','سبب الاشتباه'].map(h=>`<th style="text-align:right;padding:6px;border-bottom:2px solid var(--line)">${h}</th>`).join('')}</tr></thead><tbody>
       ${list.map((x,i)=>`<tr style="border-bottom:1px solid var(--line)"><td data-label="#">${i+1}</td><td data-label="الدرجة"><b style="color:${col[x.level]}">${x.level}</b></td><td data-label="رقم السجل" style="font-size:11px;overflow-wrap:anywhere"><bdi dir="ltr">${escHtmlText(x.ref)}</bdi></td><td data-label="اسم الزبون">${escHtmlText(x.name)}</td><td data-label="رقم الدوفي">${escHtmlText(x.devNo||'—')}</td><td data-label="رقم الوصل">${escHtmlText(String(x.rcpNo||'—'))}</td><td data-label="قيمة الدفعة" style="white-space:nowrap">${fmt(x.amount)}</td><td data-label="تاريخ الدفعة" style="white-space:nowrap">${escHtmlText(x.date||'—')}</td><td data-label="سبب الاشتباه">${escHtmlText(x.why)}</td></tr>`).join('')}</tbody></table>`
-      : '<div style="padding:14px;font-weight:700;color:#1F8F55">✓ ما في دفعات مكررة أو غير مطابقة.</div>'}</div>`;
+      : '<div style="padding:14px;font-weight:700;color:#1F8F55">✓ لا توجد دفعات مكرّرة أو غير مطابقة.</div>'}</div>`;
   document.body.appendChild(ov);
   ov.querySelector('[data-x]').onclick=()=>ov.remove();
   ov.querySelector('[data-pr]').onclick=()=>{ document.body.classList.add('print-audit'); const done=()=>{document.body.classList.remove('print-audit');window.removeEventListener('afterprint',done)}; window.addEventListener('afterprint',done); window.print(); };
@@ -7328,7 +7328,7 @@ async function deletePaymentHistoryEntry(id){
   const src = findPaymentSource(h.paymentId);
   if(src){
     const docLbl = src.kind==='r' ? `الوصل #${src.d.no} (${src.d.name||'-'})` : `${h.docType||'المستند'} #${src.d.no} (${src.d.clientName||'-'})`;
-    if(!confirm(`هاي الدفعة (${fmt(h.amount)} بتاريخ ${h.date||'-'}) مسجّلة بـ ${docLbl}.\n\nالسجل لازم يطابق الزبائن والوصولات، فحذفها من هون رح يحذفها من ${src.kind==='r'?'الوصل':'المستند'} كمان، وينزل المبلغ من المدفوع ويرجع للباقي.\n\nمتابعة؟`)) return;
+    if(!confirm(`هذه الدفعة (${fmt(h.amount)} بتاريخ ${h.date||'-'}) مسجّلة بـ ${docLbl}.\n\nيجب أن يطابق السجل الزبائن والوصولات، فحذفها من هنا سيحذفها من ${src.kind==='r'?'الوصل':'المستند'} أيضًا، وينقص المبلغ من المدفوع ويعود إلى الباقي.\n\nمتابعة؟`)) return;
     const pid = h.paymentId;
     const drop = (d, list)=>{ const keep = list.filter(p=>!(p && p.id===pid));
       const total = Number(src.kind==='r' ? d.total : (d.ttc!=null ? d.ttc : d.total))||0;
@@ -7340,10 +7340,10 @@ async function deletePaymentHistoryEntry(id){
     const ok = src.kind==='r'
       ? await saveReceiptsTx(arr=>arr.map(d=>d.id===src.d.id ? drop(d, getReceiptPayments(d)) : d))
       : await saveInvoicesTx(arr=>arr.map(d=>d.id===src.d.id ? drop(d, d.payments||[]) : d));
-    if(!ok){ toast('ما انحفظ — تأكد من الإنترنت وجرّب مرة تانية'); return; }
+    if(!ok){ toast('لم يُحفَظ — تأكّد من الاتصال بالإنترنت وحاول مرة أخرى'); return; }
     paymentHistory = paymentHistory.filter(x=>x.paymentId!==pid);
   } else {
-    if(!confirm('هاد السطر مش مرتبط بأي وصل أو فاتورة موجودة. حذفه من السجل؟')) return;
+    if(!confirm('هذا السطر غير مرتبط بأي وصل أو فاتورة موجودة. حذفه من السجل؟')) return;
     paymentHistory = paymentHistory.filter(x=>x.id!==id);
   }
   await savePaymentHistory();
@@ -7490,7 +7490,7 @@ window.__stOut=st=>(st||[]).map(r=>Array.isArray(r)?{k:String(r[0]),v:String(r[1
 window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&&r.v]);
 (function(){
   const MD={rcp:null,inv:null},drwCache={};let carry=null,lastLoad=Promise.resolve();
-  const KIND={pure:'الرسمة صافية (بتساع مع الوصل)',withDetails:'الرسمة مع التفاصيل (ورقة كاملة)',drawingOnly:'الرسمة بس (ورقة كاملة)',workshop:'نسخة المعمل (ورقة كاملة)'};
+  const KIND={pure:'الرسمة صافية (بتساع مع الوصل)',withDetails:'الرسمة مع التفاصيل (ورقة كاملة)',drawingOnly:'الرسمة فقط (ورقة كاملة)',workshop:'نسخة المعمل (ورقة كاملة)'};
   const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   function compress(src){return new Promise(res=>{const im=new Image();im.onload=()=>{let w=Math.min(1400,im.width),q=.82,out=null;
     for(let i=0;i<7;i++){const h=Math.round(im.height*w/im.width),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);out=c.toDataURL('image/jpeg',q);if(out.length<380000)break;w=Math.round(w*.82);q=Math.max(.6,q-.05)}
@@ -7507,7 +7507,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
     // أول شي من الجهاز (فوري)، وإذا مش موجودة منجيبها من السحابة ومنستنى لحد 30 ثانية (الإنترنت البطيء كان سبب إنها أحياناً ما تطلع)
     try{const v=fromDoc(await ref.get({source:'cache'}));if(v)return v}catch(_){}
     const tt=setTimeout(()=>{try{toast('جاري تحميل الرسمة من السحابة...')}catch(_){}},1500);
-    try{const d=await Promise.race([ref.get({source:'server'}),new Promise((_,rj)=>setTimeout(()=>rj({code:'الإنترنت بطيء'}),30000))]);const v=fromDoc(d);if(v)return v;lastImgErr='الرسمة مش موجودة بالسحابة'}
+    try{const d=await Promise.race([ref.get({source:'server'}),new Promise((_,rj)=>setTimeout(()=>rj({code:'الإنترنت بطيء'}),30000))]);const v=fromDoc(d);if(v)return v;lastImgErr='الرسمة غير موجودة في السحابة'}
     catch(e){console.error(e);lastImgErr=e&&(e.code||e.message)||'خطأ'}
     finally{clearTimeout(tt)}
     return null}
@@ -7521,12 +7521,12 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
     wrap.querySelector('[data-mirsam-btn]').addEventListener('click',()=>wrap.querySelector('[data-mirsam-file]').click());
     wrap.querySelector('[data-mirsam-draw]').addEventListener('click',()=>{if(MD[k])openStudio(k,{mstate:null,onResult:d=>applyDrawing(k,d,'new')});else openStudio(k)});
     wrap.querySelector('[data-mirsam-file]').addEventListener('change',async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;
-      let d;try{d=JSON.parse(await fl.text());if(d.app!=='mirsam-decor'||!d.images)throw 0}catch(_){toast('هاد الملف مو ملف مشروع من مرسم ديكور');return}
-      const v=d.images.pure?'pure':(d.images.withDetails?'withDetails':Object.keys(KIND).find(x=>d.images[x]));if(!v){toast('الملف ما فيه رسمة');return}
+      let d;try{d=JSON.parse(await fl.text());if(d.app!=='mirsam-decor'||!d.images)throw 0}catch(_){toast('هذا الملف ليس ملف مشروع من مرسم ديكور');return}
+      const v=d.images.pure?'pure':(d.images.withDetails?'withDetails':Object.keys(KIND).find(x=>d.images[x]));if(!v){toast('الملف لا يحتوي رسمة');return}
       applyProject(k,d,v)});
   }
   function chooseVariant(d,cb){
-    const opts=Object.keys(KIND).filter(x=>d.images[x]);if(!opts.length){toast('الملف ما فيه رسمة');return}
+    const opts=Object.keys(KIND).filter(x=>d.images[x]);if(!opts.length){toast('الملف لا يحتوي رسمة');return}
     const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px;';
     ov.innerHTML=`<div style="background:var(--marble,#faf8f4);border-radius:14px;padding:20px;width:100%;max-width:340px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);">
       <div style="font-weight:800;margin-bottom:4px;">${esc(d.name)}</div><div style="font-size:12.5px;color:var(--text-dim);margin-bottom:14px;">${esc(d.title)}${d.customer&&d.customer.name?' — '+esc(d.customer.name):''}</div>
@@ -7553,7 +7553,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
     if(k==='rcp'){if(typeof recalcTotals==='function')recalcTotals()}else{if(typeof recalcInvoiceTotals==='function')recalcInvoiceTotals()}
     const stats=(Array.isArray(d.stats)?d.stats:[]).filter(r=>Array.isArray(r)&&r.length>=2).slice(0,14).map(r=>[String(r[0]),String(r[1])]);
     MD[k]={id:null,kind:v,title:d.title||'',name:d.name||'',img,dirty:true,...(stats.length?{stats}:{})};renderPrev(k);
-    toast('انضافت الرسمة والبنود من مرسم ديكور');
+    toast('أُضيفت الرسمة والبنود من مرسم ديكور');
   }
   // ---- مرسم جوّا ميراكوس: ارسم وارجع الرسمة مباشرة ----
   const STUDIO='https://cesar-alcham.com/studio-q7m4/?embed=1',STUDIO_ORIGIN='https://cesar-alcham.com';
@@ -7581,7 +7581,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
   // مرسم من القائمة الجانبية: بعد الرسم بتختار وين تنحط الرسمة
   function pickDoc(d){
     const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
-    ov.innerHTML=`<div style="background:var(--marble,#faf8f4);border-radius:14px;padding:20px;width:100%;max-width:340px;text-align:center"><b>وين بدك تحط الرسمة؟</b><div style="font-size:12.5px;color:var(--text-dim);margin:4px 0 14px">${esc(d.name||d.title||'')}</div>
+    ov.innerHTML=`<div style="background:var(--marble,#faf8f4);border-radius:14px;padding:20px;width:100%;max-width:340px;text-align:center"><b>أين تريد وضع الرسمة؟</b><div style="font-size:12.5px;color:var(--text-dim);margin:4px 0 14px">${esc(d.name||d.title||'')}</div>
       <button type="button" class="btn btn-primary" data-k="rcp" style="width:100%;margin-bottom:8px">🧾 وصل دفع جديد</button><button type="button" class="btn btn-primary" data-k="inv" style="width:100%;margin-bottom:8px">📄 Devis جديد</button><button type="button" class="btn btn-primary" data-k="devis" style="width:100%;margin-bottom:8px">📑 Facture proforma جديدة</button>${FS_DOC!=='factory'?'<button type="button" class="btn" data-k="job" style="width:100%;margin-bottom:8px">🏭 طلبية للمعمل</button>':''}<button type="button" class="btn btn-ghost" data-k="" style="width:100%">إلغاء</button></div>`;
     document.body.appendChild(ov);
     ov.addEventListener('click',async e=>{const b=e.target.closest('[data-k]');if(e.target!==ov&&!b)return;ov.remove();if(!b||!b.dataset.k)return;
@@ -7590,7 +7590,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
         try{const img=await compress(d.images.pure);const id='mirsam_drw_'+uid();await db.collection(FS_COLLECTION).doc(id).set({img,kind:'pure',title:d.title||'',name:d.name||'',createdAt:new Date().toISOString()});
           await window.__mirsamCreateOrder({cust:{name:name.trim(),phone:(d.customer&&d.customer.phone)||'',addr:(d.customer&&d.customer.addr)||''},
             items:(d.lines||[]).map(l=>({qty:String(l.qty||''),desc:l.desc||'',unit:l.unit||'',...(l.draws?{draws:l.draws}:{})})),draw:{id,kind:'pure',title:d.title||'',name:d.name||'',...(d.mstate?{mstate:d.mstate}:{}),...(Array.isArray(d.stats)&&d.stats.length?{stats:d.stats.slice(0,14).map(r=>({k:String(r[0]),v:String(r[1])}))}:{})},note:''})}
-        catch(err){console.error(err);toast('ما انبعتت — تأكد من الإنترنت')}
+        catch(err){console.error(err);toast('لم تُرسَل — تأكّد من الاتصال بالإنترنت')}
         return}
       const kk=b.dataset.k==='rcp'?'rcp':'inv';if(kk==='rcp')openReceiptModal();else{openInvoiceModal();if(b.dataset.k==='devis'){const dt=document.getElementById('invDocType');dt.value='devis';dt.dispatchEvent(new Event('change'))}}
       await applyDrawing(kk,d)});
@@ -7634,15 +7634,15 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
     if(rcp){if(typeof recalcTotals==='function')recalcTotals()}else{if(typeof recalcInvoiceTotals==='function')recalcInvoiceTotals()}
     const pi=first&&first.querySelector(rcp?'.it-price':'.inv-it-price');
     if(pi)setTimeout(()=>{pi.scrollIntoView({block:'center',behavior:'smooth'});pi.focus()},150);
-    toast(target==='new'?'انضافت رسمة تانية ببنود جديدة — حط الأسعار':'انضافت الرسمة والبنود — حط الأسعار، وبتقدر تعدّل أو تحذف أي سطر');
+    toast(target==='new'?'أُضيفت رسمة أخرى ببنود جديدة — ضع الأسعار':'أُضيفت الرسمة والبنود — ضع الأسعار، ويمكنك تعديل أي سطر أو حذفه');
   }
   async function renderPrev(k){
     const box=document.querySelector(`[data-mirsam-prev="${k}"]`);if(!box)return;const m=MD[k];
     const ov=document.getElementById(k==='rcp'?'receiptOverlay':'invoiceOverlay');if(ov)ov.classList.toggle('mirsam-on',!!m);
     if(!m){box.innerHTML='';return}
     const all=[m,...(m.more||[])];
-    box.innerHTML=all.map((x,i)=>`<div data-mi="${i}" style="display:flex;gap:10px;align-items:center;border:1px dashed var(--line);border-radius:10px;padding:8px;${i?'margin-top:8px;':''}"><img data-mirsam-thumb style="width:110px;height:80px;object-fit:contain;background:#fff;border-radius:6px;border:1px solid var(--line);"><div style="flex:1;font-size:13px;"><b>📐 ${all.length>1?(i+1)+'. ':''}${esc(x.name||x.title)}</b>${i?'':'<br><span style="color:var(--text-dim);">بتطلع مع الطباعة والمشاركة، ورسمات حاسبة القياسات بتختفي من الطباعة طول ما هي موجودة (بياناتها بتضل محفوظة)</span>'}</div><button type="button" class="btn btn-ghost btn-sm" data-mirsam-del>إزالة</button></div>`).join('')
-      +`<div style="font-size:12px;color:var(--text-dim);margin-top:6px">لبند تاني برسمة تانية (متل عامود تاني): اكبس «✏️ ارسم الآن» — بينضاف سطر جديد وما بيتغيّر الأول</div>`;
+    box.innerHTML=all.map((x,i)=>`<div data-mi="${i}" style="display:flex;gap:10px;align-items:center;border:1px dashed var(--line);border-radius:10px;padding:8px;${i?'margin-top:8px;':''}"><img data-mirsam-thumb style="width:110px;height:80px;object-fit:contain;background:#fff;border-radius:6px;border:1px solid var(--line);"><div style="flex:1;font-size:13px;"><b>📐 ${all.length>1?(i+1)+'. ':''}${esc(x.name||x.title)}</b>${i?'':'<br><span style="color:var(--text-dim);">تظهر مع الطباعة والمشاركة، وتختفي رسمات حاسبة القياسات من الطباعة ما دامت موجودة (وتبقى بياناتها محفوظة)</span>'}</div><button type="button" class="btn btn-ghost btn-sm" data-mirsam-del>إزالة</button></div>`).join('')
+      +`<div style="font-size:12px;color:var(--text-dim);margin-top:6px">لبند آخر برسمة أخرى (مثل عمود آخر): اضغط «✏️ ارسم الآن» — يُضاف سطر جديد ولا يتغيّر الأول</div>`;
     all.forEach((x,i)=>{const row=box.querySelector(`[data-mi="${i}"]`);
       row.querySelector('[data-mirsam-del]').onclick=()=>{
         // إزالة الرسمة بس: البنود (النوع والتفاصيل والسعر) بتضل بالوصل/الفاتورة كبنود عادية —
@@ -7669,7 +7669,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
     if(!m.dirty)return{id:m.id,kind:m.kind,title:m.title,name:m.name,...(m.mstate?{mstate:m.mstate}:{}),...(m.lines?{lines:m.lines}:{}),...(m.stats?{stats:__stOut(m.stats)}:{})};
     const id='mirsam_drw_'+uid(); // كل رسمة جديدة/معدّلة بعنوان جديد
     try{await db.collection(FS_COLLECTION).doc(id).set({img:m.img,kind:m.kind,title:m.title,name:m.name,createdAt:new Date().toISOString()});drwCache[id]=m.img;IDB.set(id,m.img);m.id=id;m.dirty=false;return{id,kind:m.kind,title:m.title,name:m.name,...(m.mstate?{mstate:m.mstate}:{}),...(m.lines?{lines:m.lines}:{}),...(m.stats?{stats:__stOut(m.stats)}:{})}}
-    catch(e){console.error(e);toast('تعذر حفظ الرسمة على السحابة ('+(e&&(e.code||e.message)||'')+') — جرّب احفظ مرة تانية');
+    catch(e){console.error(e);toast('تعذر حفظ الرسمة على السحابة ('+(e&&(e.code||e.message)||'')+') — حاول الحفظ مرة أخرى');
       // ما منشيل الرسمة القديمة من المستند إذا الحفظ فشل
       return m.id?{id:m.id,kind:m.kind,title:m.title,name:m.name,...(m.mstate?{mstate:m.mstate}:{}),...(m.lines?{lines:m.lines}:{}),...(m.stats?{stats:__stOut(m.stats)}:{})}:null}
   }
@@ -7702,7 +7702,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
   async function renderFromState(ms,part){if(!ms||!ms.tab)return null;const key=JSON.stringify(ms)+(part||'');if(rendered[key])return rendered[key];
     try{const f=await renderer();const id=++rSeq;const d=await new Promise(res=>{rWait[id]=res;f.contentWindow.postMessage({type:'mirsam-render',id,mstate:ms,...(part?{part}:{})},'https://cesar-alcham.com');setTimeout(()=>{if(rWait[id]){delete rWait[id];res({})}},12000)});
       if(d.img){rendered[key]=d.img;return d.img}}catch(e){console.warn('engine',e)}return null}
-  // الرسمة للعرض والطباعة: أول شي من القياسات (المحرك)، وإذا ما زبط: من الجهاز، وبعدين من السحابة
+  // الرسمة للعرض والطباعة: أول شي من القياسات (المحرك)، وإذا تعذّر التنفيذ: من الجهاز، وبعدين من السحابة
   // أول شي النسخة المحفوظة عالجهاز (فوري)، وإذا مش موجودة: المحرك من القياسات، وبعدين السحابة
   async function drawingSrc(meta){if(meta.id){if(drwCache[meta.id])return drwCache[meta.id];const iv=await IDB.get(meta.id);if(iv){drwCache[meta.id]=iv;return iv}}return (meta.mstate&&await renderFromState(meta.mstate))||await loadImg(meta)}
   // تجهيز محرك الرسم من بكير حتى ما تتأخر الرسمة أول مرة
@@ -7721,7 +7721,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
     const stT=pure&&Array.isArray(meta.stats)&&meta.stats.length?`<table class="mirsam-stats" style="flex:1 1 46%;max-width:48%;border-collapse:collapse;font-size:15px;text-align:right;align-self:center">${__stIn(meta.stats).map(r=>`<tr><td style="padding:4px 6px;border-bottom:1px solid #eee4d3;color:#7a5a3a;white-space:nowrap;vertical-align:top">${esc(r[0])}</td><td style="padding:4px 6px;border-bottom:1px solid #eee4d3;font-weight:700">${esc(r[1])}</td></tr>`).join('')}</table>`:'';
     box.innerHTML=pure?`<div style="font-weight:700;font-size:13px;margin-bottom:4px;">${esc(meta.title||'الرسمة')}</div><div style="display:flex;gap:14px;align-items:flex-start;justify-content:center;direction:rtl">${stT}<img alt="" style="max-width:${stT?'50%':'100%'};min-width:120px;min-height:90px;width:auto;height:auto;object-fit:contain;border:1px solid #e5e0d6;border-radius:6px;background:#faf8f4 url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='40'%3E%3Ctext x='80' y='25' font-size='13' text-anchor='middle' fill='%23a08a6a' font-family='Arial'%3E...%D8%AC%D8%A7%D8%B1%D9%8A %D8%AA%D8%AD%D9%85%D9%8A%D9%84 %D8%A7%D9%84%D8%B1%D8%B3%D9%85%D8%A9%3C/text%3E%3C/svg%3E&quot;) center no-repeat;"></div>`:`<div style="font-weight:700;margin-bottom:6px;">${esc(meta.name||meta.title||'الرسمة')}</div><img style="max-width:100%;height:auto;border:1px solid #ddd;border-radius:6px;">`;
     area.appendChild(box);
-    return drawingSrc(meta).then(src=>new Promise(res=>{const im=box.querySelector('img');if(!src){box.innerHTML='<div class="mirsam-missing" style="color:#A6453D;font-size:13px;padding:8px;border:1px dashed #e0c9a8;border-radius:8px">⚠️ الرسمة ما تحمّلت ('+esc(lastImgErr)+') — تأكد من الإنترنت وافتح الوصل من جديد، أو اكبس «ارسم الآن» وحوّل الرسمة واحفظ</div>';return res()}im.onload=()=>{im.style.background='none';im.style.minWidth='';im.style.minHeight='';fitBox(area,box,im);res()};im.onerror=()=>res();im.src=src}));
+    return drawingSrc(meta).then(src=>new Promise(res=>{const im=box.querySelector('img');if(!src){box.innerHTML='<div class="mirsam-missing" style="color:#A6453D;font-size:13px;padding:8px;border:1px dashed #e0c9a8;border-radius:8px">⚠️ الرسمة ما تحمّلت ('+esc(lastImgErr)+') — تأكّد من الاتصال بالإنترنت وافتح الوصل من جديد، أو اضغط «ارسم الآن» وحوّل الرسمة ثم احفظ</div>';return res()}im.onload=()=>{im.style.background='none';im.style.minWidth='';im.style.minHeight='';fitBox(area,box,im);res()};im.onerror=()=>res();im.src=src}));
   }
   // يختار حجم الرسمة لحاله: بنفس الورقة إذا في محل وبتنقرا منيح، وإلا بورقة لحالها بحجم كبير
   // الرسمة: بنفس ورقة الوصل إذا وسعت (المتصفح بيقرر وقت الطباعة)، وإلا بتنتقل لحالها للورقة الجاية — بلا ما تصغر كتير
@@ -7740,7 +7740,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
   // وبعدين تنفتح الطباعة والورقة مسكّرة → ورقة فاضية. هلق: رسالة «عم تتجهّز»، انتظار أقصاه 8 ثواني، كبسة وحدة بس،
   // وإذا الورقة انسكّرت قبل ما تجهز ما منطبع شي.
   {const _pr=window.print.bind(window);let pending=false;
-   window.print=function(){if(pending)return;pending=true;let slow=setTimeout(()=>toast('عم تتجهّز الورقة للطباعة…'),400);
+   window.print=function(){if(pending)return;pending=true;let slow=setTimeout(()=>toast('جارٍ تجهيز الورقة للطباعة…'),400);
      Promise.race([lastLoad,new Promise(r=>setTimeout(r,8000))]).catch(()=>{}).then(()=>setTimeout(()=>{clearTimeout(slow);pending=false;
        if(!document.querySelector('.overlay.show, #paymentAuditOverlay')){toast('الورقة انسكّرت قبل الطباعة — افتحها واكبس طباعة من جديد');return}
        _pr()},150))}}
@@ -7759,7 +7759,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
   function phUI(k){
     const prev=document.querySelector(`[data-mirsam-prev="${k}"]`);if(!prev)return;
     const w=document.createElement('div');w.className='prod-photo-ui';w.style.cssText='margin-top:10px';
-    w.innerHTML=`<button type="button" class="btn btn-sm" data-ph-add>📷 إضافة صورة</button> <span style="font-size:12px;color:var(--text-dim)">صورة حقيقية للمنتج (من الكمبيوتر أو معرض الصور أو الكاميرا) — بتطلع بالوصل وبطلبية المعمل</span>
+    w.innerHTML=`<button type="button" class="btn btn-sm" data-ph-add>📷 إضافة صورة</button> <span style="font-size:12px;color:var(--text-dim)">صورة حقيقية للمنتج (من الحاسوب أو معرض الصور أو الكاميرا) — تظهر في الوصل وفي طلبية المعمل</span>
       <input type="file" accept="image/*" hidden data-ph-file><div data-ph-list style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>`;
     prev.insertAdjacentElement('afterend',w);
     w.querySelector('[data-ph-add]').onclick=()=>{if(PH[k].length>=PH_MAX){toast('بالأكتر '+PH_MAX+' صور بالوصل');return}w.querySelector('[data-ph-file]').click()};
@@ -7790,7 +7790,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
     return phOut(out);
   }
   window.__phCurrent=async k=>phPersist(k);
-  // الصور المنقولة بالتحويل: المحفوظة بتنتقل برقمها، والجديدة (لسا ما انحفظت) بتنتقل بالصورة نفسها وبتنرفع وقت حفظ المستند الجديد
+  // الصور المنقولة بالتحويل: المحفوظة بتنتقل برقمها، والجديدة (لسا لم تُحفَظ) بتنتقل بالصورة نفسها وبتنرفع وقت حفظ المستند الجديد
   const phLoad=(k,doc)=>{PH[k]=(phCarry||((doc&&doc.productPhotos)||[])).filter(p=>p&&(p.id||p.img)).map(p=>({id:p.id||'',...(p.img?{img:p.img}:{}),caption:p.caption||'',dirty:!p.id}));phCarry=null;phRender(k)};
   window.__phSnap=k=>PH[k].filter(p=>p.id||p.img).map(p=>({id:p.id||'',...(p.img?{img:p.img}:{}),caption:p.caption||''}));
   {const _o=openReceiptModal;openReceiptModal=function(r){const c=phCarry;_o(r);phCarry=c;phLoad('rcp',r)};
@@ -7925,7 +7925,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
         b.disabled=true;
         try{const draw=await persist(k);const prodPhotos=await window.__phCurrent(k);
           await sendOrder({cust,items,draw:draw||null,prodPhotos,note:g(k==='rcp'?'rcpNote':'invNote'),due:k==='rcp'?dueFrom(g('rcpDate'),g('rcpDuration')):dueFrom(g('invDate'),g('invDelay')),rcpId:k==='rcp'?g('rcpId'):'',rcpNo:k==='rcp'?g('rcpNo'):'',invId:k==='inv'?g('invId'):''});
-        }catch(e){console.error(e);toast('ما انبعتت — تأكد من الإنترنت')}
+        }catch(e){console.error(e);toast('لم تُرسَل — تأكّد من الاتصال بالإنترنت')}
         b.disabled=false;
       };
     }
@@ -8145,7 +8145,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
         try{const img=await compress(d.images.pure);if(!img){toast('تعذر قراءة الرسمة');return}const pid='mirsam_drw_'+uid();
           await db.collection(FS_COLLECTION).doc(pid).set({img,kind:'pure',title:d.title||'',name:d.name||'',createdAt:new Date().toISOString()});drwCache[pid]=img;
           await osave(a=>a.map(x=>x.id===j.id?stamp({...x,draw:{id:pid,kind:'pure',title:d.title||'',name:d.name||'',...(d.mstate?{mstate:d.mstate}:{}),...(Array.isArray(d.stats)&&d.stats.length?{stats:d.stats.slice(0,14).map(r=>({k:String(r[0]),v:String(r[1])}))}:{})}},'عدّل الرسمة'):x));
-        }catch(err){console.error(err);toast('ما انحفظت الرسمة')}}});return}
+        }catch(err){console.error(err);toast('لم تُحفَظ الرسمة')}}});return}
     if(b=g('[data-addph]')){const fi=ov.querySelector('[data-photo]');fi.dataset.for=b.dataset.addph;fi.click();return}
     if(b=g('[data-st]')){const id=b.dataset.st,v=b.dataset.v;const j=jobs.find(x=>x.id===id);if(!j||j.status===v)return;
       if(v==='تم التسليم'&&!confirm('الزبون استلم الطلبية فعلاً؟'))return;
@@ -8298,7 +8298,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
         if(k==='rcp')openReceiptModal();else{openInvoiceModal();if(P.k==='devis'){const dt=document.getElementById('invDocType');dt.value='devis';dt.dispatchEvent(new Event('change'))}}
         const c=P.c||{},set=(id,v)=>{const el=document.getElementById(id);if(el&&!el.value.trim()&&v)el.value=v};
         if(k==='rcp'){set('rcpName',c.name);set('rcpPhone',c.phone);set('rcpAddress',c.addr)}else{set('invClientName',c.name);set('invClientPhone',c.phone);set('invClientAddress',c.addr)}
-        toast('عم جهّز الرسمة من مرسم ديكور…');
+        toast('جارٍ تجهيز الرسمة من مرسم ديكور…');
         const fr=document.createElement('iframe');fr.src=STUDIO+'&v='+Date.now();fr.setAttribute('aria-hidden','true');fr.tabIndex=-1;
         fr.style.cssText='position:fixed;left:-3000px;top:0;width:1200px;height:900px;border:0;opacity:0;pointer-events:none;';
         let done=false;const end=()=>{removeEventListener('message',on);fr.remove()};
@@ -8306,7 +8306,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
           if(e.data.type==='mirsam-ready')fr.contentWindow.postMessage({type:'mirsam-init',customer:c,mstate:{tab:P.t,state:P.s||{}},auto:true},STUDIO_ORIGIN);
           else if(e.data.type==='mirsam-result'&&!done){done=true;end();await applyDrawing(k,e.data.data)}};
         addEventListener('message',on);document.body.appendChild(fr);
-        setTimeout(()=>{if(!done){end();toast('ما قدرت جيب الرسمة من مرسم — تأكد من الإنترنت وجرّب مرة تانية')}},60000)},600);
+        setTimeout(()=>{if(!done){end();toast('تعذّر جلب الرسمة من المرسم — تأكّد من الاتصال بالإنترنت وحاول مرة أخرى')}},60000)},600);
     }
   };
   {const m=new URLSearchParams(location.search).get('mirsam');if(m){history.replaceState(null,'',location.pathname);handleMQ(m)}}
