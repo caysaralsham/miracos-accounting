@@ -590,9 +590,9 @@ test('تقرير الدفعات المشكوك فيها: بيلقط التكرا
   });
   expect(r.untouched).toBe(true);
   const has = (lvl, name, rx) => r.out.some(x => x.level === lvl && x.name === name && rx.test(x.why));
-  expect(has('مؤكد', 'أحمد', /نفس الدفعة/)).toBe(true);
+  expect(has('مؤكد', 'أحمد', /الدفعة نفسها/)).toBe(true);
   expect(has('مشتبه', 'سمير', /تحوّل للوصل 11/)).toBe(true);
-  expect(has('مشتبه', 'كريم', /نفس المبلغ ونفس التاريخ مرتين/)).toBe(true);
+  expect(has('مشتبه', 'كريم', /المبلغ نفسه والتاريخ نفسه مرتين/)).toBe(true);
   expect(has('غير مطابق', 'غلط بالباقي', /الباقي المحفوظ/)).toBe(true);
   expect(r.out.some(x => x.name === 'نظيف')).toBe(false);
   // كل سطر فيه الأعمدة المطلوبة
