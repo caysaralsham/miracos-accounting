@@ -5059,13 +5059,13 @@ function renderExpensesTable(){
   const q = (document.getElementById('expenseSearch').value || '').trim();
   let list = [...expenses].reverse();
   if(q) list = list.filter(e => (e.desc||'').includes(q) || (e.category||'').includes(q) || dmyMatch(q, e.date));
-  document.getElementById('expTotal').textContent = fmt(expenses.reduce((s,e)=>s+e.amount,0));
+  document.getElementById('expTotal').textContent = fmt(expenses.reduce((s,e)=>s+(Number(e.amount)||0),0));
   document.getElementById('expCount').textContent = expenses.length;
   const now = new Date();
   const thisMonth = expenses.filter(e=>{
     const d = new Date(e.date);
     return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear();
-  }).reduce((s,e)=>s+e.amount,0);
+  }).reduce((s,e)=>s+(Number(e.amount)||0),0);
   document.getElementById('expMonth').textContent = fmt(thisMonth);
 
   if(list.length===0){
@@ -6695,7 +6695,7 @@ window.addEventListener('afterprint', ()=>{
 
 function renderDashboard(){
   const income = totalPaidAll();
-  const expTotal = expenses.reduce((s,e)=>s+e.amount,0);
+  const expTotal = expenses.reduce((s,e)=>s+(Number(e.amount)||0),0);
   const commissionPercent = Number(settings.commissionPercent)||0;
   const commission = income * (commissionPercent/100);
   document.getElementById('statIncome').textContent = fmt(income);
@@ -6766,7 +6766,7 @@ function renderReports(){
   const totalInvoiced = workRows().reduce((s,r)=>s+(Number(r.total)||0),0);
   const totalCollected = totalPaidAll();
   const totalDue = workRows().reduce((s,r)=>s+Math.max(Number(r.remaining)||0,0),0);
-  const totalExp = expenses.reduce((s,e)=>s+e.amount,0);
+  const totalExp = expenses.reduce((s,e)=>s+(Number(e.amount)||0),0);
   const commissionPercent = Number(settings.commissionPercent)||0;
   const commission = totalCollected * (commissionPercent/100);
   document.getElementById('repTotalInvoiced').textContent = fmt(totalInvoiced);
@@ -6779,7 +6779,7 @@ function renderReports(){
   try{ renderTopSales(); }catch(e){ console.error(e); }
 
   const byCat = {};
-  expenses.forEach(e=>{ byCat[e.category] = (byCat[e.category]||0) + e.amount; });
+  expenses.forEach(e=>{ byCat[e.category] = (byCat[e.category]||0) + (Number(e.amount)||0); });
   const wrap = document.getElementById('expByCategory');
   const cats = Object.keys(byCat);
   if(cats.length===0){
@@ -8282,12 +8282,13 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
         const paid=totalPaidAll(inP);
         const rem=rs.reduce((x,r)=>x+n(r.remaining),0);
         const ex=(typeof expenses!=='undefined'?expenses:[]).filter(e=>inP(e.date)).reduce((x,e)=>x+n(e.amount),0);
+        const cp=n(settings.commissionPercent),com=paid*cp/100;
         const top=tsAggregate(rs.map(r=>({r,d:null}))).slice(0,6); // الكمية المباعة (مش عدد الوصولات)
         const js=(window.__ordersJobs||[]);const jm=js.filter(j=>inP(localDate(new Date(j.at))));
         const done=jm.filter(j=>['تم التنفيذ','جاهزة للاستلام','تم التسليم'].includes(j.status)).length,late=js.filter(j=>j.due&&!['تم التنفيذ','جاهزة للاستلام','تم التسليم'].includes(j.status)&&new Date(j.due+'T23:59')<Date.now()).length;
         const card=(t,v,c)=>`<div style="background:var(--marble-2,#f5ecdd);border-radius:10px;padding:10px 12px"><div style="font-size:12px;color:var(--text-dim)">${t}</div><div style="font-weight:800;font-size:17px;${c?'color:'+c:''}">${v}</div></div>`;
         pn.querySelector('[data-o]').innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">
-          ${card('عدد الوصولات',rs.length)}${card('مجموع الشغل',F(tot))}${card('المقبوض ب'+P,F(paid),'#1F8F55')}${card('الباقي على وصولات '+P,F(rem),'#A6453D')}${card('المصاريف',F(ex),'#A6453D')}${card('الصافي (المقبوض − المصاريف)',F(paid-ex))}${card('طلبيات '+P,jm.length+' (منفّذة '+done+')')}${card('طلبيات متأخرة الآن',late,late?'#C0392B':'')}</div>
+          ${card('عدد الوصولات',rs.length)}${card('مجموع الشغل',F(tot))}${card('المقبوض ب'+P,F(paid),'#1F8F55')}${card('الباقي على وصولات '+P,F(rem),'#A6453D')}${card('المصاريف',F(ex),'#A6453D')}${card('العمولة ('+cp+'%)',F(com),'#A6453D')}${card('الصافي (المقبوض − العمولة − المصاريف)',F(paid-com-ex),(paid-com-ex)<0?'#A6453D':'')}${card('طلبيات '+P,jm.length+' (منفّذة '+done+')')}${card('طلبيات متأخرة الآن',late,late?'#C0392B':'')}</div>
           ${top.length?`<div style="margin-top:10px;font-size:13px"><b>أكتر المنتجات مبيعاً (الكمية):</b> ${top.map(t=>esc(t.name)+' ('+tsQtyText(t)+')').join(' · ')}</div>`:''}`;};
       ki.addEventListener('change',build);mi.addEventListener('change',build);
       // طباعة مباشرة من نفس الصفحة (بلا ما تفتح صفحة جديدة): نسخة مخفية عالشاشة وبتبيّن بالطباعة بس
