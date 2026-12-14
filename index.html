@@ -119,6 +119,19 @@
   .stat-fold[aria-expanded="true"] .stat-num{display:block; margin-top:10px;}
   .stat-fold:focus-visible{outline:2px solid var(--brass); outline-offset:2px;}
   @media (prefers-reduced-motion:reduce){ .stat-fold .stat-label::after{transition:none;} }
+  /* الملخص المالي المقفل برمز */
+  .stats-grid[hidden]{display:none !important;}
+  .fin-lock-row{margin-bottom:16px;}
+  .fin-lock{font:inherit; cursor:pointer; display:inline-flex; align-items:center; gap:8px; padding:9px 16px; border-radius:20px;
+    background:var(--marble); border:1px solid var(--line); color:var(--ink); font-size:14px; font-weight:700; box-shadow:var(--shadow);}
+  .fin-lock svg{width:16px; height:16px; color:var(--brass-deep);}
+  .fin-lock.open{border-color:var(--brass);}
+  .fin-lock:focus-visible{outline:2px solid var(--brass); outline-offset:2px;}
+  .fin-pin-modal{max-width:340px;}
+  .fin-pin-hint{margin:0 0 12px; font-size:13px; color:var(--text-dim);}
+  .fin-pin-hint:empty{display:none;}
+  .fin-pin-input{display:block; width:100%; box-sizing:border-box; text-align:center; font-size:30px; letter-spacing:18px; padding:10px 0 10px 18px; direction:ltr;}
+  .fin-pin-err{min-height:20px; margin-top:8px; font-size:13px; color:var(--danger); text-align:center;}
   .topbar-side{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
   .cust-chip{display:inline-flex; align-items:center; gap:6px; font-size:13px; color:var(--ink); background:var(--marble); padding:5px 11px; border-radius:20px; border:1px solid var(--line);}
   .cust-chip svg{width:16px; height:16px; color:var(--brass-deep);}
@@ -772,7 +785,8 @@
         </div>
       </div>
 
-      <div class="stats-grid stats-fold cols-4">
+      <div class="fin-lock-row"><button type="button" class="fin-lock" id="finLockBtn" aria-controls="finStats" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><span>الملخص المالي</span></button></div>
+      <div class="stats-grid stats-fold cols-4" id="finStats" hidden>
         <button type="button" class="stat-card stat-fold" style="--stat-color:var(--verdigris)" aria-expanded="false">
           <span class="stat-label"><span>إجمالي المقبوضات</span></span>
           <span class="stat-num pos" id="statIncome">0 دج</span>
@@ -1148,6 +1162,10 @@
           <input type="text" id="setEmail">
         </div>
         <div class="field">
+          <label>رمز الملخص المالي (3 أرقام)</label>
+          <input type="password" id="setFinPin" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="new-password" placeholder="اتركه فارغًا لإبقاء الرمز الحالي">
+        </div>
+        <div class="field">
           <label>نسبة العمولة على المقبوضات (%)</label>
           <input type="number" id="setCommissionPercent" min="0" max="100" step="0.5">
         </div>
@@ -1299,6 +1317,24 @@
       <button class="btn" data-close="receiptOverlay">إلغاء</button>
       <button class="btn btn-primary" id="btnSaveReceipt">حفظ الوصل</button>
       <button class="btn btn-primary" id="btnSaveAndPrint">حفظ وطباعة</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="finPinOverlay">
+  <div class="modal fin-pin-modal">
+    <div class="modal-head">
+      <h3 id="finPinTitle">أدخل رمز الملخص المالي</h3>
+      <button class="close-x" data-close="finPinOverlay" aria-label="إغلاق">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="fin-pin-hint" id="finPinHint"></p>
+      <input id="finPinInput" class="fin-pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" aria-label="الرمز">
+      <div class="fin-pin-err" id="finPinErr" role="alert"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close="finPinOverlay">إلغاء</button>
+      <button type="button" class="btn btn-primary" id="finPinOk">فتح</button>
     </div>
   </div>
 </div>
@@ -2427,6 +2463,12 @@ document.getElementById('btnSaveSettings').addEventListener('click', async ()=>{
   settings.article = document.getElementById('setArticle').value.trim();
   settings.bank = document.getElementById('setBank').value.trim();
   settings.email = document.getElementById('setEmail').value.trim();
+  const newFinPin = document.getElementById('setFinPin').value.trim();
+  if(newFinPin){
+    if(!/^\d{3}$/.test(newFinPin)){ toast('رمز الملخص المالي يجب أن يكون 3 أرقام'); return; }
+    settings.finPinHash = await finPinHash(newFinPin);
+    document.getElementById('setFinPin').value = '';
+  }
   settings.commissionPercent = Number(document.getElementById('setCommissionPercent').value) || 0;
   const preview = document.getElementById('setLogoPreview');
   if(preview.dataset.newlogo) settings.logo = preview.dataset.newlogo;
@@ -6711,6 +6753,68 @@ window.addEventListener('afterprint', ()=>{
   document.querySelectorAll('.overlay.print-hide').forEach(o=>o.classList.remove('print-hide'));
 });
 
+// ===== الملخص المالي في لوحة التحكم: مخفي، ويُفتح برمز من 3 أرقام =====
+// يختفي من جديد عند الانتقال إلى صفحة أخرى، أو بعد دقيقتين، أو عند إغلاق البرنامج. الرمز محفوظ مشفّرًا في الإعدادات.
+async function finPinHash(pin){
+  const t = 'miracos-fin|' + pin;
+  try{ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+  catch(e){ let h = 0; for(const c of t) h = (h*31 + c.charCodeAt(0))|0; return 'h' + h; }
+}
+(function(){
+  let timer = null, stage = 'enter', firstPin = '';
+  const $ = id => document.getElementById(id);
+  function lock(){
+    clearTimeout(timer);
+    const g = $('finStats'), b = $('finLockBtn'); if(!g || !b) return;
+    g.hidden = true; b.classList.remove('open'); b.setAttribute('aria-expanded','false'); b.querySelector('span').textContent = 'الملخص المالي';
+  }
+  function unlock(){
+    const g = $('finStats'), b = $('finLockBtn'); if(!g || !b) return;
+    g.hidden = false; g.querySelectorAll('.stat-fold').forEach(x=>x.setAttribute('aria-expanded','true'));
+    b.classList.add('open'); b.setAttribute('aria-expanded','true'); b.querySelector('span').textContent = 'إخفاء الملخص المالي';
+    clearTimeout(timer); timer = setTimeout(lock, 120000);
+  }
+  function setStage(st, err){
+    stage = st;
+    const T = {enter:['أدخل رمز الملخص المالي',''], new1:['اختر رمزًا من 3 أرقام','سيُطلب هذا الرمز كلما فتحت الملخص المالي.'], new2:['أعد كتابة الرمز للتأكيد','']};
+    $('finPinTitle').textContent = T[st][0]; $('finPinHint').textContent = T[st][1];
+    $('finPinOk').textContent = st==='enter' ? 'فتح' : (st==='new1' ? 'التالي' : 'حفظ الرمز');
+    $('finPinErr').textContent = err || ''; $('finPinInput').value = ''; setTimeout(()=>$('finPinInput').focus(), 30);
+  }
+  function openPin(){ setStage(settings.finPinHash ? 'enter' : 'new1'); $('finPinOverlay').classList.add('show'); }
+  function closePin(){ $('finPinOverlay').classList.remove('show'); $('finPinInput').value = ''; }
+  let busy = false;
+  async function submit(){
+    if(busy) return;
+    const v = $('finPinInput').value.trim();
+    if(!/^\d{3}$/.test(v)){ $('finPinErr').textContent = 'اكتب 3 أرقام.'; return; }
+    busy = true;
+    try{
+      if(stage==='enter'){
+        if(await finPinHash(v) === settings.finPinHash){ closePin(); unlock(); }
+        else setStage('enter', 'الرمز غير صحيح.');
+      } else if(stage==='new1'){ firstPin = v; setStage('new2'); }
+      else {
+        if(v !== firstPin){ setStage('new1', 'الرمزان غير متطابقين. أعد المحاولة.'); return; }
+        settings.finPinHash = await finPinHash(v);
+        try{ await saveSettings(); cacheSettingsLocally(); }catch(e){}
+        closePin(); unlock(); toast('تم حفظ رمز الملخص المالي');
+      }
+    } finally { busy = false; }
+  }
+  function init(){
+    const b = $('finLockBtn'); if(!b) return;
+    b.addEventListener('click', ()=>{ $('finStats').hidden ? openPin() : lock(); });
+    $('finPinOk').addEventListener('click', submit);
+    const inp = $('finPinInput');
+    inp.addEventListener('input', ()=>{ inp.value = inp.value.replace(/\D/g,'').slice(0,3); $('finPinErr').textContent=''; if(inp.value.length===3) submit(); });
+    inp.addEventListener('keydown', e=>{ if(e.key==='Enter') submit(); });
+    const dv = $('view-dashboard');
+    if(dv) new MutationObserver(()=>{ if(!dv.classList.contains('active')) lock(); }).observe(dv, {attributes:true, attributeFilter:['class']});
+  }
+  window.finLock = lock;
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
 // بطاقات لوحة التحكم المطوية: الضغط على أي بطاقة يفتح البطاقات كلها معًا أو يطويها معًا، وتبدأ مطوية عند فتح البرنامج
 document.addEventListener('click', e=>{
   const b = e.target.closest && e.target.closest('.stat-fold'); if(!b) return;
