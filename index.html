@@ -107,6 +107,23 @@
   .stat-num{font-size:24px; font-weight:800; color:var(--ink);}
   .stat-num.pos{color:var(--verdigris-deep);}
   .stat-num.neg{color:var(--danger);}
+  /* بطاقات لوحة التحكم المطوية: العنوان فقط، والمبلغ يظهر عند الضغط */
+  .stats-grid.cols-4{grid-template-columns:repeat(4,1fr);}
+  .stats-fold{align-items:start;}
+  .stat-fold{font:inherit; color:inherit; text-align:start; cursor:pointer; width:100%; display:block; padding:16px 18px;}
+  .stat-fold .stat-label{display:flex; align-items:center; gap:8px; margin:0; font-size:14.5px; font-weight:700; color:var(--ink); white-space:nowrap;}
+  .stat-fold .stat-label::after{content:'▾'; margin-inline-start:auto; font-size:13px; color:var(--text-dim); transform:rotate(90deg); transition:transform .2s;}
+  .stat-fold .stat-num{display:none;}
+  .stat-fold[aria-expanded="true"]{border-color:var(--stat-color, var(--brass));}
+  .stat-fold[aria-expanded="true"] .stat-label::after{transform:none; color:var(--brass-deep);}
+  .stat-fold[aria-expanded="true"] .stat-num{display:block; margin-top:10px;}
+  .stat-fold:focus-visible{outline:2px solid var(--brass); outline-offset:2px;}
+  @media (prefers-reduced-motion:reduce){ .stat-fold .stat-label::after{transition:none;} }
+  .topbar-side{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .cust-chip{display:inline-flex; align-items:center; gap:6px; font-size:13px; color:var(--ink); background:var(--marble); padding:5px 11px; border-radius:20px; border:1px solid var(--line);}
+  .cust-chip svg{width:16px; height:16px; color:var(--brass-deep);}
+  .cust-chip b{font-weight:800;}
+  @media (max-width:700px){ .stats-grid.stats-fold{grid-template-columns:repeat(2,1fr) !important; gap:10px;} .stat-fold{padding:13px 14px;} .stat-fold .stat-label{font-size:13.5px;} }
 
   .panel{
     background:var(--marble); border:1px solid var(--line); border-radius:var(--radius);
@@ -749,30 +766,29 @@
     <section class="view active" id="view-dashboard">
       <div class="topbar">
         <h1>لوحة التحكم</h1>
-        <div class="date-badge" id="todayDate"></div>
+        <div class="topbar-side">
+          <div class="cust-chip" title="عدد الزبائن" aria-label="عدد الزبائن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5"/></svg><b id="statCustomers">0</b></div>
+          <div class="date-badge" id="todayDate"></div>
+        </div>
       </div>
 
-      <div class="stats-grid cols-5">
-        <div class="stat-card" style="--stat-color:var(--verdigris)">
-          <div class="stat-label">إجمالي المقبوضات</div>
-          <div class="stat-num pos" id="statIncome">0 دج</div>
-        </div>
-        <div class="stat-card" style="--stat-color:var(--brass)">
-          <div class="stat-label">العمولة (<span id="statCommissionPercent">10</span>%)</div>
-          <div class="stat-num neg" id="statCommission">0 دج</div>
-        </div>
-        <div class="stat-card" style="--stat-color:var(--danger)">
-          <div class="stat-label">إجمالي المصاريف</div>
-          <div class="stat-num neg" id="statExpenses">0 دج</div>
-        </div>
-        <div class="stat-card" style="--stat-color:var(--brass)">
-          <div class="stat-label">الرصيد الصافي</div>
-          <div class="stat-num" id="statBalance">0 دج</div>
-        </div>
-        <div class="stat-card" style="--stat-color:var(--ink)">
-          <div class="stat-label">عدد الزبائن</div>
-          <div class="stat-num" id="statCustomers">0</div>
-        </div>
+      <div class="stats-grid stats-fold cols-4">
+        <button type="button" class="stat-card stat-fold" style="--stat-color:var(--verdigris)" aria-expanded="false">
+          <span class="stat-label"><span>إجمالي المقبوضات</span></span>
+          <span class="stat-num pos" id="statIncome">0 دج</span>
+        </button>
+        <button type="button" class="stat-card stat-fold" style="--stat-color:var(--brass)" aria-expanded="false">
+          <span class="stat-label"><span>العمولة (<span id="statCommissionPercent">25</span>%)</span></span>
+          <span class="stat-num neg" id="statCommission">0 دج</span>
+        </button>
+        <button type="button" class="stat-card stat-fold" style="--stat-color:var(--danger)" aria-expanded="false">
+          <span class="stat-label"><span>إجمالي المصاريف</span></span>
+          <span class="stat-num neg" id="statExpenses">0 دج</span>
+        </button>
+        <button type="button" class="stat-card stat-fold" style="--stat-color:var(--brass)" aria-expanded="false">
+          <span class="stat-label"><span>الرصيد الصافي</span></span>
+          <span class="stat-num" id="statBalance">0 دج</span>
+        </button>
       </div>
 
       <div class="panel">
@@ -950,7 +966,7 @@
         <table style="margin-top:12px;">
           <tr><td>إجمالي مبالغ الوصولات (المجموع الكلي للفواتير)</td><td id="repTotalInvoiced">0 دج</td></tr>
           <tr><td>إجمالي المقبوضات فعليًا (الدفعات)</td><td id="repTotalCollected">0 دج</td></tr>
-          <tr><td>العمولة (<span id="repCommissionPercent">10</span>%)</td><td id="repCommission" style="color:var(--danger);">0 دج</td></tr>
+          <tr><td>العمولة (<span id="repCommissionPercent">25</span>%)</td><td id="repCommission" style="color:var(--danger);">0 دج</td></tr>
           <tr><td>إجمالي المتبقي على الزبائن (ديون)</td><td id="repTotalDue">0 دج</td></tr>
           <tr><td>إجمالي المصاريف</td><td id="repTotalExp">0 دج</td></tr>
           <tr style="font-weight:800;"><td>الرصيد الصافي (المقبوضات − العمولة − المصاريف)</td><td id="repNet">0 دج</td></tr>
@@ -1568,7 +1584,7 @@ const DEFAULT_SETTINGS = {
   article: "16230240620",
   bank: "AL SALAM BANK 03801605325215600131",
   email: "miracus.2021@gmail.com",
-  commissionPercent: 10,
+  commissionPercent: 25,
   logo: LOGO_B64,
   lastDailyBackupDate: '',
   lastMobileBackupDate: ''
@@ -1831,7 +1847,9 @@ function startRealtimeSync(){
         snapBase(data);
         updateDataSizeMeter(data);
       }
-      if(data.settings){ settings = {...DEFAULT_SETTINGS, ...data.settings}; cacheSettingsLocally(); }
+      if(data.settings){ settings = {...DEFAULT_SETTINGS, ...data.settings}; cacheSettingsLocally();
+        // تحويل العمولة إلى 25% مرة واحدة فقط (بعدها تبقى النسبة كما تكتبها في الإعدادات)
+        if(!data.settings.commission25){ settings.commissionPercent = 25; settings.commission25 = true; try{ saveSettings(); }catch(e){} } }
       if(!SPLIT){
         if(data.receipts) receipts = data.receipts;
         if(data.expenses) expenses = data.expenses;
@@ -6693,6 +6711,11 @@ window.addEventListener('afterprint', ()=>{
   document.querySelectorAll('.overlay.print-hide').forEach(o=>o.classList.remove('print-hide'));
 });
 
+// بطاقات لوحة التحكم المطوية: الضغط يفتح البطاقة ويغلقها، وتبدأ مطوية عند فتح البرنامج
+document.addEventListener('click', e=>{
+  const b = e.target.closest && e.target.closest('.stat-fold'); if(!b) return;
+  b.setAttribute('aria-expanded', b.getAttribute('aria-expanded')==='true' ? 'false' : 'true');
+});
 function renderDashboard(){
   const income = totalPaidAll();
   const expTotal = expenses.reduce((s,e)=>s+(Number(e.amount)||0),0);
