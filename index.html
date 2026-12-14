@@ -6711,10 +6711,11 @@ window.addEventListener('afterprint', ()=>{
   document.querySelectorAll('.overlay.print-hide').forEach(o=>o.classList.remove('print-hide'));
 });
 
-// بطاقات لوحة التحكم المطوية: الضغط يفتح البطاقة ويغلقها، وتبدأ مطوية عند فتح البرنامج
+// بطاقات لوحة التحكم المطوية: الضغط على أي بطاقة يفتح البطاقات كلها معًا أو يطويها معًا، وتبدأ مطوية عند فتح البرنامج
 document.addEventListener('click', e=>{
   const b = e.target.closest && e.target.closest('.stat-fold'); if(!b) return;
-  b.setAttribute('aria-expanded', b.getAttribute('aria-expanded')==='true' ? 'false' : 'true');
+  const open = b.getAttribute('aria-expanded')==='true' ? 'false' : 'true';
+  (b.parentElement || document).querySelectorAll('.stat-fold').forEach(x=>x.setAttribute('aria-expanded', open));
 });
 function renderDashboard(){
   const income = totalPaidAll();
