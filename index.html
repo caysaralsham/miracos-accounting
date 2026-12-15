@@ -798,7 +798,7 @@
           <span class="stat-num pos" id="statIncome">0 دج</span>
         </button>
         <button type="button" class="stat-card stat-fold" style="--stat-color:var(--brass)" aria-expanded="false">
-          <span class="stat-label"><span>العمولة (<span id="statCommissionPercent">25</span>%)</span></span>
+          <span class="stat-label"><span>العمولة (<span id="statCommissionPercent">33.33</span>%)</span></span>
           <span class="stat-num neg" id="statCommission">0 دج</span>
         </button>
         <button type="button" class="stat-card stat-fold" style="--stat-color:var(--danger)" aria-expanded="false">
@@ -857,6 +857,12 @@
         </div>
         <div id="receiptsTableWrap"></div>
       </div>
+
+      <details class="panel top-sales" id="doneBox">
+        <summary class="ts-sum"><span>الزبائن المكتملون <span id="doneCount" style="font-size:13px; color:var(--text-dim);"></span></span><span class="ts-hint">اضغط للفتح</span></summary>
+        <div style="font-size:12px; color:var(--text-dim); margin:10px 0 12px;">زبائن تم تسليمهم ولا دين عليهم — يفتح الجدول تلقائياً عند البحث عن أحدهم</div>
+        <div id="doneTableWrap"></div>
+      </details>
 
       <details class="panel top-sales" id="quotesBox">
         <summary class="ts-sum"><span>عروض الأسعار <span id="quotesCount" style="font-size:13px; color:var(--text-dim);"></span></span><span class="ts-hint">اضغط للفتح</span></summary>
@@ -986,7 +992,7 @@
         <table style="margin-top:12px;">
           <tr><td>إجمالي مبالغ الوصولات (المجموع الكلي للفواتير)</td><td id="repTotalInvoiced">0 دج</td></tr>
           <tr><td>إجمالي المقبوضات فعليًا (الدفعات)</td><td id="repTotalCollected">0 دج</td></tr>
-          <tr><td>العمولة (<span id="repCommissionPercent">25</span>%)</td><td id="repCommission" style="color:var(--danger);">0 دج</td></tr>
+          <tr><td>العمولة (<span id="repCommissionPercent">33.33</span>%)</td><td id="repCommission" style="color:var(--danger);">0 دج</td></tr>
           <tr><td>إجمالي المتبقي على الزبائن (ديون)</td><td id="repTotalDue">0 دج</td></tr>
           <tr><td>إجمالي المصاريف</td><td id="repTotalExp">0 دج</td></tr>
           <tr style="font-weight:800;"><td>الرصيد الصافي (المقبوضات − العمولة − المصاريف)</td><td id="repNet">0 دج</td></tr>
@@ -1173,7 +1179,7 @@
         </div>
         <div class="field">
           <label>نسبة العمولة على المقبوضات (%)</label>
-          <input type="number" id="setCommissionPercent" min="0" max="100" step="0.5">
+          <input type="number" id="setCommissionPercent" min="0" max="100" step="any">
         </div>
         <div class="field">
           <label>شعار الشركة</label>
@@ -1219,6 +1225,15 @@
         <div class="panel-head"><h2>🗑 سلة المهملات (الوصولات المحذوفة)</h2><span class="tag tag-due" id="trashCountBadge" style="display:none;"></span></div>
         <p style="font-size:13px; color:var(--text-dim); margin-top:0;">أي وصل تحذفه يبقى هنا 30 يوم قبل ما يمسح نهائيًا، ومبلغه ينشال من "إجمالي المقبوضات" فورًا. إذا استرجعته، يرجع المبلغ بتاريخه الأصلي.</p>
         <div id="trashWrap"></div>
+      </div>
+
+      <div class="panel collapsible collapsed" id="yearClosePanel" style="max-width:520px;">
+        <div class="panel-head"><h2>📅 إقفال السنة</h2></div>
+        <p class="when-collapsed">الفترة الحالية: <b id="yearCloseSummary">—</b></p>
+        <p style="font-size:13px; color:var(--text-dim); margin-top:0;">يصفّر الدخل والمصروف والعمولة ليبدأ حساب سنة جديدة، مع بقاء كل الوصولات والديون والدفعات محفوظة. تُنزَّل نسخة احتياطية قبل الإقفال، ويمكن التراجع عنه.</p>
+        <div id="yearCloseList"></div>
+        <button class="btn btn-danger" id="btnYearClose">إقفال السنة الآن</button>
+        <button class="btn" id="btnYearUndo" style="margin-inline-start:8px; display:none;">تراجع عن آخر إقفال</button>
       </div>
 
       <div class="panel" style="max-width:520px;">
@@ -1626,7 +1641,7 @@ const DEFAULT_SETTINGS = {
   article: "16230240620",
   bank: "AL SALAM BANK 03801605325215600131",
   email: "miracus.2021@gmail.com",
-  commissionPercent: 25,
+  commissionPercent: 100/3,
   logo: LOGO_B64,
   lastDailyBackupDate: '',
   lastMobileBackupDate: ''
@@ -1891,7 +1906,9 @@ function startRealtimeSync(){
       }
       if(data.settings){ settings = {...DEFAULT_SETTINGS, ...data.settings}; cacheSettingsLocally();
         // تحويل العمولة إلى 25% مرة واحدة فقط (بعدها تبقى النسبة كما تكتبها في الإعدادات)
-        if(!data.settings.commission25){ settings.commissionPercent = 25; settings.commission25 = true; try{ saveSettings(); }catch(e){} } }
+        if(!data.settings.commission25){ settings.commissionPercent = 25; settings.commission25 = true; try{ saveSettings(); }catch(e){} }
+        // العمولة الثلث (33.3333%) على كل الدفعات القديمة والجديدة — مرة واحدة فقط (بعدها تبقى النسبة كما تكتبها في الإعدادات)
+        if(!data.settings.commissionThird){ settings.commissionPercent = 100/3; settings.commissionThird = true; try{ saveSettings(); }catch(e){} } }
       if(!SPLIT){
         if(data.receipts) receipts = data.receipts;
         if(data.expenses) expenses = data.expenses;
@@ -2381,6 +2398,7 @@ function toast(msg){
 document.querySelectorAll('.nav-item').forEach(item=>{
   item.addEventListener('click', ()=>{
     if(!item.dataset.view) return;
+    if(item.dataset.view !== 'reports' && item.dataset.view !== 'expenses' && window.resetViewYear) window.resetViewYear();
     document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
     item.classList.add('active');
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
@@ -2392,7 +2410,7 @@ document.querySelectorAll('.nav-item').forEach(item=>{
     if(item.dataset.view === 'reports'){ renderReports(); renderPaymentHistoryTable(); }
     if(item.dataset.view === 'pricelist'){ renderPriceCategoryChips(); renderPriceListGrouped(); }
     if(item.dataset.view === 'customer-reports') renderCustomerReports();
-    if(item.dataset.view === 'settings'){ fillSettingsForm(); renderTrash(); }
+    if(item.dataset.view === 'settings'){ if(window.renderYearUI) window.renderYearUI(); fillSettingsForm(); renderTrash(); }
   });
 });
 
@@ -2422,7 +2440,7 @@ function fillSettingsForm(){
   document.getElementById('setArticle').value = settings.article || '';
   document.getElementById('setBank').value = settings.bank || '';
   document.getElementById('setEmail').value = settings.email || '';
-  document.getElementById('setCommissionPercent').value = (settings.commissionPercent !== undefined && settings.commissionPercent !== null) ? settings.commissionPercent : DEFAULT_SETTINGS.commissionPercent;
+  document.getElementById('setCommissionPercent').value = pctInputValue((settings.commissionPercent !== undefined && settings.commissionPercent !== null) ? settings.commissionPercent : DEFAULT_SETTINGS.commissionPercent);
   document.getElementById('setLogoPreview').src = settings.logo;
   const user = firebase.auth().currentUser;
   document.getElementById('currentAdminEmail').textContent = user ? user.email : '—';
@@ -2475,7 +2493,7 @@ document.getElementById('btnSaveSettings').addEventListener('click', async ()=>{
     settings.finPinHash = await finPinHash(newFinPin);
     document.getElementById('setFinPin').value = '';
   }
-  settings.commissionPercent = Number(document.getElementById('setCommissionPercent').value) || 0;
+  settings.commissionPercent = pctFromInput(document.getElementById('setCommissionPercent').value);
   const preview = document.getElementById('setLogoPreview');
   if(preview.dataset.newlogo) settings.logo = preview.dataset.newlogo;
   await saveSettings();
@@ -2681,16 +2699,22 @@ function exportExcelReport(silent){
     const commissionPercent = Number(settings.commissionPercent)||0;
     let totalIncomeInvoiced = 0, totalIncomePaid = 0, totalExpenses = 0;
     // الوصولات + المستندات اللي عليها دفعات (Devis / Facture proforma / Facture) — نفس حساب لوحة التحكم
-    const xlPays = allDocPayments(), paidOf = d=>xlPays.filter(x=>x.d===d).reduce((s,x)=>s+(Number(x.p.amount)||0),0);
-    const xlDocs = [...receipts.map(r=>({no:String(r.no||''), date:r.date||'', name:r.name||'', total:Number(r.total)||0, paid:paidOf(r)})),
-      ...invoices.filter(i=>!i.cancelled).map(i=>({i, paid:paidOf(i)})).filter(x=>x.paid>0 || x.i.docType==='facture').map(({i,paid})=>({no:(i.docType==='facture'?'Facture ':(i.docType==='devis'?'Proforma ':'Devis '))+(i.no||''), date:i.date||'', name:i.clientName||'', total:Number(i.ttc!=null?i.ttc:i.total)||0, paid}))];
-    xlDocs.forEach(x=>{ totalIncomeInvoiced += x.total; totalIncomePaid += x.paid; });
-    expenses.forEach(e=>{ totalExpenses += Number(e.amount)||0; });
+    // الفترة: التحميل التلقائي دائماً للفترة الحالية، واليدوي حسب السنة المختارة بالتقارير
+    const xlLabel = silent ? '' : viewYear, xlIdx = viewIdxOf(xlLabel);
+    const xlPays = allDocPayments(xlLabel), paidOf = d=>xlPays.filter(x=>x.d===d).reduce((s,x)=>s+(Number(x.p.amount)||0),0);
+    // المدفوع في فترات سابقة (بعد الإقفال): بيدخل بحساب الباقي فقط، مش بدخل الفترة
+    const xlAll = allDocPayments(xlLabel, true), priorOf = d=>xlAll.filter(x=>x.d===d && payPeriodIdx(x.p) < xlIdx).reduce((s,x)=>s+(Number(x.p.amount)||0),0);
+    const xlKeep = x => x.paid > 0 || (xlIdx === yearClosings().length && (x.total - x.prior - x.paid) > 0.5);
+    const xlDocs = [...receipts.map(r=>({no:String(r.no||''), date:r.date||'', name:r.name||'', total:Number(r.total)||0, paid:paidOf(r), prior:priorOf(r)})),
+      ...invoices.filter(i=>!i.cancelled).map(i=>({i, paid:paidOf(i)})).filter(x=>x.paid>0 || x.i.docType==='facture').map(({i,paid})=>({no:(i.docType==='facture'?'Facture ':(i.docType==='devis'?'Proforma ':'Devis '))+(i.no||''), date:i.date||'', name:i.clientName||'', total:Number(i.ttc!=null?i.ttc:i.total)||0, paid, prior:priorOf(i)}))].filter(xlKeep);
+    let xlRemaining = 0;
+    xlDocs.forEach(x=>{ totalIncomeInvoiced += x.total; totalIncomePaid += x.paid; xlRemaining += x.total - x.prior - x.paid; });
+    viewExpenses(xlLabel).forEach(e=>{ totalExpenses += Number(e.amount)||0; });
     const commission = totalIncomePaid * commissionPercent/100;
     const net = totalIncomePaid - commission - totalExpenses;
 
     add([{v: settings.companyName||'ميراكوس كنستريكسون', s:S.title, span:6}], 30);
-    add([{v:`تقرير مالي — ${localDate().split('-').reverse().join('/')}`, s:S.sub, span:6}]);
+    add([{v:`تقرير مالي — ${xlLabel?('سنة '+xlLabel+' — '):''}${localDate().split('-').reverse().join('/')}`, s:S.sub, span:6}]);
     blank();
 
     // ===== جدول الملخص: الدخل، المصروف، العمولة، الصافي =====
@@ -2708,7 +2732,7 @@ function exportExcelReport(silent){
     const incFirst = rows.length+1;
     xlDocs.forEach(x=>{
       const rn = rows.length+1;
-      add([{v:x.no,s:S.txtC},{v:x.date,s:S.txtC},{v:x.name,s:S.txtR},{v:x.total,s:S.num},{v:x.paid,s:S.num},{v:x.total-x.paid,s:S.num,f:`D${rn}-E${rn}`}]);
+      add([{v:x.no,s:S.txtC},{v:x.date,s:S.txtC},{v:x.name,s:S.txtR},{v:x.total,s:S.num},{v:x.paid,s:S.num},{v:x.total-x.prior-x.paid,s:S.num,f:x.prior?`D${rn}-E${rn}-${x.prior}`:`D${rn}-E${rn}`}]);
     });
     const incLast = Math.max(rows.length, incFirst);
     const incTotRow = rows.length+1;
@@ -2716,27 +2740,27 @@ function exportExcelReport(silent){
     add([{v:'',s:S.totLbl,span:2},{v:'إجمالي الدخل',s:S.totLbl},
       {v:totalIncomeInvoiced,s:S.totNum,f:sumF('D',incFirst,incLast)},
       {v:totalIncomePaid,s:S.totNum,f:sumF('E',incFirst,incLast)},
-      {v:totalIncomeInvoiced-totalIncomePaid,s:S.totNum,f:sumF('F',incFirst,incLast)}], 22);
+      {v:xlRemaining,s:S.totNum,f:sumF('F',incFirst,incLast)}], 22);
     blank();
 
     // ===== قسم المصاريف =====
     add([{v:'قسم المصاريف', s:S.section, span:6}], 24);
     add([{v:'التاريخ',s:S.head},{v:'البيان',s:S.head,span:2},{v:'الفئة',s:S.head,span:2},{v:'المبلغ',s:S.head}], 22);
     const expFirst = rows.length+1;
-    expenses.forEach(e=>{
+    viewExpenses(xlLabel).forEach(e=>{
       add([{v:e.date||'',s:S.txtC},{v:e.desc||'',s:S.txtR,span:2},{v:e.category||'',s:S.txtC,span:2},{v:Number(e.amount)||0,s:S.num}]);
     });
     const expLast = rows.length;
     const expTotRow = rows.length+1;
     add([{v:'',s:S.totLbl,span:2},{v:'إجمالي المصاريف',s:S.totLbl,span:3},
-      {v:totalExpenses,s:S.totNum,f: expenses.length ? `SUM(F${expFirst}:F${expLast})` : '0'}], 22);
+      {v:totalExpenses,s:S.totNum,f: viewExpenses(xlLabel).length ? `SUM(F${expFirst}:F${expLast})` : '0'}], 22);
 
     // تعبئة جدول الملخص بمعادلات مربوطة بالجداول
     const r1 = summaryIdx+1, r2 = r1+1, r3 = r1+2, r4 = r1+3;
     const netPos = net >= 0;
     rows[summaryIdx]   = {height:22, cells:[{v:'الدخل (المقبوضات فعلياً)',s:S.txtR,span:4},{v:totalIncomePaid,s:S.num,span:2,f:`E${incTotRow}`}]};
     rows[summaryIdx+1] = {height:22, cells:[{v:'المصروف',s:S.txtR,span:4},{v:totalExpenses,s:S.num,span:2,f:`F${expTotRow}`}]};
-    rows[summaryIdx+2] = {height:22, cells:[{v:`العمولة (${commissionPercent}% من الدخل)`,s:S.txtR,span:4},{v:commission,s:S.numRed,span:2,f:`E${r1}*${commissionPercent}/100`}]};
+    rows[summaryIdx+2] = {height:22, cells:[{v:`العمولة (${pctLabel(commissionPercent)}% من الدخل)`,s:S.txtR,span:4},{v:commission,s:S.numRed,span:2,f:`E${r1}*${commissionPercent}/100`}]};
     rows[summaryIdx+3] = {height:26, cells:[{v:'الصافي (الدخل − العمولة − المصروف)',s:netPos?S.netPosLbl:S.netNegLbl,span:4},{v:net,s:netPos?S.netPosNum:S.netNegNum,span:2,f:`E${r1}-E${r3}-E${r2}`}]};
 
     const blob = buildXlsx(rows, [12, 13, 28, 15, 15, 15]);
@@ -3252,6 +3276,7 @@ function newPaymentRow(payment){
     <td><select class="pm-method">${paymentMethodOptions(payment.method||'نقدي')}</select></td>
     <td><button class="btn btn-ghost btn-sm pm-remove">✕</button></td>
   `;
+  try{ const _cl = yearClosings(), _pi = payPeriodIdx(payment); if(_cl.length && _pi < _cl.length){ const _t = document.createElement('div'); _t.style.cssText = 'font-size:11px;color:var(--text-dim);margin-top:2px'; _t.textContent = 'دفعة سابقة — سنة ' + _cl[_pi].label; row.querySelector('td').appendChild(_t); } }catch(e){}
   document.getElementById('paymentsBody').appendChild(row);
   row.querySelector('.pm-amount').addEventListener('input', recalcTotals);
   row.querySelector('.pm-date').addEventListener('input', recalcTotals);
@@ -3267,14 +3292,14 @@ document.getElementById('rcpDiscount').addEventListener('input', recalcTotals);
 // لوحة التحكم، التقارير، تقرير الشهر، وملف Excel كلهم بيحسبوا من هون — فأي دفعة بتنحذف أو بتتعدّل،
 // أو وصل/مستند بينحذف (أو فاتورة بتنلغى)، بيتغيّر الرقم بكل مكان بنفس اللحظة.
 // نفس الدفعة إذا كانت بوصل ومستند بنفس الوقت (وصل انعمل من Devis) بتنحسب مرة وحدة.
-function allDocPayments(){
+function allDocPayments(label, includeAll){
   const seen = new Set(), out = [];
-  const push = (p, kind, d)=>{ if(!p || !(Number(p.amount)>0)) return; if(p.id){ if(seen.has(p.id)) return; seen.add(p.id); } out.push({p, kind, d}); };
+  const push = (p, kind, d)=>{ if(!p || !(Number(p.amount)>0)) return; if(!includeAll && !payInView(p, label)) return; if(p.id){ if(seen.has(p.id)) return; seen.add(p.id); } out.push({p, kind, d}); };
   (receipts||[]).forEach(r=>getReceiptPayments(r).forEach(p=>push(p, 'r', r)));
   (invoices||[]).forEach(i=>{ if(i.cancelled) return; (i.payments||[]).forEach(p=>push(p, 'i', i)); });
   return out;
 }
-function totalPaidAll(inRange){ return allDocPayments().filter(x=>!inRange || inRange(x.p.date || x.d.date || '')).reduce((s,x)=>s+(Number(x.p.amount)||0), 0); }
+function totalPaidAll(inRange, label){ return allDocPayments(label).filter(x=>!inRange || inRange(x.p.date || x.d.date || '')).reduce((s,x)=>s+(Number(x.p.amount)||0), 0); }
 function getReceiptPayments(receipt){
   if(receipt.payments && receipt.payments.length) return receipt.payments;
   const migrated = [];
@@ -3282,6 +3307,56 @@ function getReceiptPayments(receipt){
   if(receipt.pay2) migrated.push({date: receipt.date||'', amount: receipt.pay2});
   return migrated;
 }
+
+// ===== العمولة: عرض الثلث بدون كسور طويلة =====
+function pctLabel(p){ const n = Number(p)||0; return String(Math.round(n*100)/100); }
+function pctInputValue(p){ const n = Number(p)||0; return String(Math.round(n*10000)/10000); }
+function pctFromInput(v){ const n = Number(v)||0; return Math.abs(n - 33.3333) < 0.0002 ? 100/3 : n; }
+
+// ===== إقفال السنة =====
+// settings.yearClosings = [{label, closedAt, closedDate, income, expenses, payIds:[], expIds:[]}]
+// كل دفعة/مصروف رقمه مسجَّل بإقفال معيّن = تابع لسنة ذلك الإقفال. وما ليس مسجَّلاً بأي إقفال = الفترة المفتوحة (الحالية).
+// أي دفعة جديدة (حتى على وصل قديم) تُحسب بالفترة المفتوحة، والمتبقي على الزبون يبقى = المجموع − كل الدفعات.
+let viewYear = '';   // '' = الفترة الحالية، أو اسم سنة مقفلة (للعرض بالتقارير والمصاريف وسجل الدفعات فقط)
+function yearClosings(){ return Array.isArray(settings && settings.yearClosings) ? settings.yearClosings : []; }
+let __ycCache = {sig:'', pay:null, exp:null};
+function yearMaps(){
+  const cl = yearClosings();
+  const sig = cl.map(c=>c.closedAt+'#'+(c.payIds||[]).length+'#'+(c.expIds||[]).length).join('|');
+  if(__ycCache.pay && __ycCache.sig === sig) return __ycCache;
+  const pay = new Map(), exp = new Map();
+  cl.forEach((c,i)=>{ (c.payIds||[]).forEach(id=>{ if(!pay.has(id)) pay.set(id,i); }); (c.expIds||[]).forEach(id=>{ if(!exp.has(id)) exp.set(id,i); }); });
+  __ycCache = {sig, pay, exp}; return __ycCache;
+}
+function viewIdxOf(label){
+  const cl = yearClosings();
+  if(label === undefined) label = viewYear;
+  if(!label) return cl.length;
+  const i = cl.findIndex(c=>c.label===label);
+  return i < 0 ? cl.length : i;
+}
+// رقم الفترة: 0..n-1 = السنوات المقفلة بالترتيب، n = الفترة المفتوحة
+function payPeriodIdx(p){
+  const n = yearClosings().length; if(!n) return 0;
+  if(!p || !p.id) return 0;               // دفعة قديمة بلا رقم = قبل أول إقفال
+  const i = yearMaps().pay.get(p.id); return i === undefined ? n : i;
+}
+function expPeriodIdx(e){
+  const n = yearClosings().length; if(!n) return 0;
+  if(!e || !e.id) return 0;
+  const i = yearMaps().exp.get(e.id); return i === undefined ? n : i;
+}
+function payInView(p, label){ return payPeriodIdx(p) === viewIdxOf(label); }
+function expInView(e, label){ return expPeriodIdx(e) === viewIdxOf(label); }
+function viewExpenses(label){ return (expenses||[]).filter(e=>expInView(e,label)); }
+// تاريخ المستند بالفترة (لإجمالي مبالغ الوصولات): بعد تاريخ الإقفال السابق وحتى تاريخ إقفال هذه الفترة
+function docInView(d, label){
+  const cl = yearClosings(), v = viewIdxOf(label), date = (d && d.date) || '';
+  const lo = v > 0 ? (cl[v-1].closedDate||'') : '';
+  const hi = v < cl.length ? (cl[v].closedDate||'9999') : '9999';
+  return date > lo && date <= hi;
+}
+function yearViewLabel(label){ if(label === undefined) label = viewYear; return label ? 'سنة '+label : 'الفترة الحالية'; }
 
 function populateCustomerDatalists(){
   const names = new Set();
@@ -3858,6 +3933,7 @@ function rcpNoMatch(r, q){
 }
 function renderReceiptsTable(){
   try{ if(window.__syncArchive) window.__syncArchive(); }catch(e){}
+  try{ if(window.renderCompletedTable) window.renderCompletedTable(); }catch(e){ console.error(e); }
   const wrap = document.getElementById('receiptsTableWrap');
   const q = (document.getElementById('customerSearch').value || '').trim();
   // الوصل المسلَّم اللي عليه دين بيضل بالقائمة الرئيسية لحد ما يتسدّد
@@ -5121,14 +5197,16 @@ document.getElementById('btnSaveExpense').addEventListener('click', async ()=>{
 });
 
 function renderExpensesTable(){
+  try{ if(window.syncYearSelects) window.syncYearSelects(); }catch(e){}
   const wrap = document.getElementById('expensesTableWrap');
   const q = (document.getElementById('expenseSearch').value || '').trim();
-  let list = [...expenses].reverse();
+  const vExp = viewExpenses();
+  let list = [...vExp].reverse();
   if(q) list = list.filter(e => (e.desc||'').includes(q) || (e.category||'').includes(q) || dmyMatch(q, e.date));
-  document.getElementById('expTotal').textContent = fmt(expenses.reduce((s,e)=>s+(Number(e.amount)||0),0));
-  document.getElementById('expCount').textContent = expenses.length;
+  document.getElementById('expTotal').textContent = fmt(vExp.reduce((s,e)=>s+(Number(e.amount)||0),0));
+  document.getElementById('expCount').textContent = vExp.length;
   const now = new Date();
-  const thisMonth = expenses.filter(e=>{
+  const thisMonth = vExp.filter(e=>{
     const d = new Date(e.date);
     return d.getMonth()===now.getMonth() && d.getFullYear()===now.getFullYear();
   }).reduce((s,e)=>s+(Number(e.amount)||0),0);
@@ -6828,12 +6906,12 @@ document.addEventListener('click', e=>{
   (b.parentElement || document).querySelectorAll('.stat-fold').forEach(x=>x.setAttribute('aria-expanded', open));
 });
 function renderDashboard(){
-  const income = totalPaidAll();
-  const expTotal = expenses.reduce((s,e)=>s+(Number(e.amount)||0),0);
+  const income = totalPaidAll(null, '');
+  const expTotal = viewExpenses('').reduce((s,e)=>s+(Number(e.amount)||0),0);
   const commissionPercent = Number(settings.commissionPercent)||0;
   const commission = income * (commissionPercent/100);
   document.getElementById('statIncome').textContent = fmt(income);
-  document.getElementById('statCommissionPercent').textContent = commissionPercent;
+  document.getElementById('statCommissionPercent').textContent = pctLabel(commissionPercent);
   document.getElementById('statCommission').textContent = fmt(commission);
   document.getElementById('statExpenses').textContent = fmt(expTotal);
   const balance = income - commission - expTotal;
@@ -6872,7 +6950,7 @@ function renderDashboard(){
   }
 
   function latestReceiptActivity(r){
-    const payments = getReceiptPayments(r);
+    const payments = getReceiptPayments(r).filter(p=>payInView(p, ''));
     let latestDate = r.date || '';
     payments.forEach(p=>{ if(p.date && p.date > latestDate) latestDate = p.date; });
     const received = payments.filter(p=>p.date===latestDate).reduce((s,p)=>s+(Number(p.amount)||0), 0);
@@ -6883,7 +6961,7 @@ function renderDashboard(){
     return {type:'وصل', label:`${r.name} — #${r.no}`, amount: act.received, date: act.date, open:`viewReceipt('${r.id}')`};
   }).filter(x=>x.amount > 0);
   activeFactureRows().forEach(r=>{ const act = latestReceiptActivity(r); if(act.received > 0) recentReceipts.push({type:'Facture', label:`${r.name} — ${r.no}`, amount: act.received, date: act.date, open:`viewInvoice('${r.id}')`}); });
-  const recentExp = expenses.map(e=>({type:'مصروف', label:e.desc, amount:-e.amount, date:e.date, open:`editExpense('${e.id}')`}));
+  const recentExp = viewExpenses('').map(e=>({type:'مصروف', label:e.desc, amount:-e.amount, date:e.date, open:`editExpense('${e.id}')`}));
   const combined = [...recentReceipts, ...recentExp].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,8);
   const recentWrap = document.getElementById('recentList');
   if(combined.length===0){
@@ -6897,15 +6975,16 @@ function renderDashboard(){
 }
 
 function renderReports(){
-  const totalInvoiced = workRows().reduce((s,r)=>s+(Number(r.total)||0),0);
+  try{ if(window.syncYearSelects) window.syncYearSelects(); }catch(e){}
+  const totalInvoiced = workRows().filter(r=>docInView(r)).reduce((s,r)=>s+(Number(r.total)||0),0);
   const totalCollected = totalPaidAll();
   const totalDue = workRows().reduce((s,r)=>s+Math.max(Number(r.remaining)||0,0),0);
-  const totalExp = expenses.reduce((s,e)=>s+(Number(e.amount)||0),0);
+  const totalExp = viewExpenses().reduce((s,e)=>s+(Number(e.amount)||0),0);
   const commissionPercent = Number(settings.commissionPercent)||0;
   const commission = totalCollected * (commissionPercent/100);
   document.getElementById('repTotalInvoiced').textContent = fmt(totalInvoiced);
   document.getElementById('repTotalCollected').textContent = fmt(totalCollected);
-  document.getElementById('repCommissionPercent').textContent = commissionPercent;
+  document.getElementById('repCommissionPercent').textContent = pctLabel(commissionPercent);
   document.getElementById('repCommission').textContent = fmt(commission);
   document.getElementById('repTotalDue').textContent = fmt(totalDue);
   document.getElementById('repTotalExp').textContent = fmt(totalExp);
@@ -6913,7 +6992,7 @@ function renderReports(){
   try{ renderTopSales(); }catch(e){ console.error(e); }
 
   const byCat = {};
-  expenses.forEach(e=>{ byCat[e.category] = (byCat[e.category]||0) + (Number(e.amount)||0); });
+  viewExpenses().forEach(e=>{ byCat[e.category] = (byCat[e.category]||0) + (Number(e.amount)||0); });
   const wrap = document.getElementById('expByCategory');
   const cats = Object.keys(byCat);
   if(cats.length===0){
@@ -7141,7 +7220,7 @@ function getFilteredPaymentHistory(){
   const q = (document.getElementById('paymentHistorySearch').value || '').trim();
   const from = document.getElementById('paymentHistoryFrom').value;
   const to = document.getElementById('paymentHistoryTo').value;
-  let list = [...paymentHistory];
+  let list = paymentHistory.filter(h => payInView({id:h.paymentId}));
   if(q) list = list.filter(h => (h.customerName||'').includes(q) || String(h.docNo||'').includes(q) || dmyMatch(q, h.date));
   if(from) list = list.filter(h => (h.date||'') >= from);
   if(to) list = list.filter(h => (h.date||'') <= to);
@@ -7576,7 +7655,7 @@ document.getElementById('btnPrintIncomeLedger').addEventListener('click', ()=>{
   receipts.forEach(r=>{
     const details = (r.items||[]).map(it=>it.desc).filter(Boolean).join('، ');
     getReceiptPayments(r).forEach(p=>{
-      if(!p.amount) return;
+      if(!p.amount || !payInView(p)) return;
       rows.push({
         date: p.date || r.date || '',
         details: `${r.name}${details ? ' — '+details : ''}`,
@@ -7590,7 +7669,7 @@ document.getElementById('btnPrintIncomeLedger').addEventListener('click', ()=>{
 });
 
 document.getElementById('btnPrintExpenseLedger').addEventListener('click', ()=>{
-  const rows = expenses.map(e=>({
+  const rows = viewExpenses().map(e=>({
     date: e.date || '',
     details: `${e.desc||''}${e.category ? ' — '+e.category : ''}`,
     amount: Number(e.amount)||0
@@ -8415,14 +8494,14 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
         const tot=rs.reduce((x,r)=>x+n(r.total),0);
         const paid=totalPaidAll(inP);
         const rem=rs.reduce((x,r)=>x+n(r.remaining),0);
-        const ex=(typeof expenses!=='undefined'?expenses:[]).filter(e=>inP(e.date)).reduce((x,e)=>x+n(e.amount),0);
+        const ex=viewExpenses().filter(e=>inP(e.date)).reduce((x,e)=>x+n(e.amount),0);
         const cp=n(settings.commissionPercent),com=paid*cp/100;
         const top=tsAggregate(rs.map(r=>({r,d:null}))).slice(0,6); // الكمية المباعة (مش عدد الوصولات)
         const js=(window.__ordersJobs||[]);const jm=js.filter(j=>inP(localDate(new Date(j.at))));
         const done=jm.filter(j=>['تم التنفيذ','جاهزة للاستلام','تم التسليم'].includes(j.status)).length,late=js.filter(j=>j.due&&!['تم التنفيذ','جاهزة للاستلام','تم التسليم'].includes(j.status)&&new Date(j.due+'T23:59')<Date.now()).length;
         const card=(t,v,c)=>`<div style="background:var(--marble-2,#f5ecdd);border-radius:10px;padding:10px 12px"><div style="font-size:12px;color:var(--text-dim)">${t}</div><div style="font-weight:800;font-size:17px;${c?'color:'+c:''}">${v}</div></div>`;
         pn.querySelector('[data-o]').innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">
-          ${card('عدد الوصولات',rs.length)}${card('مجموع الشغل',F(tot))}${card('المقبوض ب'+P,F(paid),'#1F8F55')}${card('الباقي على وصولات '+P,F(rem),'#A6453D')}${card('المصاريف',F(ex),'#A6453D')}${card('العمولة ('+cp+'%)',F(com),'#A6453D')}${card('الصافي (المقبوض − العمولة − المصاريف)',F(paid-com-ex),(paid-com-ex)<0?'#A6453D':'')}${card('طلبيات '+P,jm.length+' (منفّذة '+done+')')}${card('طلبيات متأخرة الآن',late,late?'#C0392B':'')}</div>
+          ${card('عدد الوصولات',rs.length)}${card('مجموع الشغل',F(tot))}${card('المقبوض ب'+P,F(paid),'#1F8F55')}${card('الباقي على وصولات '+P,F(rem),'#A6453D')}${card('المصاريف',F(ex),'#A6453D')}${card('العمولة ('+pctLabel(cp)+'%)',F(com),'#A6453D')}${card('الصافي (المقبوض − العمولة − المصاريف)',F(paid-com-ex),(paid-com-ex)<0?'#A6453D':'')}${card('طلبيات '+P,jm.length+' (منفّذة '+done+')')}${card('طلبيات متأخرة الآن',late,late?'#C0392B':'')}</div>
           ${top.length?`<div style="margin-top:10px;font-size:13px"><b>أكتر المنتجات مبيعاً (الكمية):</b> ${top.map(t=>esc(t.name)+' ('+tsQtyText(t)+')').join(' · ')}</div>`:''}`;};
       ki.addEventListener('change',build);mi.addEventListener('change',build);
       // طباعة مباشرة من نفس الصفحة (بلا ما تفتح صفحة جديدة): نسخة مخفية عالشاشة وبتبيّن بالطباعة بس
@@ -8585,6 +8664,205 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
   }
   var vmo=new MutationObserver(clearOtherSearches);
   document.querySelectorAll('.view').forEach(function(v){ vmo.observe(v,{attributes:true,attributeFilter:['class']}); });
+})();
+</script>
+<script id="year-close">/* إقفال السنة: تصفير الدخل والمصروف والعمولة مع بقاء الوصولات والديون والدفعات محفوظة، وعرض السنوات المقفلة بالتقارير */
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var money = function(v){ return (typeof fmt==='function') ? fmt(v) : String(v); };
+  var esc = function(t){ return (typeof escHtmlText==='function') ? escHtmlText(String(t==null?'':t)) : String(t==null?'':t); };
+
+  // ===== اختيار السنة المعروضة (التقارير + المصاريف) =====
+  function selects(){ return document.querySelectorAll('.year-view-select'); }
+  function syncYearSelects(){
+    var cl = yearClosings();
+    selects().forEach(function(sel){
+      var opts = '<option value="">الفترة الحالية</option>' + cl.slice().reverse().map(function(c){ return '<option value="'+esc(c.label)+'">سنة '+esc(c.label)+' (مقفلة)</option>'; }).join('');
+      if(sel.dataset.sig !== opts){ sel.innerHTML = opts; sel.dataset.sig = opts; }
+      sel.value = viewYear;
+      sel.parentElement.style.display = cl.length ? 'flex' : 'none';
+    });
+  }
+  function rerenderPeriodViews(){
+    try{ renderDashboard(); }catch(e){ console.error(e); }
+    try{ renderReports(); }catch(e){ console.error(e); }
+    try{ renderPaymentHistoryTable(); }catch(e){ console.error(e); }
+    try{ renderExpensesTable(); renderExpenseCategoryChips(); }catch(e){ console.error(e); }
+    try{ var pb = document.querySelector('#periodReportBox select'); if(pb) pb.dispatchEvent(new Event('change',{bubbles:true})); }catch(e){}
+  }
+  window.syncYearSelects = syncYearSelects;
+  window.setViewYear = function(label){ viewYear = label || ''; syncYearSelects(); rerenderPeriodViews(); };
+  window.resetViewYear = function(){ if(viewYear){ viewYear = ''; syncYearSelects(); } };
+  function mountSelects(){
+    ['view-reports','view-expenses'].forEach(function(vid){
+      var v = $(vid); if(!v || v.querySelector('.year-view-wrap')) return;
+      var top = v.querySelector('.topbar'); if(!top) return;
+      var w = document.createElement('label'); w.className = 'year-view-wrap'; w.style.cssText = 'display:none;align-items:center;gap:8px;font-size:13px;color:var(--text-dim);margin-inline-start:auto;';
+      w.innerHTML = '<span>الفترة المعروضة</span><select class="year-view-select" style="min-width:150px;"></select>';
+      w.querySelector('select').addEventListener('change', function(e){ window.setViewYear(e.target.value); });
+      top.appendChild(w);
+    });
+    syncYearSelects();
+  }
+
+  // ===== قسم الإعدادات =====
+  function periodTotals(label){
+    var inc = totalPaidAll(null, label);
+    var ex = viewExpenses(label).reduce(function(s,e){ return s+(Number(e.amount)||0); }, 0);
+    var cp = Number(settings.commissionPercent)||0, com = inc*cp/100;
+    return {inc:inc, ex:ex, com:com, net:inc-com-ex, cp:cp};
+  }
+  window.renderYearUI = function(){
+    var list = $('yearCloseList'), sum = $('yearCloseSummary'); if(!list) return;
+    var cl = yearClosings(), last = cl[cl.length-1];
+    if(sum) sum.textContent = last ? ('من بعد '+last.closedDate.split('-').reverse().join('.')) : 'لم تُقفل أي سنة بعد';
+    var html = '';
+    if(cl.length){
+      html += '<table style="margin:10px 0 12px;"><thead><tr><th>السنة</th><th>تاريخ الإقفال</th><th>المقبوضات</th><th>المصاريف</th></tr></thead><tbody>' +
+        cl.slice().reverse().map(function(c){
+          var t = periodTotals(c.label);
+          return '<tr><td>'+esc(c.label)+'</td><td>'+esc(String(c.closedDate||'').split('-').reverse().join('.'))+'</td><td>'+money(t.inc)+'</td><td>'+money(t.ex)+'</td></tr>';
+        }).join('') + '</tbody></table>';
+    }
+    list.innerHTML = html;
+    var u = $('btnYearUndo'); if(u) u.style.display = cl.length ? '' : 'none';
+    syncYearSelects();
+  };
+
+  // ===== نافذة الإقفال =====
+  function closeOverlay(){ var o = $('yearCloseOverlay'); if(o) o.remove(); }
+  function openCloseDialog(){
+    closeOverlay();
+    var t = periodTotals('');
+    var defLabel = String(new Date().getFullYear());
+    var used = yearClosings().map(function(c){ return c.label; });
+    if(used.indexOf(defLabel) >= 0) defLabel = defLabel + '-' + (used.length+1);
+    var needPin = !!settings.finPinHash;
+    var o = document.createElement('div'); o.className = 'overlay show'; o.id = 'yearCloseOverlay';
+    o.innerHTML = '<div class="modal" style="max-width:480px;"><div class="modal-head"><h3>إقفال السنة</h3><button class="close-x" type="button" data-yc-close aria-label="إغلاق">×</button></div>' +
+      '<div class="modal-body">' +
+      '<p style="margin-top:0;font-size:13px;color:var(--text-dim);">بعد الإقفال يبدأ الدخل والمصروف والعمولة من صفر. تبقى الوصولات والديون وكل الدفعات محفوظة، وتظهر الدفعات القديمة داخل الوصل فقط. قبل الإقفال تُنزَّل نسخة احتياطية وملف Excel تلقائياً.</p>' +
+      '<table style="margin-bottom:12px;"><tbody>' +
+        '<tr><td>المقبوضات التي ستُقفل</td><td>'+money(t.inc)+'</td></tr>' +
+        '<tr><td>العمولة ('+pctLabel(t.cp)+'%)</td><td>'+money(t.com)+'</td></tr>' +
+        '<tr><td>المصاريف</td><td>'+money(t.ex)+'</td></tr>' +
+        '<tr style="font-weight:800;"><td>الرصيد الصافي</td><td>'+money(t.net)+'</td></tr></tbody></table>' +
+      '<div class="field"><label>اسم السنة المقفلة</label><input type="text" id="ycLabel" value="'+esc(defLabel)+'" maxlength="20"></div>' +
+      '<div class="field"><label>للتأكيد اكتب كلمة: إقفال</label><input type="text" id="ycConfirm" autocomplete="off"></div>' +
+      (needPin ? '<div class="field"><label>رمز الملخص المالي (3 أرقام)</label><input type="password" id="ycPin" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off"></div>' : '') +
+      '<div id="ycErr" role="alert" style="color:var(--danger);font-size:13px;min-height:18px;"></div></div>' +
+      '<div class="modal-foot"><button type="button" class="btn" data-yc-close>إلغاء</button><button type="button" class="btn btn-danger" id="ycGo">إقفال السنة</button></div></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click', function(e){ if(e.target === o || (e.target.closest && e.target.closest('[data-yc-close]'))) closeOverlay(); });
+    $('ycGo').addEventListener('click', doClose);
+    setTimeout(function(){ var c = $('ycConfirm'); if(c) c.focus(); }, 30);
+  }
+  var busy = false;
+  async function doClose(){
+    if(busy) return;
+    var err = function(m){ $('ycErr').textContent = m; };
+    var label = ($('ycLabel').value||'').trim();
+    if(!label){ err('اكتب اسم السنة المقفلة.'); return; }
+    if(yearClosings().some(function(c){ return c.label === label; })){ err('هذا الاسم مستخدم لسنة مقفلة سابقة. اختر اسماً آخر.'); return; }
+    if(($('ycConfirm').value||'').trim() !== 'إقفال'){ err('اكتب كلمة «إقفال» للتأكيد.'); return; }
+    if(settings.finPinHash){
+      var pin = ($('ycPin').value||'').trim();
+      if(!/^\d{3}$/.test(pin)){ err('اكتب رمز الملخص المالي المكوّن من 3 أرقام.'); return; }
+      if(await finPinHash(pin) !== settings.finPinHash){ err('الرمز غير صحيح.'); return; }
+    }
+    busy = true; $('ycGo').disabled = true; err('جارٍ تنزيل النسخة الاحتياطية…');
+    try{
+      // 1) نسخة احتياطية قبل أي تغيير (Excel + ملف استرجاع)
+      try{ exportExcelReport(true); exportRestoreJSON(true); }
+      catch(e){ console.error(e); err('تعذّر تنزيل النسخة الاحتياطية، لم يتم الإقفال.'); return; }
+      await new Promise(function(r){ setTimeout(r, 900); });
+
+      // 2) كل دفعة تأخذ رقماً ثابتاً (القديمة بلا رقم: pay1/pay2) كي لا تتغير فترتها لاحقاً عند تعديل الوصل
+      var seq = 0, mk = function(){ return uid() + '_' + (++seq); };
+      var rcpChanged = false, invChanged = false, expChanged = false;
+      receipts.forEach(function(r){
+        if(!(r.payments && r.payments.length) && (r.pay1 || r.pay2)){
+          r.payments = getReceiptPayments(r).map(function(p){ return Object.assign({}, p, {id: mk()}); });
+          delete r.pay1; delete r.pay2; rcpChanged = true;
+        }
+        (r.payments||[]).forEach(function(p){ if(p && !p.id){ p.id = mk(); rcpChanged = true; } });
+      });
+      invoices.forEach(function(i){ (i.payments||[]).forEach(function(p){ if(p && !p.id){ p.id = mk(); invChanged = true; } }); });
+      expenses.forEach(function(e){ if(e && !e.id){ e.id = mk(); expChanged = true; } });
+      if(rcpChanged) await saveReceipts();
+      if(invChanged) await saveInvoices();
+      if(expChanged) await saveExpenses();
+
+      // 3) الدفعات والمصاريف المفتوحة = ما سيُقفل (مع دفعات سلة المحذوفات حتى لا ترجع كدخل جديد عند استرجاعها)
+      var n = yearClosings().length, payIds = [], seen = new Set();
+      var take = function(p){ if(!p || !p.id || !(Number(p.amount)>0) || seen.has(p.id)) return; if(payPeriodIdx(p) !== n) return; seen.add(p.id); payIds.push(p.id); };
+      receipts.forEach(function(r){ getReceiptPayments(r).forEach(take); });
+      invoices.forEach(function(i){ (i.payments||[]).forEach(take); });
+      (deletedReceipts||[]).forEach(function(r){ getReceiptPayments(r).forEach(take); });
+      (deletedInvoices||[]).forEach(function(i){ (i.payments||[]).forEach(take); });
+      var expIds = expenses.filter(function(e){ return expPeriodIdx(e) === n; }).map(function(e){ return e.id; });
+      var tot = periodTotals('');
+
+      // 4) تسجيل الإقفال
+      var rec = {label: label, closedAt: new Date().toISOString(), closedDate: localDate(), income: tot.inc, expenses: tot.ex, payIds: payIds, expIds: expIds};
+      settings.yearClosings = yearClosings().concat([rec]);
+      await saveSettings(); cacheSettingsLocally();
+      viewYear = '';
+      closeOverlay();
+      renderYearUI(); rerenderPeriodViews();
+      try{ renderReceiptsTable(); renderCustomerReports(); }catch(e){}
+      toast('تم إقفال سنة '+label+': الدخل والمصروف يبدآن من صفر');
+    } finally { busy = false; var g = $('ycGo'); if(g) g.disabled = false; }
+  }
+
+  async function undoClose(){
+    var cl = yearClosings(); if(!cl.length) return;
+    var last = cl[cl.length-1];
+    if(!confirm('التراجع عن إقفال سنة '+last.label+'؟ ستعود دفعاتها ومصاريفها إلى الفترة الحالية، ولا يُحذف أي شيء.')) return;
+    settings.yearClosings = cl.slice(0, -1);
+    await saveSettings(); cacheSettingsLocally();
+    viewYear = '';
+    renderYearUI(); rerenderPeriodViews();
+    toast('تم التراجع عن إقفال سنة '+last.label);
+  }
+
+  // ===== جدول الزبائن المكتملين (مطوي) =====
+  window.renderCompletedTable = function(){
+    var box = $('doneBox'), wrap = $('doneTableWrap'); if(!box || !wrap) return;
+    var q = ($('customerSearch').value || '').trim();
+    var done = function(r){ return r.delivered && !(Number(r.remaining) > 0.5); };
+    var all = workRows().filter(done).reverse();
+    var list = !q ? all : all.filter(function(r){
+      return rcpNoMatch(r, q) || dmyMatch(q, r.date) || (r.name||'').includes(q) ||
+        (r._inv && String(r.no||'').toLowerCase().includes(q.toLowerCase())) || (r.phone||'').includes(q) ||
+        (r.items||[]).some(function(it){ return (it.desc||'').includes(q); });
+    });
+    $('doneCount').textContent = all.length ? '(' + (q ? list.length + ' من ' : '') + all.length + ')' : '';
+    // البحث يفتح الجدول إذا وجد فيه نتيجة، وبانتهاء البحث يرجع كما كان
+    if(q && list.length && !box.open){ box.open = true; box.dataset.auto = '1'; }
+    else if(!q && box.dataset.auto === '1'){ box.open = false; delete box.dataset.auto; }
+    if(!box.open) return;
+    if(!list.length){ wrap.innerHTML = '<div class="empty-state" style="padding:20px;">' + (q ? 'لا نتائج بين الزبائن المكتملين.' : 'لا يوجد زبائن مكتملون بعد. يظهر هنا الزبون الذي تم تسليمه ولا دين عليه.') + '</div>'; return; }
+    var rows = list.map(function(r){
+      var details = (r.items||[]).map(function(it){ return it.desc; }).filter(Boolean).join('، ') || '—';
+      var view = r._inv ? "viewInvoice('"+r.id+"')" : "viewReceipt('"+r.id+"')";
+      var edit = r._inv ? "editInvoice('"+r.id+"')" : "editReceipt('"+r.id+"')";
+      return '<tr><td>'+rowNoHtml(r)+'</td><td>'+esc(r.name)+'</td><td class="wrap-cell"><div class="details-wrap">'+esc(details)+'</div></td>' +
+        '<td>'+esc(r.deliveredDate||'—')+'</td><td>'+money(r.total)+'</td>' +
+        '<td><div class="row-actions"><button class="btn btn-sm btn-ghost" onclick="'+view+'" title="عرض/طباعة">👁</button><button class="btn btn-sm btn-ghost" onclick="'+edit+'" title="تعديل">✎</button></div></td></tr>';
+    }).join('');
+    wrap.innerHTML = '<table><thead><tr><th>رقم الوصل</th><th>الاسم</th><th>البيان</th><th>تاريخ التسليم</th><th>المجموع</th><th></th></tr></thead><tbody>'+rows+'</tbody></table>';
+    try{ cardifyTable(wrap.querySelector('table')); }catch(e){}
+  };
+
+  function init(){
+    mountSelects();
+    var b = $('btnYearClose'); if(b) b.addEventListener('click', openCloseDialog);
+    var u = $('btnYearUndo'); if(u) u.addEventListener('click', undoClose);
+    var d = $('doneBox'); if(d) d.addEventListener('toggle', function(){ if(d.open){ delete d.dataset.auto; try{ renderCompletedTable(); }catch(e){} } });
+    renderYearUI();
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
 <script id="latin-digits">/* أرقام لاتينية دائماً (0-9): أي رقم عربي ٠-٩ أو فارسي ۰-۹ يُكتب أو يُلصق في أي خانة يتحول فوراً */
