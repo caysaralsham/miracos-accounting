@@ -811,6 +811,13 @@
         </button>
       </div>
 
+      <div class="panel" id="readyPanel" style="border:2px solid #2D6FA3;" hidden>
+        <div class="panel-head">
+          <h2>🔵 جاهزة للاستلام</h2><span class="tag" id="readyCount"></span>
+        </div>
+        <div id="readyList"></div>
+      </div>
+
       <div class="panel">
         <div class="panel-head">
           <h2>مبالغ متبقية على الزبائن</h2>
@@ -1229,8 +1236,14 @@
 
       <div class="panel collapsible collapsed" id="trashPanel" style="max-width:520px;">
         <div class="panel-head"><h2>🗑 سلة المهملات (الوصولات المحذوفة)</h2><span class="tag tag-due" id="trashCountBadge" style="display:none;"></span></div>
-        <p style="font-size:13px; color:var(--text-dim); margin-top:0;">أي وصل تحذفه يبقى هنا 30 يوم قبل ما يمسح نهائيًا، ومبلغه ينشال من "إجمالي المقبوضات" فورًا. إذا استرجعته، يرجع المبلغ بتاريخه الأصلي.</p>
+        <p style="font-size:13px; color:var(--text-dim); margin-top:0;">أي وصل تحذفه يبقى هنا 90 يوم قبل ما يمسح نهائيًا، ومبلغه ينشال من "إجمالي المقبوضات" فورًا. إذا استرجعته، يرجع المبلغ بتاريخه الأصلي.</p>
         <div id="trashWrap"></div>
+      </div>
+
+      <div class="panel collapsible collapsed" id="auditPanel" style="max-width:520px;">
+        <div class="panel-head"><h2>📜 سجل العمليات على الوصولات</h2><span class="tag" id="auditCount" style="display:none;"></span></div>
+        <p style="font-size:13px; color:var(--text-dim); margin-top:0;">يسجّل كل إضافة أو تعديل أو حذف أو استرجاع لوصل، مع التاريخ والوقت والجهاز. يُحفظ آخر 300 عملية.</p>
+        <div id="auditWrap"></div>
       </div>
 
       <div class="panel collapsible collapsed" id="yearClosePanel" style="max-width:520px;">
@@ -1656,7 +1669,7 @@ const DEFAULT_SETTINGS = {
 let receipts = [];
 let expenses = [];
 let deletedReceipts = [];
-let deletedInvoices = []; // عروض الأسعار/Devis المحذوفة (سلة 30 يوم)
+let deletedInvoices = []; // عروض الأسعار/Devis المحذوفة (سلة 90 يوم)
 let invoices = [];
 let measurementsList = [];
 let paymentHistory = [];
@@ -3659,7 +3672,7 @@ async function buildAndSaveReceiptFromForm(){
   logPaymentHistoryEntries(payments, {customerName: name, docType: 'وصل', docNo: data.no, details: items.map(it=>it.desc).filter(Boolean).join('، ')}, prevReceipt ? prevReceipt.payments : []);
   if(convertingFromInvoiceId){
     const srcId = convertingFromInvoiceId; convertingFromInvoiceId = null;
-    // بعد التحويل: الأصلي (Devis / Facture proforma / Facture) بيروح لسلة المهملات 30 يوم، والدفعات بتضل مع الوصل الجديد.
+    // بعد التحويل: الأصلي (Devis / Facture proforma / Facture) بيروح لسلة المهملات 90 يوم، والدفعات بتضل مع الوصل الجديد.
     // رقمه بيضل محجوز (ما بيرجع ينعطى لمستند جديد).
     const move = moveInvoicePaymentsMutator(srcId, data);
     let moved = null;
@@ -4044,7 +4057,7 @@ function paymentIdStillUsed(pid){
   return receipts.some(r=>getReceiptPayments(r).some(p=>p && p.id===pid)) || invoices.some(i=>(i.payments||[]).some(p=>p && p.id===pid));
 }
 async function deleteReceipt(id){
-  if(!confirm('هل تريد حذف هذا الوصل؟ رح ينحط في سلة المهملات 30 يوم وينشال مبلغه من الدخل فورًا. إذا استرجعته، يرجع المبلغ بتاريخه الأصلي.')) return;
+  if(!confirm('هل تريد حذف هذا الوصل؟ رح ينحط في سلة المهملات 90 يوم وينشال مبلغه من الدخل فورًا. إذا استرجعته، يرجع المبلغ بتاريخه الأصلي.')) return;
   const target = receipts.find(r=>r.id===id);
   if(!target) return;
   receipts = receipts.filter(r=>r.id!==id);
@@ -4100,7 +4113,7 @@ async function permanentlyDeleteFromTrash(id){
   toast('تم الحذف النهائي');
 }
 async function purgeOldTrash(){
-  const cutoff = Date.now() - 30*24*60*60*1000;
+  const cutoff = Date.now() - 90*24*60*60*1000;
   const expired = deletedReceipts.filter(r => new Date(r.deletedAt).getTime() < cutoff);
   if(expired.length){
     deletedReceipts = deletedReceipts.filter(r => new Date(r.deletedAt).getTime() >= cutoff);
@@ -4889,7 +4902,7 @@ function moveInvoicePaymentsMutator(invId, receipt){
 function convertInvoiceToReceipt(id){
   const inv = invoices.find(i=>i.id===id);
   if(!inv) return;
-  if(!confirm(`تحويل "${inv.clientName}" إلى وصل زبون جديد؟ بعد حفظ الوصل، ينتقل الأصلي إلى سلة المهملات 30 يومًا (يمكنك استعادته من الإعدادات)، وتنتقل الدفعات إلى الوصل.`)) return;
+  if(!confirm(`تحويل "${inv.clientName}" إلى وصل زبون جديد؟ بعد حفظ الوصل، ينتقل الأصلي إلى سلة المهملات 90 يومًا (يمكنك استعادته من الإعدادات)، وتنتقل الدفعات إلى الوصل.`)) return;
   convertingFromInvoiceId = id;
   const pseudoReceipt = {
     id: '',
@@ -4927,7 +4940,7 @@ async function deleteInvoice(id){
     renderInvoicesTable(); renderDashboard();
     return;
   }
-  if(!confirm('حذف هذا المستند؟ سيوضع في سلة المهملات 30 يومًا ويمكنك استعادته.')) return;
+  if(!confirm('حذف هذا المستند؟ سيوضع في سلة المهملات 90 يومًا ويمكنك استعادته.')) return;
   invoices = invoices.filter(i=>i.id!==id);
   const paymentIds = new Set((inv.payments||[]).map(p=>p.id).filter(id=>id && !paymentIdStillUsed(id)));
   const trashedPaymentEntries = paymentIds.size ? paymentHistory.filter(h=>paymentIds.has(h.paymentId)) : [];
@@ -6939,6 +6952,19 @@ function renderDashboard(){
     cardifyTable(dueWrap.querySelector('table'));
   }
 
+  // الوصولات اللي علّمتها «جاهزة للاستلام» ولسا الزبون ما استلم: بتظهر هون حتى لو ما إلها طلبية بالمعمل
+  const readyRows = workRows().filter(r => r.ready && !r.delivered)
+    .sort((a,b)=> String(a.readyDate||a.date||'').localeCompare(String(b.readyDate||b.date||'')));
+  const readyPanel = document.getElementById('readyPanel');
+  if(readyPanel){
+    readyPanel.hidden = readyRows.length===0;
+    document.getElementById('readyCount').textContent = readyRows.length;
+    document.getElementById('readyList').innerHTML = readyRows.length ? `<table><thead><tr><th>الاسم</th><th>رقم الوصل</th><th>جاهزة منذ</th><th>الباقي</th><th style="width:70px"></th></tr></thead><tbody>${
+      readyRows.map(r=>`<tr><td>${escHtmlText(r.name)}</td><td>${rowNoHtml(r)}</td><td>${escHtmlText(r.readyDate||'—')}</td><td style="color:${r.remaining>0?'var(--danger)':'inherit'};font-weight:700;">${fmt(r.remaining)}</td><td><button class="btn btn-sm" onclick="${rowViewJs(r)}" title="عرض">👁 عرض</button></td></tr>`).join('')
+    }</tbody></table>` : '';
+    const rt = document.querySelector('#readyList table'); if(rt) cardifyTable(rt);
+  }
+
   const deliveredDue = workRows().filter(r => r.delivered && r.remaining > 0)
     .sort((a,b)=> (daysSinceDelivery(b) ?? -1) - (daysSinceDelivery(a) ?? -1));
   const deliveredDueWrap = document.getElementById('deliveredDueList');
@@ -8894,6 +8920,109 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     renderYearUI();
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+<script id="audit-log">/* سجل العمليات على الوصولات: من أضاف أو عدّل أو حذف أو استرجع، ومتى، ومن أي جهاز */
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(t){ return String(t==null?'':t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var MAX = 300;
+  function device(){
+    var u = navigator.userAgent || '', os = /Android/i.test(u) ? 'أندرويد' : /iPhone|iPad/i.test(u) ? 'آيفون' : /Windows/i.test(u) ? 'ويندوز' : /Mac/i.test(u) ? 'ماك' : /Linux/i.test(u) ? 'لينكس' : 'جهاز';
+    var br = /Edg\//.test(u) ? 'Edge' : /Firefox/i.test(u) ? 'Firefox' : /Chrome/i.test(u) ? 'Chrome' : /Safari/i.test(u) ? 'Safari' : '';
+    return os + (br ? ' / ' + br : '');
+  }
+  function stamp(d){ var p = function(n){ return (n<10?'0':'') + n; }; return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+  window.logAudit = function(action, r, note){
+    try{
+      if(!settings) return;
+      if(!Array.isArray(settings.auditLog)) settings.auditLog = [];
+      settings.auditLog.unshift({ t: stamp(new Date()), a: action, no: r && r.no, name: r && r.name, total: r && Number(r.total)||0, note: note||'', dev: device() });
+      if(settings.auditLog.length > MAX) settings.auditLog.length = MAX;
+      if(typeof saveSettings === 'function') saveSettings();
+      renderAudit();
+    }catch(e){ console.error(e); }
+  };
+  window.renderAudit = function(){
+    var wrap = $('auditWrap'); if(!wrap) return;
+    var list = (settings && settings.auditLog) || [];
+    var c = $('auditCount'); if(c){ c.textContent = list.length; c.style.display = list.length ? '' : 'none'; }
+    if(!list.length){ wrap.innerHTML = '<div class="empty-state" style="padding:16px 0;">لا توجد عمليات مسجّلة بعد.</div>'; return; }
+    wrap.innerHTML = '<div style="max-height:360px;overflow:auto;"><table style="width:100%;font-size:12.5px;"><thead><tr><th>الوقت</th><th>العملية</th><th>الوصل</th><th>الجهاز</th></tr></thead><tbody>' + list.slice(0,100).map(function(x){
+      var who = '#' + esc(x.no) + ' ' + esc(x.name||'') + (x.total ? ' — ' + esc(typeof fmt==='function' ? fmt(x.total) : x.total) : '') + (x.note ? ' (' + esc(x.note) + ')' : '');
+      return '<tr><td style="white-space:nowrap;">' + esc(x.t) + '</td><td style="white-space:nowrap;"><b>' + esc(x.a) + '</b></td><td style="white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;" title="' + who + '">' + who + '</td><td style="white-space:nowrap;">' + esc(x.dev||'') + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+  };
+  function brief(r){ return r ? JSON.stringify([r.no, r.name, r.total, (r.payments||[]).length, (r.payments||[]).reduce(function(s,p){ return s+(Number(p.amount)||0); },0), r.date]) : ''; }
+
+  // حذف وصل
+  var _del = window.deleteReceipt;
+  if(typeof _del === 'function') window.deleteReceipt = deleteReceipt = async function(id){
+    var t = receipts.find(function(r){ return r.id===id; });
+    var res = await _del.apply(this, arguments);
+    if(t && !receipts.some(function(r){ return r.id===id; })) logAudit('حذف وصل', t);
+    return res;
+  };
+  // استرجاع من السلة
+  var _res = window.restoreReceiptFromTrash;
+  if(typeof _res === 'function') window.restoreReceiptFromTrash = restoreReceiptFromTrash = async function(id){
+    var t = deletedReceipts.find(function(r){ return r.id===id; });
+    var res = await _res.apply(this, arguments);
+    if(t && receipts.some(function(r){ return r.id===id; })) logAudit('استرجاع وصل', t);
+    return res;
+  };
+  // حذف نهائي من السلة
+  var _perm = window.permanentlyDeleteFromTrash;
+  if(typeof _perm === 'function') window.permanentlyDeleteFromTrash = permanentlyDeleteFromTrash = async function(id){
+    var t = deletedReceipts.find(function(r){ return r.id===id; });
+    var res = await _perm.apply(this, arguments);
+    if(t && !deletedReceipts.some(function(r){ return r.id===id; })) logAudit('حذف نهائي من السلة', t);
+    return res;
+  };
+  // المسح التلقائي بعد انتهاء مهلة السلة
+  var _purge = window.purgeOldTrash;
+  if(typeof _purge === 'function') window.purgeOldTrash = purgeOldTrash = async function(){
+    var before = deletedReceipts.slice();
+    var res = await _purge.apply(this, arguments);
+    before.filter(function(r){ return !deletedReceipts.some(function(d){ return d.id===r.id; }); }).forEach(function(r){ logAudit('مسح تلقائي بعد 90 يوماً', r); });
+    return res;
+  };
+  // إضافة / تعديل وصل من النموذج
+  var _build = window.buildAndSaveReceiptFromForm;
+  if(typeof _build === 'function') window.buildAndSaveReceiptFromForm = buildAndSaveReceiptFromForm = async function(){
+    var before = {}; receipts.forEach(function(r){ before[r.id] = brief(r); });
+    var id = await _build.apply(this, arguments);
+    if(id){
+      var r = receipts.find(function(x){ return x.id===id; });
+      if(r){
+        if(!(id in before)) logAudit('إضافة وصل', r);
+        else if(before[id] !== brief(r)) logAudit('تعديل وصل', r);
+      }
+    }
+    return id;
+  };
+  // مراقبة اختفاء وصل بدون حذف من هذا الجهاز (مثلاً من جهاز آخر)
+  var seen = null;
+  setInterval(function(){
+    try{
+      if(!Array.isArray(receipts) || !receipts.length) return;
+      var ids = {}; receipts.forEach(function(r){ ids[r.id] = r; });
+      if(seen){
+        Object.keys(seen).forEach(function(id){
+          if(!ids[id] && !(deletedReceipts||[]).some(function(d){ return d.id===id; }) && !window.__auditSkip){
+            var key = 'gone:' + id; if(window[key]) return; window[key] = 1;
+            if(settings && Array.isArray(settings.auditLog) && settings.auditLog.some(function(x){ return x.a==='اختفاء وصل' && String(x.no)===String(seen[id].no); })) return;
+            logAudit('اختفاء وصل', seen[id], 'ليس في السلة — حذف من جهاز آخر أو نهائي');
+          }
+        });
+      }
+      seen = ids;
+    }catch(e){}
+  }, 4000);
+  // عرض السجل عند فتح الإعدادات
+  var _ry = window.renderYearUI;
+  window.renderYearUI = function(){ if(typeof _ry === 'function') _ry.apply(this, arguments); try{ renderAudit(); }catch(e){} };
+  try{ renderAudit(); }catch(e){}
 })();
 </script>
 <script id="latin-digits">/* أرقام لاتينية دائماً (0-9): أي رقم عربي ٠-٩ أو فارسي ۰-۹ يُكتب أو يُلصق في أي خانة يتحول فوراً */
