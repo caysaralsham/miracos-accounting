@@ -6670,7 +6670,9 @@ function buildPrintSheets(d){
   }
   const prevVisible = el=>{ let p = el.previousElementSibling; while(p && hidden(p)) p = p.previousElementSibling; return p; };
   function splittable(el){
-    if(el.matches(SHEET_ATOM) || !/^(block|flow-root)$/.test(cs(el).display)) return false;
+    // حاوية صور المنتجات (.prod-photos) عمود flex: لازم تنقسم صورة صورة، وإلا بتنتقل كلها كتلة وحدة لصفحة جديدة وبتضل الصفحة قبلها شبه فاضية
+    const dsp = cs(el).display, colFlex = dsp === 'flex' && cs(el).flexDirection === 'column';
+    if(el.matches(SHEET_ATOM) || !(/^(block|flow-root)$/.test(dsp) || colFlex)) return false;
     for(const n of el.childNodes) if(n.nodeType === 3 && n.nodeValue.trim()) return false;
     const kids = [...el.children].filter(k=>!hidden(k)); if(!kids.length) return false;
     return !!el.querySelector('table') || (kids.length > 1 && el.getBoundingClientRect().height > pageAvail * 0.35);
