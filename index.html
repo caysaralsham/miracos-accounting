@@ -6955,12 +6955,19 @@ function renderDashboard(){
   // الوصولات اللي علّمتها «جاهزة للاستلام» ولسا الزبون ما استلم: بتظهر هون حتى لو ما إلها طلبية بالمعمل
   const readyRows = workRows().filter(r => r.ready && !r.delivered)
     .sort((a,b)=> String(a.readyDate||a.date||'').localeCompare(String(b.readyDate||b.date||'')));
+  const lateLimit = (()=>{ const n = parseInt(settings && settings.pickupLateDays,10); return n>0 ? n : 2; })();
+  const readyLateCell = r => {
+    const from = r.readyDate || r.date; if(!from) return '—';
+    const d = Math.max(0, Math.floor((new Date(localDate()+'T12:00') - new Date(from+'T12:00'))/864e5));
+    if(isNaN(d)) return '—';
+    return d>=lateLimit ? `<b style="color:#C0392B">🔴 ${d} يوم</b>` : `${d} يوم`;
+  };
   const readyPanel = document.getElementById('readyPanel');
   if(readyPanel){
     readyPanel.hidden = readyRows.length===0;
     document.getElementById('readyCount').textContent = readyRows.length;
-    document.getElementById('readyList').innerHTML = readyRows.length ? `<table><thead><tr><th>الاسم</th><th>رقم الوصل</th><th>جاهزة منذ</th><th>الباقي</th><th style="width:70px"></th></tr></thead><tbody>${
-      readyRows.map(r=>`<tr><td>${escHtmlText(r.name)}</td><td>${rowNoHtml(r)}</td><td>${escHtmlText(r.readyDate||'—')}</td><td style="color:${r.remaining>0?'var(--danger)':'inherit'};font-weight:700;">${fmt(r.remaining)}</td><td><button class="btn btn-sm" onclick="${rowViewJs(r)}" title="عرض">👁 عرض</button></td></tr>`).join('')
+    document.getElementById('readyList').innerHTML = readyRows.length ? `<table><thead><tr><th>الاسم</th><th>رقم الوصل</th><th>جاهزة منذ</th><th>أيام التأخر</th><th>الباقي</th><th style="width:70px"></th></tr></thead><tbody>${
+      readyRows.map(r=>`<tr><td>${escHtmlText(r.name)}</td><td>${rowNoHtml(r)}</td><td>${escHtmlText(r.readyDate||'—')}</td><td>${readyLateCell(r)}</td><td style="color:${r.remaining>0?'var(--danger)':'inherit'};font-weight:700;">${fmt(r.remaining)}</td><td><button class="btn btn-sm" onclick="${rowViewJs(r)}" title="عرض">👁 عرض</button></td></tr>`).join('')
     }</tbody></table>` : '';
     const rt = document.querySelector('#readyList table'); if(rt) cardifyTable(rt);
   }
@@ -8426,7 +8433,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
   // ---- لوحة التحكم: الطلبيات اللي خلصت والزبون ما إجا يستلمها (بالأحمر) + إعداد عدد الأيام ----
   const lateBox=document.createElement('div');lateBox.id='latePickupPanel';lateBox.style.display='none';
   {const dv=document.querySelector('#view-dashboard .topbar');if(dv)dv.insertAdjacentElement('afterend',lateBox)}
-  function renderLatePanel(){const L=jobs.filter(pickupLate).sort((a,b)=>pickupLate(b)-pickupLate(a));
+  function renderLatePanel(){const L=[]; /* الصندوق الأحمر ملغى: التأخر صار يظهر بصندوق «جاهزة للاستلام» */
     if(!L.length){lateBox.style.display='none';lateBox.innerHTML='';return}
     lateBox.style.cssText='display:block;border:2px solid #C0392B;background:#FBE9E7;border-radius:12px;padding:12px 14px;margin-bottom:14px;cursor:pointer';
     lateBox.innerHTML=`<div style="font-weight:800;color:#C0392B;margin-bottom:6px">🔴 ${L.length} طلبية خلصت والزبون ما استلمها (أكتر من ${lateDays()} يوم)</div>`+

@@ -13,10 +13,12 @@ test('الوصل الجاهز للاستلام يظهر بلوحة التحكم 
     ];
     invoices = []; renderDashboard();
     const shown = !document.getElementById('readyPanel').hidden, txt = document.getElementById('readyList').textContent;
+    window.__cell = document.getElementById('readyList').textContent;
     receipts[0].delivered = true; renderDashboard();
-    return { shown, txt, count: document.getElementById('readyCount').textContent, hiddenAfter: document.getElementById('readyPanel').hidden };
+    return { shown, txt, count: document.getElementById('readyCount').textContent, cell: window.__cell, hiddenAfter: document.getElementById('readyPanel').hidden };
   });
   expect(r.shown).toBe(true);
+  expect(r.cell).toContain('أيام التأخر');
   expect(r.txt).toContain('ابراهيم');
   expect(r.txt).not.toContain('زبون ب');
   expect(r.txt).not.toContain('زبون ج');
