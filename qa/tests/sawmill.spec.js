@@ -44,3 +44,20 @@ test('أيقونة المنشرة فوق الإعدادات، وتطبيق ال�
   expect(r.active).toBe(true);
   expect(r.manifest).toBe('manifest-sawmill.json');
 });
+
+test('تطبيق المنشرة: شاشة الدخول بكلمة سر فقط، ولا يظهر غير قسم المنشرة', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await openOffline(page, '/?app=sawmill');
+  const r = await page.evaluate(() => {
+    const vis = id => { const e = document.getElementById(id); return !!e && getComputedStyle(e).display !== 'none'; };
+    document.getElementById('loginScreen').style.display = 'none';
+    return { userField: vis('loginUsernameField'), pass: vis('loginPassword'), sidebar: getComputedStyle(document.querySelector('.sidebar')).display,
+      dash: vis('view-dashboard'), exp: vis('view-expenses'), saw: vis('view-sawmill'), email: SAWMILL_LOGIN_EMAIL };
+  });
+  expect(r.userField).toBe(false);
+  expect(r.pass).toBe(true);
+  expect(r.sidebar).toBe('none');
+  expect(r.dash).toBe(false); expect(r.exp).toBe(false);
+  expect(r.saw).toBe(true);
+  await page.screenshot({ path: '/tmp/sawmill-app.png' });
+});

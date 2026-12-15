@@ -8,9 +8,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ميراكوس">
+<style id="sawmill-app-css">
+/* تطبيق المنشرة: قسم المنشرة فقط، وشاشة الدخول بكلمة السر فقط */
+html.sawmill-app .sidebar, html.sawmill-app #bellWrap, html.sawmill-app .view:not(#view-sawmill), html.sawmill-app #loginUsernameField{ display:none !important; }
+html.sawmill-app .app{ display:block !important; }
+html.sawmill-app .main{ margin:0 !important; width:100% !important; max-width:none !important; padding:12px !important; }
+html.sawmill-app #view-sawmill{ display:block !important; }
+</style>
 <link rel="manifest" href="manifest.json" id="appManifest">
 <script>/* تطبيق «المنشرة» على الهاتف: نفس البرنامج لكن بأيقونة واسم وفتح مباشر على قسم المنشرة */
-if(/[?&]app=sawmill\b/.test(location.search)){ try{ document.getElementById('appManifest').href = 'manifest-sawmill.json'; document.title = 'المنشرة'; window.__SAWMILL_APP = true; }catch(e){} }
+if(/[?&]app=sawmill\b/.test(location.search)){ try{ document.getElementById('appManifest').href = 'manifest-sawmill.json'; document.title = 'المنشرة'; window.__SAWMILL_APP = true; document.documentElement.classList.add('sawmill-app'); }catch(e){} }
 </script>
 <meta name="theme-color" content="#3B2414" id="appTheme">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -713,7 +720,7 @@ if(/[?&]app=sawmill\b/.test(location.search)){ try{ document.getElementById('app
       <img id="loginLogo" src="" alt="logo" style="width:56px; height:56px; object-fit:contain; border-radius:8px; background:#fff; padding:4px; border:1px solid var(--line);">
       <div style="font-family:'Tajawal',sans-serif; font-weight:800; font-size:16px; margin-top:10px;" id="loginCompanyName">تسجيل الدخول</div>
     </div>
-    <div class="field">
+    <div class="field" id="loginUsernameField">
       <label>البريد الإلكتروني</label>
       <input type="email" id="loginUsername" autocomplete="username">
     </div>
@@ -2536,7 +2543,7 @@ document.getElementById('btnSaveSettings').addEventListener('click', async ()=>{
 
 function showLoginScreen(){
   document.getElementById('loginScreen').style.display = 'flex';
-  document.getElementById('loginUsername').focus();
+  document.getElementById(window.__SAWMILL_APP ? 'loginPassword' : 'loginUsername').focus();
 }
 function hideLoginScreen(){
   document.getElementById('loginScreen').style.display = 'none';
@@ -2544,10 +2551,12 @@ function hideLoginScreen(){
   updateLastDailyBackupLabel();
   runDailyBackupIfNeeded();
 }
+// حساب Firebase الخاص بتطبيق المنشرة (يُنشأ يدوياً بهذا البريد بالضبط)
+const SAWMILL_LOGIN_EMAIL = 'sawmill@cesar-alcham.com';
 let isLoggingIn = false;
 function doLogin(){
   if(isLoggingIn) return;
-  const email = document.getElementById('loginUsername').value.trim();
+  const email = window.__SAWMILL_APP ? SAWMILL_LOGIN_EMAIL : document.getElementById('loginUsername').value.trim();   // تطبيق المنشرة: كلمة سر فقط
   const pass = document.getElementById('loginPassword').value;
   document.getElementById('loginError').style.display = 'none';
   isLoggingIn = true;
@@ -2568,7 +2577,7 @@ function doLogin(){
     if(err.code === 'auth/network-request-failed' || !navigator.onLine){
       errEl.textContent = 'ما فيه اتصال بالإنترنت — تسجيل الدخول أول مرة يحتاج نت. تأكد من الاتصال وحاول من جديد.';
     } else {
-      errEl.textContent = 'البريد الإلكتروني أو كلمة السر غير صحيحة';
+      errEl.textContent = window.__SAWMILL_APP ? 'كلمة السر غير صحيحة' : 'البريد الإلكتروني أو كلمة السر غير صحيحة';
     }
     errEl.style.display = 'block';
   }).finally(()=>{
