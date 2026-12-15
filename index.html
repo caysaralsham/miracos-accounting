@@ -9140,7 +9140,7 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
 <script id="money-inputs">/* خانات المبالغ (السعر، الدفعة، الخصم، المصروف): فواصل الآلاف وانت عم تكتب (150,000) حتى تعرف الرقم من أول نظرة.
    الفواصل للعرض بس: el.value بيرجّع الرقم صافي (150000)، فكل الحسابات والحفظ متل ما هي. */
 (function(){
-  var SEL='.it-price,.pm-amount,.inv-it-price,.inv-pm-amount,#rcpDiscount,#expAmount,#plItemPrice,[data-money]';
+  var SEL='.it-price,.pm-amount,.inv-it-price,.inv-pm-amount,#rcpDiscount,#expAmount,.em-amt,#plItemPrice,[data-money]';
   var D=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
   function raw(s){
     s=String(s==null?'':s); if(window.latinDigits) s=window.latinDigits(s,true);

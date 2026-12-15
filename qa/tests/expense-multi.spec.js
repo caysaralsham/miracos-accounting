@@ -26,3 +26,16 @@ test('اسم الفترة الحالية بعد إقفال 2026 هو سنة 2027
   const t = await page.evaluate(() => { settings.yearClosings = [{label:'2026'},{label:'2026-2'}]; return currentPeriodName(); });
   expect(t).toBe('سنة 2027');
 });
+
+test('حقول مبالغ المصاريف المتعددة بفواصل الآلاف والقيمة صافية', async ({ page }) => {
+  await openOffline(page, '/');
+  const r = await page.evaluate(() => {
+    window.saveExpenses = async () => {}; expenses = []; expenseCategories = ['مواد','وقود','كهرباء','أجور','نقل'];
+    openExpenseModal(null);
+    const el = document.querySelector('#expMultiRows .em-amt');
+    el.value = '1250000'; el.dispatchEvent(new Event('input', { bubbles: true }));
+    document.getElementById('btnSaveExpense').click();
+    return { shown: el.getAttribute('value') !== null, amt: expenses.map(e => e.amount) };
+  });
+  expect(r.amt).toEqual([1250000]);
+});
