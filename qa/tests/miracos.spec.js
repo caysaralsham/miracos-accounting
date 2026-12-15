@@ -1441,7 +1441,7 @@ test('إزالة الرسمة من الوصل بتشيلها من الطلبية
   expect(r.kept).toBe('d1');
 });
 
-test('سجل المصروف والدخل: 22 سطر بكل صفحة، من القديم للجديد، وعمود N°، وتحت الباركود «تواصل معنا»', async ({ page }) => {
+test('سجل المصروف والدخل: 22 سطر بكل صفحة، من الأحدث للأقدم، وعمود N°، وتحت الباركود «تواصل معنا»', async ({ page }) => {
   await page.evaluate(() => {
     expenses.length = 0;
     for (let i = 50; i >= 1; i--) {   // مدخلة من الجديد للقديم وبصيغ تاريخ مختلفة
@@ -1465,8 +1465,8 @@ test('سجل المصروف والدخل: 22 سطر بكل صفحة، من ال�
   });
   expect(r.rows).toEqual([22, 22, 6]);
   expect(r.cols.every(c => c.startsWith('N°'))).toBe(true);
-  expect(r.first).toBe('مصروف 1');
-  expect(r.last).toBe('مصروف 50');
+  expect(r.first).toBe('مصروف 50');
+  expect(r.last).toBe('مصروف 1');
   expect(r.foot).toBe('الصفحة الأخيرة 3 من 3');
   expect(r.qr).toBe(true);
 });

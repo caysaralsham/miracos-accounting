@@ -7600,16 +7600,17 @@ document.getElementById('btnPrintPaymentHistory').addEventListener('click', ()=>
   showLedger('سجل الدفعات', rows);
 });
 
-// الترتيب من القديم للجديد. التاريخ بيتقبل 2026-01-20 أو 20.01.2026 أو 20/01/2026، ونفس اليوم بيبقى بترتيب التسجيل
+// الترتيب الافتراضي من القديم للجديد، وسجلا الدخل والمصروف من الأحدث للأقدم (newestFirst). التاريخ بيتقبل 2026-01-20 أو 20.01.2026 أو 20/01/2026، ونفس اليوم بيبقى بترتيب التسجيل
 function ledgerDateKey(v){
   const t = String(v||'').trim(); let m;
   if((m = t.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/))) return (+m[1])*10000 + (+m[2])*100 + (+m[3]);
   if((m = t.match(/^(\d{1,2})[-./](\d{1,2})[-./](\d{4})/))) return (+m[3])*10000 + (+m[2])*100 + (+m[1]);
   const d = new Date(t); return isNaN(d) ? 0 : d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate();
 }
-function sortLedgerRows(rows){
+function sortLedgerRows(rows, newestFirst){
   rows.forEach((r,i)=>{ r.__i = i; });
-  rows.sort((a,b)=> (ledgerDateKey(a.date) - ledgerDateKey(b.date)) || (a.__i - b.__i));
+  const k = newestFirst ? -1 : 1;
+  rows.sort((a,b)=> k*((ledgerDateKey(a.date) - ledgerDateKey(b.date)) || (a.__i - b.__i)));
   rows.forEach(r=>{ delete r.__i; });
   return rows;
 }
@@ -7665,7 +7666,7 @@ document.getElementById('btnPrintIncomeLedger').addEventListener('click', ()=>{
       });
     });
   });
-  sortLedgerRows(rows);
+  sortLedgerRows(rows, true);
   if(rows.length === 0){ toast('لا يوجد دخل مسجّل بعد'); return; }
   showLedger('سجل الدخل', rows, true, true, 22);   // الاسم والتفاصيل بسطر واحد، والمبلغ جهة اليمين
 });
@@ -7676,7 +7677,7 @@ document.getElementById('btnPrintExpenseLedger').addEventListener('click', ()=>{
     details: `${e.desc||''}${e.category ? ' — '+e.category : ''}`,
     amount: Number(e.amount)||0
   }));
-  sortLedgerRows(rows);
+  sortLedgerRows(rows, true);
   if(rows.length === 0){ toast('لا يوجد مصاريف مسجّلة بعد'); return; }
   showLedger('سجل المصروف', rows, true, true, 22);   // المبلغ جهة اليمين
 });
