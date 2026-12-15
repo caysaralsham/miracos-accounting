@@ -127,17 +127,30 @@ test('الزبائن المكتملون: جدول مطوي ويُفتح بالب
   expect(r.closedAgain).toBe(true);
 });
 
-test('اختيار الفترة المعروضة يظهر بالتقارير والمصاريف بعد الإقفال فقط', async ({ page }) => {
-  const before = await page.evaluate(() => { renderReports(); return getComputedStyle(document.querySelector('#view-reports .year-view-wrap')).display; });
+test('التقارير القديمة بقائمة مطوية في آخر الصفحة، والمكتملون آخر الوصولات', async ({ page }) => {
+  const before = await page.evaluate(() => { renderReports(); return getComputedStyle(document.getElementById('oldReportsBox')).display; });
   expect(before).toBe('none');
   await closeNow(page);
-  const after = await page.evaluate(() => {
+  const r = await page.evaluate(() => {
     renderReports(); renderExpensesTable();
-    const d = id => getComputedStyle(document.querySelector('#' + id + ' .year-view-wrap')).display;
-    const sel = document.querySelector('#view-reports .year-view-select');
-    return { rep: d('view-reports'), exp: d('view-expenses'), opts: [...sel.options].map(o => o.value) };
+    const box = document.getElementById('oldReportsBox');
+    const last = [...document.getElementById('view-reports').children].filter(e => getComputedStyle(e).display !== 'none').pop();
+    const btn = box.querySelector('[data-old-year]');
+    const hadTopSelect = !!document.querySelector('#view-reports .topbar .year-view-select');
+    btn.click();
+    const banner = getComputedStyle(document.getElementById('repYearBanner')).display, yv = viewYear;
+    document.querySelector('#repYearBanner [data-old-year]').click();
+    const kids = [...document.getElementById('view-customers').querySelectorAll(':scope > details')].map(d => d.id);
+    const expSel = !!document.querySelector('#view-expenses .year-view-select');
+    return { open: box.open, isLast: last === box, hadTopSelect, banner, yv, back: viewYear, kids, expSel, title: document.querySelector('#doneBox summary').textContent };
   });
-  expect(after.rep).toBe('flex');
-  expect(after.exp).toBe('flex');
-  expect(after.opts).toEqual(['', '2026']);
+  expect(r.open).toBe(false);
+  expect(r.isLast).toBe(true);
+  expect(r.hadTopSelect).toBe(false);
+  expect(r.banner).not.toBe('none');
+  expect(r.yv).toBe('2026');
+  expect(r.back).toBe('');
+  expect(r.kids.slice(-2)).toEqual(['quotesBox', 'doneBox']);
+  expect(r.expSel).toBe(true);
+  expect(r.title).toContain('زبائن 2026');
 });

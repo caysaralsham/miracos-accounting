@@ -858,16 +858,16 @@
         <div id="receiptsTableWrap"></div>
       </div>
 
-      <details class="panel top-sales" id="doneBox">
-        <summary class="ts-sum"><span>الزبائن المكتملون <span id="doneCount" style="font-size:13px; color:var(--text-dim);"></span></span><span class="ts-hint">اضغط للفتح</span></summary>
-        <div style="font-size:12px; color:var(--text-dim); margin:10px 0 12px;">زبائن تم تسليمهم ولا دين عليهم — يفتح الجدول تلقائياً عند البحث عن أحدهم</div>
-        <div id="doneTableWrap"></div>
-      </details>
-
       <details class="panel top-sales" id="quotesBox">
         <summary class="ts-sum"><span>عروض الأسعار <span id="quotesCount" style="font-size:13px; color:var(--text-dim);"></span></span><span class="ts-hint">اضغط للفتح</span></summary>
         <div style="font-size:12px; color:var(--text-dim); margin:10px 0 12px;">Devis و Facture proforma — أما الـ Facture فتظهر في الأعلى مع الزبائن والوصولات</div>
         <div id="invoicesTableWrap"></div>
+      </details>
+
+      <details class="panel top-sales" id="doneBox">
+        <summary class="ts-sum"><span>زبائن 2026 <span id="doneCount" style="font-size:13px; color:var(--text-dim);"></span></span><span class="ts-hint">اضغط للفتح</span></summary>
+        <div style="font-size:12px; color:var(--text-dim); margin:10px 0 12px;">زبائن تم تسليمهم ولا دين عليهم — يفتح الجدول تلقائياً عند البحث عن أحدهم</div>
+        <div id="doneTableWrap"></div>
       </details>
     </section>
 
@@ -987,6 +987,7 @@
 
     <section class="view" id="view-reports">
       <div class="topbar"><h1>التقارير</h1></div>
+      <div id="repYearBanner" style="display:none;" class="panel"></div>
       <details class="panel top-sales" id="repSummaryBox">
         <summary class="ts-sum"><span>ملخص عام</span><span class="ts-hint">اضغط للفتح</span></summary>
         <table style="margin-top:12px;">
@@ -1052,6 +1053,11 @@
           <button class="btn btn-primary" id="btnPrintExpenseLedger">طباعة سجل المصروف</button>
         </div>
       </div>
+
+      <details class="panel top-sales" id="oldReportsBox" style="display:none;">
+        <summary class="ts-sum"><span>تقارير السنوات السابقة <span id="oldReportsCount" style="font-size:13px; color:var(--text-dim);"></span></span><span class="ts-hint">اضغط للفتح</span></summary>
+        <div id="oldReportsList" style="margin-top:12px;"></div>
+      </details>
     </section>
 
     <section class="view" id="view-customer-reports">
@@ -8685,7 +8691,29 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
       sel.value = viewYear;
       sel.parentElement.style.display = cl.length ? 'flex' : 'none';
     });
+    try{ renderOldReports(); }catch(e){ console.error(e); }
   }
+  function renderOldReports(){
+    var box = $('oldReportsBox'), list = $('oldReportsList'), ban = $('repYearBanner'); if(!box || !list) return;
+    var cl = yearClosings().slice().reverse();
+    box.style.display = cl.length ? '' : 'none';
+    $('oldReportsCount').textContent = cl.length ? '(' + cl.length + ')' : '';
+    list.innerHTML = cl.map(function(c){
+      var t = periodTotals(c.label);
+      return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--border);">'
+        + '<div><b>سنة ' + esc(c.label) + '</b><div style="font-size:12px;color:var(--text-dim);">الدخل ' + money(t.inc) + ' — المصروف ' + money(t.ex) + ' — الصافي ' + money(t.net) + '</div></div>'
+        + '<button type="button" class="btn btn-sm btn-ghost" data-old-year="' + esc(c.label) + '">فتح التقرير الكامل</button></div>';
+    }).join('');
+    if(ban){
+      if(viewYear){ ban.style.display = ''; ban.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;"><span>تعرض الآن تقارير سنة <b>' + esc(viewYear) + '</b> (مقفلة)</span><button type="button" class="btn btn-sm btn-primary" data-old-year="">العودة للفترة الحالية</button></div>'; }
+      else { ban.style.display = 'none'; ban.innerHTML = ''; }
+    }
+  }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-old-year]'); if(!b) return;
+    window.setViewYear(b.getAttribute('data-old-year'));
+    var v = $('view-reports'); if(v){ var m = document.querySelector('.main, main'); try{ (m||window).scrollTo({top:0}); }catch(_){ window.scrollTo(0,0); } }
+  });
   function rerenderPeriodViews(){
     try{ renderDashboard(); }catch(e){ console.error(e); }
     try{ renderReports(); }catch(e){ console.error(e); }
@@ -8697,7 +8725,7 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
   window.setViewYear = function(label){ viewYear = label || ''; syncYearSelects(); rerenderPeriodViews(); };
   window.resetViewYear = function(){ if(viewYear){ viewYear = ''; syncYearSelects(); } };
   function mountSelects(){
-    ['view-reports','view-expenses'].forEach(function(vid){
+    ['view-expenses'].forEach(function(vid){
       var v = $(vid); if(!v || v.querySelector('.year-view-wrap')) return;
       var top = v.querySelector('.topbar'); if(!top) return;
       var w = document.createElement('label'); w.className = 'year-view-wrap'; w.style.cssText = 'display:none;align-items:center;gap:8px;font-size:13px;color:var(--text-dim);margin-inline-start:auto;';
