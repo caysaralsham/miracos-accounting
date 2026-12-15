@@ -511,9 +511,7 @@ test('حالات الطلبية الخمسة، وتأخر الاستلام با�
   }, { day, now });
   expect(r.hd).toEqual(['بدون تنفيذ', 'قيد التنفيذ', 'تم التنفيذ', 'جاهزة للاستلام', 'تم التسليم']);
   expect(r.late).toBe(1);
-  expect(r.panelShown).toBe(true);
-  expect(r.panelText).toContain('متأخر');
-  expect(r.panelText).toContain('من 6 يوم');
+  expect(r.panelShown).toBe(false);   // الصندوق الأحمر ملغى؛ التأخر صار بصندوق «جاهزة للاستلام» بلوحة التحكم
   expect(r.opts).toEqual(expect.arrayContaining(['قيد التنفيذ', 'تم التنفيذ', 'جاهزة للاستلام', 'تم التسليم', 'late']));
   // «تم التسليم» بتضل «تم التسليم» (ما بتنقلب «تم التنفيذ»)، و«جاهز» القديمة = جاهزة للاستلام
   expect(r.norm).toEqual(['جاهزة للاستلام', 'تم التسليم', 'تم التنفيذ', 'بدون تنفيذ']);
