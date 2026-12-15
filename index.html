@@ -9082,6 +9082,146 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
   try{ renderAudit(); }catch(e){}
 })();
 </script>
+<script id="sawmill-section">/* قسم «المنشرة»: دخل ومصروف المنشرة بجدولين مستقلين، بكتابة سريعة لعدة بنود برسالة واحدة.
+   يُحفظ بـ settings.sawmill فقط، ولا يدخل بدخل المعرض ولا مصاريفه ولا تقاريره ولا إقفال السنة. */
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(t){ return String(t==null?'':t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var money = function(n){ return String(Math.round(Number(n)||0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+  var AR = '٠١٢٣٤٥٦٧٨٩', FA = '۰۱۲۳۴۵۶۷۸۹';
+  function digits(s){ return String(s||'').replace(/[٠-٩]/g, function(c){ return AR.indexOf(c); }).replace(/[۰-۹]/g, function(c){ return FA.indexOf(c); }); }
+  var IN_RE = /(^|\s)(دخل|وارد|قبض|إيراد|ايراد)(?=\s|$)/, OUT_RE = /(^|\s)(مصروف|مصاريف|صرف|خرج)(?=\s|$)/;
+  var NUM_RE = /\d+(?:[.,٬]\d{3})+(?![\d])|\d+(?:[.,]\d+)?/;
+  var pending = [], month = '', query = '';
+
+  function list(){ if(!settings) return []; if(!Array.isArray(settings.sawmill)) settings.sawmill = []; return settings.sawmill; }
+  function today(){ return (typeof localDate === 'function') ? localDate() : new Date().toISOString().slice(0,10); }
+
+  // يحلّل الرسالة إلى بنود: {type:'in'|'out'|null, amount, desc, raw, ok}
+  window.parseSawmillText = function(text){
+    var out = [], carry = null;
+    digits(text).split(/[\n;؛]+/).forEach(function(line){
+      line = line.trim(); if(!line) return;
+      var type = null, t = line;
+      if(IN_RE.test(t)){ type = 'in'; t = t.replace(IN_RE, ' '); } else if(OUT_RE.test(t)){ type = 'out'; t = t.replace(OUT_RE, ' '); }
+      var m = t.match(NUM_RE);
+      if(!m){ if(type){ carry = type; return; } out.push({type:null, amount:0, desc:line, raw:line, ok:false}); return; }
+      var s = m[0], amount = /^\d+([.,٬]\d{3})+$/.test(s) ? Number(s.replace(/[.,٬]/g,'')) : Number(s.replace(',','.'));
+      var desc = (t.slice(0, m.index) + ' ' + t.slice(m.index + s.length)).replace(/\s+/g,' ').trim();
+      var ty = type || carry;
+      out.push({type: ty, amount: amount, desc: desc, raw: line, ok: !!(ty && amount > 0)});
+    });
+    return out;
+  };
+
+  function save(){ try{ if(typeof saveSettings === 'function') return saveSettings(); }catch(e){ console.error(e); } }
+  function audit(a, x){ try{ if(window.logAudit) window.logAudit('منشرة: ' + a, {no:'', name: (x.type==='in'?'دخل ':'مصروف ') + (x.desc||''), total: x.amount}); }catch(e){} }
+
+  function renderPreview(){
+    var box = $('swPreview'); if(!box) return;
+    if(!pending.length){ box.innerHTML = ''; $('swSaveAll').hidden = true; return; }
+    box.innerHTML = '<table style="width:100%;font-size:13px"><thead><tr><th>النوع</th><th>البيان</th><th>المبلغ</th><th></th></tr></thead><tbody>' + pending.map(function(p,i){
+      var bad = !(p.type && p.amount > 0);
+      return '<tr style="' + (bad?'background:#FBE9E7;':'') + '"><td><select data-sw-type="'+i+'"><option value=""' + (p.type?'':' selected') + '>؟</option><option value="in"' + (p.type==='in'?' selected':'') + '>دخل</option><option value="out"' + (p.type==='out'?' selected':'') + '>مصروف</option></select></td>' +
+        '<td style="white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis" title="'+esc(p.raw)+'">' + esc(p.desc || (bad?p.raw:'')) + '</td>' +
+        '<td style="white-space:nowrap;font-weight:700;' + (bad?'color:#C0392B':'') + '">' + (p.amount>0 ? money(p.amount) : 'غير مفهوم') + '</td>' +
+        '<td><button type="button" class="btn btn-sm" data-sw-rm="'+i+'">✕</button></td></tr>';
+    }).join('') + '</tbody></table>';
+    var ok = pending.every(function(p){ return p.type && p.amount > 0; });
+    var b = $('swSaveAll'); b.hidden = false; b.textContent = ok ? 'سجّل الكل (' + pending.length + ')' : 'صحّح الأسطر الحمراء أو احذفها';
+  }
+
+  function monthsOf(a){ var s = {}; a.forEach(function(x){ if(x.date) s[x.date.slice(0,7)] = 1; }); return Object.keys(s).sort().reverse(); }
+  function table(type, rows){
+    if(!rows.length) return '<div class="empty-state" style="padding:14px 0;">لا توجد بنود.</div>';
+    return '<div style="max-height:420px;overflow:auto"><table style="width:100%"><thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th style="width:76px"></th></tr></thead><tbody>' + rows.map(function(x){
+      return '<tr><td style="white-space:nowrap">' + esc(x.date) + '</td><td class="sw-desc" style="white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis;cursor:pointer" title="' + esc(x.desc) + '">' + esc(x.desc) + '</td>' +
+        '<td style="white-space:nowrap;font-weight:700">' + money(x.amount) + '</td>' +
+        '<td style="white-space:nowrap"><button type="button" class="btn btn-sm" data-sw-edit="' + x.id + '" title="تعديل">✎</button> <button type="button" class="btn btn-sm" data-sw-del="' + x.id + '" title="حذف">🗑</button></td></tr>';
+    }).join('') + '</tbody></table></div>';
+  }
+  function render(){
+    if(!$('view-sawmill')) return;
+    var all = list(), q = query.trim();
+    var sel = $('swMonth'), ms = monthsOf(all);
+    sel.innerHTML = '<option value="">كل الأشهر</option>' + ms.map(function(m){ return '<option value="'+m+'"' + (m===month?' selected':'') + '>' + m + '</option>'; }).join('');
+    var rows = all.filter(function(x){ return (!month || (x.date||'').slice(0,7) === month) && (!q || (x.desc||'').indexOf(q) > -1 || String(x.amount).indexOf(q) > -1); })
+      .sort(function(a,b){ return String(b.date).localeCompare(String(a.date)) || (b.at||0) - (a.at||0); });
+    var ins = rows.filter(function(x){ return x.type==='in'; }), outs = rows.filter(function(x){ return x.type==='out'; });
+    var sum = function(a){ return a.reduce(function(s,x){ return s + (Number(x.amount)||0); }, 0); };
+    var net = sum(ins) - sum(outs);
+    $('swNet').innerHTML = '<span style="color:' + (net>=0?'var(--verdigris-deep)':'var(--danger)') + '">' + (net<0?'-':'') + money(Math.abs(net)) + ' دج</span>';
+    $('swNetLabel').textContent = month ? 'صافي المنشرة لشهر ' + month : 'صافي المنشرة (كل الأشهر)';
+    $('swInTotal').textContent = money(sum(ins)); $('swOutTotal').textContent = money(sum(outs));
+    $('swInTable').innerHTML = table('in', ins); $('swOutTable').innerHTML = table('out', outs);
+    renderPreview();
+  }
+  window.renderSawmill = render;
+
+  function printIt(){
+    var all = list().slice().sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); });
+    var mk = function(type, title){
+      var r = all.filter(function(x){ return x.type===type && (!month || (x.date||'').slice(0,7)===month); }), t = 0;
+      r.forEach(function(x){ t += Number(x.amount)||0; });
+      return '<h2>' + title + '</h2><table><tr><th>N°</th><th>التاريخ</th><th>البيان</th><th>المبلغ</th></tr>' + r.map(function(x,i){ return '<tr><td>' + (i+1) + '</td><td>' + esc(x.date) + '</td><td>' + esc(x.desc) + '</td><td>' + money(x.amount) + '</td></tr>'; }).join('') + '<tr><th colspan="3">المجموع</th><th>' + money(t) + '</th></tr></table>';
+    };
+    var w = window.open('', '_blank'); if(!w){ alert('اسمح بالنوافذ المنبثقة للطباعة'); return; }
+    w.document.write('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>المنشرة</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:18px}table{width:100%;border-collapse:collapse;margin-bottom:18px}td,th{border:1px solid #999;padding:5px 8px;font-size:13px;text-align:right}h2{margin:10px 0}</style><body><h1>المنشرة' + (month ? ' — ' + month : '') + '</h1>' + mk('in','الدخل') + mk('out','المصروف') + '</body></html>');
+    w.document.close(); w.focus(); setTimeout(function(){ w.print(); }, 300);
+  }
+
+  function build(){
+    try{ if(typeof FS_DOC !== 'undefined' && FS_DOC === 'factory') return; }catch(e){}   // قسم المنشرة للمعرض فقط
+    var main = document.querySelector('.main') || $('view-expenses').parentElement;
+    var sec = document.createElement('section'); sec.className = 'view'; sec.id = 'view-sawmill';
+    sec.innerHTML = '<div class="topbar"><h1>🪚 المنشرة</h1><button class="btn" id="swPrint">🖨 طباعة</button></div>' +
+      '<p style="font-size:13px;color:var(--text-dim);margin:0 0 10px">حساب مستقل: لا يدخل بدخل المعرض ولا مصاريفه ولا تقاريره ولا إقفال السنة.</p>' +
+      '<div class="panel" style="max-width:640px"><div class="panel-head"><h2>تسجيل سريع</h2></div>' +
+        '<textarea id="swText" rows="4" placeholder="اكتب بنداً بكل سطر، مثال:&#10;200000 مصروف رخام&#10;10000 دخل بقايا&#10;(أو اكتب «مصروف» مرة واحدة ثم أسطر المبالغ)" style="width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px"></textarea>' +
+        '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><label style="font-size:13px">التاريخ</label><input type="text" id="swDate" class="date-field" maxlength="10" inputmode="numeric" style="width:130px"><button class="btn btn-primary" id="swParse">معاينة</button><button class="btn btn-primary" id="swSaveAll" hidden></button></div>' +
+        '<div id="swPreview" style="margin-top:10px"></div></div>' +
+      '<div class="panel"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div><div id="swNetLabel" style="font-size:13px;color:var(--text-dim)"></div><div id="swNet" style="font-size:24px;font-weight:800"></div></div><span style="flex:1"></span><select id="swMonth"></select><input type="search" id="swSearch" placeholder="بحث بالبيان أو المبلغ" style="min-width:160px"></div></div>' +
+      '<div class="panel"><div class="panel-head"><h2>الدخل</h2><span class="tag" id="swInTotal"></span></div><div id="swInTable"></div></div>' +
+      '<div class="panel"><div class="panel-head"><h2>المصروف</h2><span class="tag" id="swOutTotal"></span></div><div id="swOutTable"></div></div>';
+    main.appendChild(sec);
+    var nav = document.createElement('a'); nav.className = 'nav-item'; nav.dataset.view = 'sawmill';
+    nav.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17h18"/><path d="M5 17l3-8 3 8"/><path d="M13 17l3-8 3 8"/></svg>المنشرة';
+    var ex = document.querySelector('.nav-item[data-view="expenses"]'); ex.insertAdjacentElement('afterend', nav);
+    nav.addEventListener('click', function(){
+      document.querySelectorAll('.nav-item').forEach(function(i){ i.classList.remove('active'); }); nav.classList.add('active');
+      document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); }); sec.classList.add('active');
+      $('swDate').value = $('swDate').value || today(); render(); window.scrollTo(0,0);
+    });
+
+    $('swParse').addEventListener('click', function(){ pending = window.parseSawmillText($('swText').value); if(!pending.length) toast('اكتب بنداً واحداً على الأقل'); renderPreview(); });
+    $('swPreview').addEventListener('change', function(e){ var i = e.target.dataset.swType; if(i!==undefined){ pending[i].type = e.target.value || null; pending[i].ok = !!(pending[i].type && pending[i].amount>0); renderPreview(); } });
+    $('swPreview').addEventListener('click', function(e){ var b = e.target.closest('[data-sw-rm]'); if(b){ pending.splice(+b.dataset.swRm, 1); renderPreview(); } });
+    $('swSaveAll').addEventListener('click', async function(){
+      if(!pending.length || !pending.every(function(p){ return p.type && p.amount > 0; })){ toast('صحّح الأسطر الحمراء أو احذفها أولاً'); return; }
+      var date = $('swDate').value || today(), a = list(), now = Date.now();
+      pending.forEach(function(p,i){ var x = {id: (typeof uid==='function'?uid():String(now+i)), type:p.type, date:date, desc:p.desc, amount:p.amount, at: now+i}; a.push(x); audit('إضافة', x); });
+      var n = pending.length; pending = []; $('swText').value = '';
+      await save(); render(); toast('تم تسجيل ' + n + ' بنود بالمنشرة');
+    });
+    $('swMonth').addEventListener('change', function(e){ month = e.target.value; render(); });
+    $('swSearch').addEventListener('input', function(e){ query = e.target.value; render(); });
+    $('swPrint').addEventListener('click', printIt);
+    sec.addEventListener('click', async function(e){
+      var d = e.target.closest('[data-sw-del]'), ed = e.target.closest('[data-sw-edit]'), ds = e.target.closest('.sw-desc');
+      if(ds){ ds.style.whiteSpace = ds.style.whiteSpace === 'normal' ? 'nowrap' : 'normal'; return; }
+      if(d){ var x = list().find(function(r){ return r.id === d.dataset.swDel; }); if(!x || !confirm('حذف هذا البند من المنشرة؟')) return;
+        settings.sawmill = list().filter(function(r){ return r.id !== x.id; }); audit('حذف', x); await save(); render(); }
+      if(ed){ var y = list().find(function(r){ return r.id === ed.dataset.swEdit; }); if(!y) return;
+        var desc = prompt('البيان', y.desc); if(desc === null) return;
+        var amt = prompt('المبلغ', y.amount); if(amt === null) return;
+        var n = Number(digits(amt).replace(/[.,٬ ](?=\d{3})/g,'').replace(',','.'));
+        if(!(n > 0)){ toast('اكتب مبلغاً صحيحاً'); return; }
+        y.desc = desc.trim(); y.amount = n; audit('تعديل', y); await save(); render(); }
+    });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
+})();
+</script>
 <script id="latin-digits">/* أرقام لاتينية دائماً (0-9): أي رقم عربي ٠-٩ أو فارسي ۰-۹ يُكتب أو يُلصق في أي خانة يتحول فوراً */
 (function(){
   var AR=/[٠-٩۰-۹]/, AR_G=/[٠-٩۰-۹]/g;
