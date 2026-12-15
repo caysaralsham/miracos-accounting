@@ -1248,7 +1248,7 @@
 
       <div class="panel collapsible collapsed" id="yearClosePanel" style="max-width:520px;">
         <div class="panel-head"><h2>📅 إقفال السنة</h2></div>
-        <p class="when-collapsed">الفترة الحالية: <b id="yearCloseSummary">—</b></p>
+        <p class="when-collapsed"><span id="curPeriodName">الفترة الحالية</span>: <b id="yearCloseSummary">—</b></p>
         <p style="font-size:13px; color:var(--text-dim); margin-top:0;">يصفّر الدخل والمصروف والعمولة ليبدأ حساب سنة جديدة، مع بقاء كل الوصولات والديون والدفعات محفوظة. تُنزَّل نسخة احتياطية قبل الإقفال، ويمكن التراجع عنه.</p>
         <div id="yearCloseList"></div>
         <button class="btn btn-danger" id="btnYearClose">إقفال السنة الآن</button>
@@ -1600,13 +1600,22 @@
 </div>
 
 <div class="overlay" id="expenseOverlay">
-  <div class="modal" style="max-width:460px;">
+  <div class="modal" style="max-width:560px;">
     <div class="modal-head">
       <h3 id="expenseModalTitle">إضافة مصروف</h3>
       <button class="close-x" data-close="expenseOverlay">×</button>
     </div>
     <div class="modal-body">
       <input type="hidden" id="expId">
+      <div id="expMulti" hidden>
+        <div class="field"><label>التاريخ (لكل المصاريف)</label><input type="text" id="expMultiDate" class="date-field" placeholder="YYYY-MM-DD" maxlength="10" inputmode="numeric"></div>
+        <div id="expMultiRows"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-sm" id="expMultiAdd">+ سطر</button>
+          <b>المجموع: <span id="expMultiTotal">0</span></b>
+        </div>
+      </div>
+      <div id="expSingle">
       <div class="field"><label>التاريخ</label><input type="text" id="expDate" class="date-field" placeholder="YYYY-MM-DD" maxlength="10" inputmode="numeric"></div>
       <div class="field"><label>البيان</label><input type="text" id="expDesc" placeholder="مثال: شراء مواد، وقود، كهرباء..."></div>
       <div class="field">
@@ -1614,6 +1623,7 @@
         <select id="expCategory"></select>
       </div>
       <div class="field"><label>المبلغ</label><input type="text" id="expAmount" inputmode="decimal" autocomplete="off"></div>
+      </div>
     </div>
     <div class="modal-foot">
       <button class="btn" data-close="expenseOverlay">إلغاء</button>
@@ -3375,7 +3385,12 @@ function docInView(d, label){
   const hi = v < cl.length ? (cl[v].closedDate||'9999') : '9999';
   return date > lo && date <= hi;
 }
-function yearViewLabel(label){ if(label === undefined) label = viewYear; return label ? 'سنة '+label : 'الفترة الحالية'; }
+function currentPeriodName(){
+  const ys = ((settings && settings.yearClosings) || []).map(c=>parseInt(c.label,10)).filter(n=>n>1999);
+  return ys.length ? 'سنة ' + (Math.max.apply(null, ys) + 1) : 'الفترة الحالية';
+}
+window.currentPeriodName = currentPeriodName;
+function yearViewLabel(label){ if(label === undefined) label = viewYear; return label ? 'سنة '+label : currentPeriodName(); }
 
 function populateCustomerDatalists(){
   const names = new Set();
@@ -5171,6 +5186,20 @@ document.getElementById('btnSaveAndShareInvoice').addEventListener('click', asyn
   await shareInvoiceById(id);
 });
 
+function addExpMultiRow(cat){
+  const d = document.createElement('div'); d.className = 'exp-multi-row'; d.style.cssText = 'display:grid;grid-template-columns:130px 1fr 110px 30px;gap:6px;margin-bottom:6px;align-items:center';
+  d.innerHTML = '<select class="em-cat"></select><input type="text" class="em-desc" placeholder="البيان"><input type="text" class="em-amt" inputmode="decimal" autocomplete="off" placeholder="المبلغ"><button type="button" class="btn btn-sm em-del" title="حذف السطر">✕</button>';
+  const sel = d.querySelector('.em-cat'); sel.innerHTML = expenseCategories.map(n=>`<option value="${n}">${n}</option>`).join('');
+  if(cat) sel.value = cat;
+  d.querySelector('.em-del').addEventListener('click', ()=>{ d.remove(); calcExpMulti(); });
+  d.querySelector('.em-amt').addEventListener('input', calcExpMulti);
+  document.getElementById('expMultiRows').appendChild(d);
+}
+function calcExpMulti(){
+  const t = [...document.querySelectorAll('#expMultiRows .em-amt')].reduce((s,i)=>s+(Number(String(i.value).replace(',','.'))||0),0);
+  document.getElementById('expMultiTotal').textContent = fmt(t);
+}
+document.getElementById('expMultiAdd').addEventListener('click', ()=>addExpMultiRow(expenseCategories[0]));
 function openExpenseModal(exp){
   if(exp){
     document.getElementById('expenseModalTitle').textContent = 'تعديل مصروف';
@@ -5179,8 +5208,15 @@ function openExpenseModal(exp){
     document.getElementById('expDesc').value = exp.desc;
     document.getElementById('expCategory').value = exp.category;
     document.getElementById('expAmount').value = exp.amount;
+    document.getElementById('expMulti').hidden = true; document.getElementById('expSingle').hidden = false;
   } else {
-    document.getElementById('expenseModalTitle').textContent = 'إضافة مصروف';
+    document.getElementById('expenseModalTitle').textContent = 'تسجيل مصاريف';
+    document.getElementById('expMulti').hidden = false; document.getElementById('expSingle').hidden = true;
+    document.getElementById('expMultiDate').value = localDate();
+    document.getElementById('expMultiRows').innerHTML = '';
+    const sug = ['مواد','وقود','كهرباء','أجور','نقل'];
+    for(let i=0;i<5;i++) addExpMultiRow(expenseCategories.includes(sug[i]) ? sug[i] : (expenseCategories[i] || expenseCategories[0] || 'أخرى'));
+    calcExpMulti();
     document.getElementById('expId').value = '';
     document.getElementById('expDate').value = localDate();
     document.getElementById('expDesc').value = '';
@@ -5192,6 +5228,20 @@ function openExpenseModal(exp){
 document.getElementById('btnNewExpense').addEventListener('click', ()=>openExpenseModal(null));
 
 document.getElementById('btnSaveExpense').addEventListener('click', async ()=>{
+  if(!document.getElementById('expMulti').hidden){
+    const date = document.getElementById('expMultiDate').value || localDate();
+    const rows = [...document.querySelectorAll('#expMultiRows .exp-multi-row')].map(r=>({
+      category: r.querySelector('.em-cat').value, desc: r.querySelector('.em-desc').value.trim(),
+      amount: Number(String(r.querySelector('.em-amt').value).replace(',','.'))||0 })).filter(x=>x.amount>0 || x.desc);
+    if(!rows.length){ toast('اكتب مصروفاً واحداً على الأقل'); return; }
+    if(rows.some(x=>!(x.amount>0))){ toast('أكمل مبلغ كل سطر معبّأ'); return; }
+    rows.forEach(x=>expenses.push({ id: uid(), date, desc: x.desc || x.category, category: x.category, amount: x.amount }));
+    saveExpenses();
+    document.getElementById('expenseOverlay').classList.remove('show');
+    renderExpensesTable(); renderDashboard();
+    toast('تم حفظ ' + rows.length + ' مصاريف');
+    return;
+  }
   const desc = document.getElementById('expDesc').value.trim();
   if(!desc){ toast('يرجى إدخال بيان المصروف'); return; }
   const id = document.getElementById('expId').value;
@@ -8719,7 +8769,7 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
   function syncYearSelects(){
     var cl = yearClosings();
     selects().forEach(function(sel){
-      var opts = '<option value="">الفترة الحالية</option>' + cl.slice().reverse().map(function(c){ return '<option value="'+esc(c.label)+'">سنة '+esc(c.label)+' (مقفلة)</option>'; }).join('');
+      var opts = '<option value="">' + currentPeriodName() + ' (الحالية)</option>' + cl.slice().reverse().map(function(c){ return '<option value="'+esc(c.label)+'">سنة '+esc(c.label)+' (مقفلة)</option>'; }).join('');
       if(sel.dataset.sig !== opts){ sel.innerHTML = opts; sel.dataset.sig = opts; }
       sel.value = viewYear;
       sel.parentElement.style.display = cl.length ? 'flex' : 'none';
@@ -8777,7 +8827,7 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     return {inc:inc, ex:ex, com:com, net:inc-com-ex, cp:cp};
   }
   window.renderYearUI = function(){
-    var list = $('yearCloseList'), sum = $('yearCloseSummary'); if(!list) return;
+    var list = $('yearCloseList'), sum = $('yearCloseSummary'); if(!list) return; var cpn = $('curPeriodName'); if(cpn) cpn.textContent = currentPeriodName();
     var cl = yearClosings(), last = cl[cl.length-1];
     if(sum) sum.textContent = last ? ('من بعد '+last.closedDate.split('-').reverse().join('.')) : 'لم تُقفل أي سنة بعد';
     var html = '';
