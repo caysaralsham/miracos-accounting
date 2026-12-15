@@ -2,12 +2,15 @@
 // باش يفتح البرنامج حتى بلا نت خالص. البيانات المالية نفسها ما تتخزنش هنا —
 // هذي مسؤولية Firestore offline persistence (مفعّلة من كود التطبيق نفسه).
 
-const CACHE_NAME = 'miracos-main-v125'; // اسم مختلف لكل برنامج: المعرض والمعمل على نفس الموقع
+const CACHE_NAME = 'miracos-main-v126'; // اسم مختلف لكل برنامج: المعرض والمعمل على نفس الموقع
 
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
+  './manifest-sawmill.json',
+  './icon-sawmill-192.png',
+  './icon-sawmill-512.png',
   './icon-192.png',
   './icon-512.png',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',

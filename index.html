@@ -8,8 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ميراكوس">
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#3B2414">
+<link rel="manifest" href="manifest.json" id="appManifest">
+<script>/* تطبيق «المنشرة» على الهاتف: نفس البرنامج لكن بأيقونة واسم وفتح مباشر على قسم المنشرة */
+if(/[?&]app=sawmill\b/.test(location.search)){ try{ document.getElementById('appManifest').href = 'manifest-sawmill.json'; document.title = 'المنشرة'; window.__SAWMILL_APP = true; }catch(e){} }
+</script>
+<meta name="theme-color" content="#3B2414" id="appTheme">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -9248,7 +9251,9 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     main.appendChild(sec);
     var nav = document.createElement('a'); nav.className = 'nav-item'; nav.dataset.view = 'sawmill';
     nav.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17h18"/><path d="M5 17l3-8 3 8"/><path d="M13 17l3-8 3 8"/></svg>المنشرة';
-    var ex = document.querySelector('.nav-item[data-view="expenses"]'); ex.insertAdjacentElement('afterend', nav);
+    var st = document.querySelector('.nav-item[data-view="settings"]'), ex = document.querySelector('.nav-item[data-view="expenses"]');
+    if(st) st.insertAdjacentElement('beforebegin', nav); else ex.insertAdjacentElement('afterend', nav);   // الأيقونة فوق «الإعدادات»
+    if(window.__SAWMILL_APP){ var tc = document.getElementById('appTheme'); if(tc) tc.content = '#1F5A3A'; setTimeout(function(){ nav.click(); }, 0); }
     nav.addEventListener('click', function(){
       document.querySelectorAll('.nav-item').forEach(function(i){ i.classList.remove('active'); }); nav.classList.add('active');
       document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); }); sec.classList.add('active');

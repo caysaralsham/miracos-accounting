@@ -32,3 +32,15 @@ test('الحفظ بالمنشرة لا يمس دخل ولا مصاريف الم�
   expect(r.net).toContain('190,000');
   expect(r.active).toBe(true);
 });
+
+test('أيقونة المنشرة فوق الإعدادات، وتطبيق المنشرة يفتح مباشرة على القسم', async ({ page }) => {
+  await openOffline(page, '/?app=sawmill');
+  const r = await page.evaluate(() => {
+    const items = [...document.querySelectorAll('.nav-item')], i = items.findIndex(a => a.dataset.view === 'sawmill');
+    return { nextIsSettings: items[i + 1] && items[i + 1].dataset.view === 'settings', active: document.getElementById('view-sawmill').classList.contains('active'),
+      manifest: document.getElementById('appManifest').getAttribute('href') };
+  });
+  expect(r.nextIsSettings).toBe(true);
+  expect(r.active).toBe(true);
+  expect(r.manifest).toBe('manifest-sawmill.json');
+});
