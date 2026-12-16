@@ -1,0 +1,22 @@
+// سجل الدفعات: الزبون، المبلغ، التفاصيل، التاريخ، الوقت، المستند، طريقة الدفع، حذف. والطباعة: الزبون، المبلغ، التفاصيل، التاريخ.
+const { test, expect } = require('@playwright/test');
+const { openOffline } = require('./helpers');
+
+test('ترتيب أعمدة سجل الدفعات بالشاشة والطباعة', async ({ page }) => {
+  await openOffline(page, '/');
+  const r = await page.evaluate(() => {
+    paymentHistory = [{ id: 'h1', date: '2026-12-01', customerName: 'ابراهيم', details: 'حوض رخام كبير جداً '.repeat(8), amount: 300000, docType: 'وصل', docNo: '046', method: 'نقداً', loggedAt: Date.now() }];
+    renderPaymentHistoryTable();
+    const heads = [...document.querySelectorAll('#paymentHistoryTableWrap thead th')].map(t => t.textContent.trim());
+    const dw = document.querySelector('#paymentHistoryTableWrap .details-wrap'), oneLine = getComputedStyle(dw).whiteSpace;
+    document.getElementById('btnPrintPaymentHistory').click();
+    const ph = [...document.querySelectorAll('#ledgerPrintArea thead tr:not(.print-head-row) th')].map(t => t.textContent.trim());
+    const cells = [...document.querySelectorAll('#ledgerPrintArea tbody tr:first-child td')].map(t => t.textContent.trim());
+    return { heads, oneLine, ph, cells };
+  });
+  expect(r.heads.slice(0, 5)).toEqual(['الزبون', 'المبلغ', 'تفاصيل', 'التاريخ', 'الوقت']);
+  expect(r.heads.slice(5)).toEqual(['المستند', 'طريقة الدفع', '']);
+  expect(r.oneLine).toBe('nowrap');
+  expect(r.ph).toEqual(['N°', 'الزبون', 'المبلغ', 'التفاصيل', 'التاريخ']);
+  expect(r.cells[1]).toBe('ابراهيم'); expect(r.cells[2]).toContain('300'); expect(r.cells[4]).toBe('2026-12-01');
+});
