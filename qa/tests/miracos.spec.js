@@ -1452,7 +1452,7 @@ test('سجل المصروف والدخل: 22 سطر بكل صفحة، من ال�
   const r = await page.evaluate(async () => {
     const o = document.getElementById('ledgerViewOverlay'); await o.__fitReady; await o.__fitBusy;
     const sheets = [...o.querySelectorAll(':scope > .print-sheets > .print-sheet')];
-    const descs = [...o.querySelectorAll('#ledgerPrintArea tbody tr')].map(t => t.children[3].textContent);
+    const descs = [...o.querySelectorAll('#ledgerPrintArea tbody tr')].map(t => t.children[2].textContent);
     return {
       rows: sheets.map(s => s.querySelectorAll('td.row-no').length),
       cols: sheets.map(s => [...s.querySelectorAll('th')].map(t => t.textContent).join('|')),

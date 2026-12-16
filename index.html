@@ -5300,13 +5300,13 @@ function renderExpensesTable(){
     </div>`;
     return;
   }
-  let html = `<table><thead><tr><th>التاريخ</th><th>البيان</th><th>الفئة</th><th>المبلغ</th><th></th></tr></thead><tbody>`;
+  let html = `<table><thead><tr><th>المبلغ</th><th>البيان</th><th>الفئة</th><th>التاريخ</th><th></th></tr></thead><tbody>`;
   list.forEach(e=>{
     html += `<tr>
-      <td>${e.date||''}</td>
-      <td dir="auto">${escHtmlText(e.desc)}</td>
+      <td style="white-space:nowrap;font-weight:700;">${fmt(e.amount)}</td>
+      <td dir="auto" class="wrap-cell"><div class="details-wrap" title="${escHtmlText(e.desc)}">${escHtmlText(e.desc)}</div></td>
       <td>${escHtmlText(e.category)}</td>
-      <td>${fmt(e.amount)}</td>
+      <td>${e.date||''}</td>
       <td>
         <div class="row-actions">
           <button class="btn btn-sm btn-ghost" onclick="editExpense('${e.id}')" title="تعديل">✎</button>
@@ -7719,12 +7719,12 @@ function sortLedgerRows(rows, newestFirst){
 function showLedger(title, rows, oneLine, amountRight, rowsPerPage){
   document.getElementById('ledgerViewTitle').textContent = title;
   const totalAmount = rows.reduce((s,r)=>s+r.amount,0);
-  const custMode = rows.some(r=>r.customer!==undefined);
+  const custMode = rows.some(r=>r.customer!==undefined), catMode = !custMode && rows.some(r=>r.category!==undefined);
   let html = `
     <table${oneLine ? ' style="table-layout:fixed; width:100%;"' : ''}${rowsPerPage ? ` data-rows-per-page="${rowsPerPage}"` : ''}>
-      ${custMode ? '<colgroup><col style="width:50px"><col style="width:115px"><col style="width:150px"><col><col style="width:100px"></colgroup>' : oneLine ? (amountRight ? '<colgroup><col style="width:60px"><col style="width:150px"><col style="width:120px"><col></colgroup>' : '<colgroup><col style="width:60px"><col style="width:120px"><col><col style="width:150px"></colgroup>') : ''}
+      ${catMode ? '<colgroup><col style="width:50px"><col style="width:115px"><col><col style="width:130px"><col style="width:100px"></colgroup>' : custMode ? '<colgroup><col style="width:50px"><col style="width:115px"><col style="width:150px"><col><col style="width:100px"></colgroup>' : oneLine ? (amountRight ? '<colgroup><col style="width:60px"><col style="width:150px"><col style="width:120px"><col></colgroup>' : '<colgroup><col style="width:60px"><col style="width:120px"><col><col style="width:150px"></colgroup>') : ''}
       <thead>
-        <tr class="print-head-row"><td colspan="${custMode ? 5 : 4}">
+        <tr class="print-head-row"><td colspan="${(custMode||catMode) ? 5 : 4}">
           <div class="receipt-top" style="margin-bottom:16px;" data-print-cont="${escHtmlText(title)}">
             <div class="receipt-brand">
               <img src="${settings.logo}" style="width:60px; height:60px;">
@@ -7735,7 +7735,9 @@ function showLedger(title, rows, oneLine, amountRight, rowsPerPage){
             </div>
           </div>
         </td></tr>
-        ${custMode
+        ${catMode
+          ? '<tr><th>N°</th><th>المبلغ</th><th>البيان</th><th>الفئة</th><th>التاريخ</th></tr>'
+          : custMode
           ? '<tr><th>N°</th><th>المبلغ</th><th>الزبون</th><th>التفاصيل</th><th>التاريخ</th></tr>'
           : amountRight
           ? '<tr><th style="width:60px;">N°</th><th style="width:130px;">المبلغ</th><th style="width:120px;">التاريخ</th><th>التفاصيل</th></tr>'
@@ -7744,6 +7746,7 @@ function showLedger(title, rows, oneLine, amountRight, rowsPerPage){
       <tbody>
         ${rows.map((r,i)=>{
           const det = `<td style="text-align:right;${oneLine ? ' white-space:nowrap; overflow:hidden; text-overflow:ellipsis;' : ''}"${oneLine ? ` title="${escHtmlText(r.details)}"` : ''}>${escHtmlText(r.details)}</td>`;
+          if(catMode) return `<tr><td class="row-no">${i+1}</td><td style="white-space:nowrap;font-weight:700;">${fmt(r.amount)}</td>${det}<td style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtmlText(r.category)}</td><td>${r.date||'—'}</td></tr>`;
           if(custMode) return `<tr><td class="row-no">${i+1}</td><td style="white-space:nowrap;font-weight:700;">${fmt(r.amount)}</td><td style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;" title="${escHtmlText(r.customer)}">${escHtmlText(r.customer)}</td>${det}<td>${r.date||'—'}</td></tr>`;
           return amountRight
             ? `<tr><td class="row-no">${i+1}</td><td style="white-space:nowrap;">${fmt(r.amount)}</td><td>${r.date||'—'}</td>${det}</tr>`
@@ -7780,7 +7783,8 @@ document.getElementById('btnPrintIncomeLedger').addEventListener('click', ()=>{
 document.getElementById('btnPrintExpenseLedger').addEventListener('click', ()=>{
   const rows = viewExpenses().map(e=>({
     date: e.date || '',
-    details: `${e.desc||''}${e.category ? ' — '+e.category : ''}`,
+    details: e.desc || '',
+    category: e.category || '—',
     amount: Number(e.amount)||0
   }));
   sortLedgerRows(rows, true);
