@@ -7348,14 +7348,14 @@ function renderPaymentHistoryTable(){
   }
   const totalAmount = list.reduce((s,h)=>s+(Number(h.amount)||0), 0);
   let html = `<table><thead><tr>
-    <th>الزبون</th><th>المبلغ</th><th>تفاصيل</th><th>التاريخ</th><th>الوقت</th><th>المستند</th><th>طريقة الدفع</th><th style="width:50px"></th>
+    <th>المبلغ</th><th>الزبون</th><th>تفاصيل</th><th>التاريخ</th><th>الوقت</th><th>المستند</th><th>طريقة الدفع</th><th style="width:50px"></th>
   </tr></thead><tbody>`;
   list.forEach(h=>{
     const loggedTime = h.loggedAt ? fmtTimeLatn(h.loggedAt) : '—';
     const detailsFull = h.details || '—';
     html += `<tr>
-      <td>${escHtmlText(h.customerName||'—')}</td>
       <td style="white-space:nowrap;font-weight:700;">${fmt(h.amount)}</td>
+      <td>${escHtmlText(h.customerName||'—')}</td>
       <td class="wrap-cell"><div class="details-wrap" title="${escHtmlText(detailsFull)}">${escHtmlText(detailsFull)}</div></td>
       <td>${h.date||'—'}</td>
       <td>${loggedTime}</td>
@@ -7722,7 +7722,7 @@ function showLedger(title, rows, oneLine, amountRight, rowsPerPage){
   const custMode = rows.some(r=>r.customer!==undefined);
   let html = `
     <table${oneLine ? ' style="table-layout:fixed; width:100%;"' : ''}${rowsPerPage ? ` data-rows-per-page="${rowsPerPage}"` : ''}>
-      ${custMode ? '<colgroup><col style="width:50px"><col style="width:150px"><col style="width:115px"><col><col style="width:100px"></colgroup>' : oneLine ? (amountRight ? '<colgroup><col style="width:60px"><col style="width:150px"><col style="width:120px"><col></colgroup>' : '<colgroup><col style="width:60px"><col style="width:120px"><col><col style="width:150px"></colgroup>') : ''}
+      ${custMode ? '<colgroup><col style="width:50px"><col style="width:115px"><col style="width:150px"><col><col style="width:100px"></colgroup>' : oneLine ? (amountRight ? '<colgroup><col style="width:60px"><col style="width:150px"><col style="width:120px"><col></colgroup>' : '<colgroup><col style="width:60px"><col style="width:120px"><col><col style="width:150px"></colgroup>') : ''}
       <thead>
         <tr class="print-head-row"><td colspan="${custMode ? 5 : 4}">
           <div class="receipt-top" style="margin-bottom:16px;" data-print-cont="${escHtmlText(title)}">
@@ -7736,7 +7736,7 @@ function showLedger(title, rows, oneLine, amountRight, rowsPerPage){
           </div>
         </td></tr>
         ${custMode
-          ? '<tr><th>N°</th><th>الزبون</th><th>المبلغ</th><th>التفاصيل</th><th>التاريخ</th></tr>'
+          ? '<tr><th>N°</th><th>المبلغ</th><th>الزبون</th><th>التفاصيل</th><th>التاريخ</th></tr>'
           : amountRight
           ? '<tr><th style="width:60px;">N°</th><th style="width:130px;">المبلغ</th><th style="width:120px;">التاريخ</th><th>التفاصيل</th></tr>'
           : '<tr><th style="width:60px;">N°</th><th style="width:120px;">التاريخ</th><th>التفاصيل</th><th style="width:130px;">المبلغ</th></tr>'}
@@ -7744,7 +7744,7 @@ function showLedger(title, rows, oneLine, amountRight, rowsPerPage){
       <tbody>
         ${rows.map((r,i)=>{
           const det = `<td style="text-align:right;${oneLine ? ' white-space:nowrap; overflow:hidden; text-overflow:ellipsis;' : ''}"${oneLine ? ` title="${escHtmlText(r.details)}"` : ''}>${escHtmlText(r.details)}</td>`;
-          if(custMode) return `<tr><td class="row-no">${i+1}</td><td style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;" title="${escHtmlText(r.customer)}">${escHtmlText(r.customer)}</td><td style="white-space:nowrap;font-weight:700;">${fmt(r.amount)}</td>${det}<td>${r.date||'—'}</td></tr>`;
+          if(custMode) return `<tr><td class="row-no">${i+1}</td><td style="white-space:nowrap;font-weight:700;">${fmt(r.amount)}</td><td style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;" title="${escHtmlText(r.customer)}">${escHtmlText(r.customer)}</td>${det}<td>${r.date||'—'}</td></tr>`;
           return amountRight
             ? `<tr><td class="row-no">${i+1}</td><td style="white-space:nowrap;">${fmt(r.amount)}</td><td>${r.date||'—'}</td>${det}</tr>`
             : `<tr><td class="row-no">${i+1}</td><td>${r.date||'—'}</td>${det}<td>${fmt(r.amount)}</td></tr>`;

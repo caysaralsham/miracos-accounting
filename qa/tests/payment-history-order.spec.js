@@ -14,9 +14,9 @@ test('ترتيب أعمدة سجل الدفعات بالشاشة والطباع�
     const cells = [...document.querySelectorAll('#ledgerPrintArea tbody tr:first-child td')].map(t => t.textContent.trim());
     return { heads, oneLine, ph, cells };
   });
-  expect(r.heads.slice(0, 5)).toEqual(['الزبون', 'المبلغ', 'تفاصيل', 'التاريخ', 'الوقت']);
+  expect(r.heads.slice(0, 5)).toEqual(['المبلغ', 'الزبون', 'تفاصيل', 'التاريخ', 'الوقت']);
   expect(r.heads.slice(5)).toEqual(['المستند', 'طريقة الدفع', '']);
   expect(r.oneLine).toBe('nowrap');
-  expect(r.ph).toEqual(['N°', 'الزبون', 'المبلغ', 'التفاصيل', 'التاريخ']);
-  expect(r.cells[1]).toBe('ابراهيم'); expect(r.cells[2]).toContain('300'); expect(r.cells[4]).toBe('2026-12-01');
+  expect(r.ph).toEqual(['N°', 'المبلغ', 'الزبون', 'التفاصيل', 'التاريخ']);
+  expect(r.cells[2]).toBe('ابراهيم'); expect(r.cells[1]).toContain('300'); expect(r.cells[4]).toBe('2026-12-01');
 });
