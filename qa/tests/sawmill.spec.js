@@ -128,3 +128,18 @@ test('المنشرة: ملخص مالي دخل ومصروف ورصيد', async (
   });
   expect(t[0]).toContain('10'); expect(t[1]).toContain('12'); expect(t[2]).toContain('-'); expect(t[3]).toContain('neg');
 });
+
+test('المنشرة: طباعة الملخص وترتيب أعمدة التقرير', async ({ page }) => {
+  await openOffline(page, 'http://localhost:4174/index.html');
+  const r = await page.evaluate(() => {
+    window.__swItems = [{id:'a',type:'in',date:'2026-12-01',desc:'بقايا',amount:10000,at:1},{id:'b',type:'out',date:'2026-12-02',desc:'رخام',amount:4000,at:2}];
+    window.renderSawmill();
+    document.getElementById('swPrintSum').click();
+    const area = document.getElementById('ledgerPrintArea');
+    return { title: document.getElementById('ledgerViewTitle').textContent, heads: [...area.querySelectorAll('th')].map(x => x.textContent), rows: area.querySelectorAll('tbody tr').length, txt: area.textContent };
+  });
+  expect(r.title).toContain('الملخص المالي للمنشرة');
+  expect(r.heads).toEqual(['N°','المبلغ','البيان','الفئة','التاريخ']);
+  expect(r.rows).toBe(2);
+  expect(r.txt).toContain('الرصيد الصافي'); expect(r.txt).toContain('6,000');
+});

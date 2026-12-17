@@ -7729,7 +7729,7 @@ function sortLedgerRows(rows, newestFirst){
   rows.forEach(r=>{ delete r.__i; });
   return rows;
 }
-function showLedger(title, rows, oneLine, amountRight, rowsPerPage){
+function showLedger(title, rows, oneLine, amountRight, rowsPerPage, extraHtml){
   document.getElementById('ledgerViewTitle').textContent = title;
   const totalAmount = rows.reduce((s,r)=>s+r.amount,0);
   const custMode = rows.some(r=>r.customer!==undefined), catMode = !custMode && rows.some(r=>r.category!==undefined);
@@ -7769,7 +7769,7 @@ function showLedger(title, rows, oneLine, amountRight, rowsPerPage){
     </table>
     <div class="totals-box" style="margin-top:14px;">
       <div class="totals-row grand"><span>عدد السطور: ${rows.length}</span><span>الإجمالي: ${fmt(totalAmount)}</span></div>
-    </div>
+    </div>${extraHtml || ''}
   `;
   document.getElementById('ledgerPrintArea').innerHTML = html;
   document.getElementById('ledgerViewOverlay').classList.add('show');
@@ -9329,12 +9329,28 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
   }
   window.renderSawmill = render;
 
+  function periodRows(){ return list().filter(function(x){ return !month || (x.date||'').slice(0,7) === month; }); }
+  function sumOf(a){ return a.reduce(function(t,x){ return t + (Number(x.amount)||0); }, 0); }
+  function summaryHtml(all){
+    var i = sumOf(all.filter(function(x){ return x.type==='in'; })), o = sumOf(all.filter(function(x){ return x.type==='out'; })), n = i - o;
+    var f = function(v){ return (v<0?'-':'') + money(Math.abs(v)) + ' دج'; };
+    return '<div class="totals-box" style="margin-top:10px;"><div class="totals-row"><span>الدخل: ' + f(i) + '</span><span>المصروف: ' + f(o) + '</span></div><div class="totals-row grand"><span>الرصيد الصافي: ' + f(n) + '</span></div></div>';
+  }
+  function ledgerRows(items, label){
+    var rows = items.map(function(x){ return { date: x.date || '', category: label || (x.type==='in' ? 'دخل' : 'مصروف'), details: x.desc || '', amount: Number(x.amount)||0 }; });
+    sortLedgerRows(rows, true); return rows;
+  }
   function printLedger(type){
-    var rows = list().filter(function(x){ return x.type === type && (!month || (x.date||'').slice(0,7) === month); })
-      .map(function(x){ return { date: x.date || '', details: x.desc || '', amount: Number(x.amount)||0 }; });
-    if(!rows.length){ toast(type==='in' ? 'لا يوجد دخل مسجّل بالمنشرة' : 'لا يوجد مصروف مسجّل بالمنشرة'); return; }
-    sortLedgerRows(rows, true);
-    showLedger((type==='in' ? 'سجل دخل المنشرة' : 'سجل مصروف المنشرة') + (month ? ' — ' + month : ''), rows, true, true, 22);
+    var items = periodRows().filter(function(x){ return x.type === type; });
+    if(!items.length){ toast(type==='in' ? 'لا يوجد دخل مسجّل بالمنشرة' : 'لا يوجد مصروف مسجّل بالمنشرة'); return; }
+    showLedger((type==='in' ? 'سجل دخل المنشرة' : 'سجل مصروف المنشرة') + (month ? ' — ' + month : ''), ledgerRows(items), true, true, 22, summaryHtml(periodRows()));
+  }
+  function printSummary(){
+    var items = periodRows();
+    if(!items.length){ toast('لا توجد بنود مسجّلة بالمنشرة'); return; }
+    var rows = ledgerRows(items);
+    showLedger('الملخص المالي للمنشرة' + (month ? ' — ' + month : ' — كل الأشهر'), rows, true, true, 22, summaryHtml(items));
+    var tb = document.querySelector('#ledgerPrintArea .totals-row.grand span:last-child'); if(tb) tb.textContent = 'عدد البنود: ' + items.length;
   }
 
   // نافذة التسجيل بخانات: 5 أسطر (النوع، البيان، المبلغ) وتاريخ واحد للكل
@@ -9394,7 +9410,7 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     try{ if(typeof FS_DOC !== 'undefined' && FS_DOC === 'factory') return; }catch(e){}   // قسم المنشرة للمعرض فقط
     var main = document.querySelector('.main') || $('view-expenses').parentElement;
     var sec = document.createElement('section'); sec.className = 'view'; sec.id = 'view-sawmill';
-    sec.innerHTML = '<div class="topbar"><h1>🪚 المنشرة</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="swPrintIn">🖨 طباعة سجل الدخل</button><button class="btn" id="swPrintOut">🖨 طباعة سجل المصروف</button></div></div>' +
+    sec.innerHTML = '<div class="topbar"><h1>🪚 المنشرة</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="swPrintIn">🖨 طباعة سجل الدخل</button><button class="btn" id="swPrintOut">🖨 طباعة سجل المصروف</button><button class="btn" id="swPrintSum">🖨 طباعة الملخص</button></div></div>' +
       '<p style="font-size:13px;color:var(--text-dim);margin:0 0 10px">حساب مستقل: لا يدخل بدخل المعرض ولا مصاريفه ولا تقاريره ولا إقفال السنة.</p>' +
       '<div class="panel" style="max-width:640px"><div class="panel-head"><h2>تسجيل سريع</h2></div>' +
         '<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><label style="font-size:14px;font-weight:700">التاريخ</label><input type="text" id="swDate" class="date-field" maxlength="10" inputmode="numeric" style="width:140px"></div>' +
@@ -9443,6 +9459,7 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     $('swMonth').addEventListener('change', function(e){ month = e.target.value; render(); });
     $('swSearch').addEventListener('input', function(e){ query = e.target.value; render(); });
     $('swPrintIn').addEventListener('click', function(){ printLedger('in'); });
+    $('swPrintSum').addEventListener('click', printSummary);
     $('swPrintOut').addEventListener('click', function(){ printLedger('out'); });
     var ov = document.createElement('div'); ov.id = 'swGridOverlay'; ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;display:none;align-items:center;justify-content:center;padding:12px';
     ov.innerHTML = '<div style="background:var(--paper,#fff);border-radius:14px;padding:16px;width:min(560px,100%);max-height:92vh;overflow:auto">' +
