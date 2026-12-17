@@ -180,3 +180,14 @@ test('فواصل الآلاف أثناء الكتابة بخانة المنشر�
   expect(r.a).toBe('200,000 مصروف رخام'); expect(r.caret).toBe(7);
   expect(r.b).toBe('200,000 مصروف رخام\n10,000 دخل'); expect(r.parsed).toEqual([200000, 10000]);
 });
+
+test('ملف الاسترجاع يحتوي بيانات المنشرة', async ({ page }) => {
+  await openOffline(page, '/');
+  const txt = await page.evaluate(async () => {
+    window.__swItems = [{id:'a',type:'in',date:'2026-12-01',desc:'بقايا',amount:10000,at:1}]; window.__swLog = [];
+    let blobTxt = ''; const orig = URL.createObjectURL; URL.createObjectURL = (b) => { b.text().then(t => { blobTxt = t; }); return 'blob:x'; };
+    exportRestoreJSON(true); await new Promise(r => setTimeout(r, 300)); URL.createObjectURL = orig; return blobTxt;
+  });
+  const d = JSON.parse(txt);
+  expect(d.sawmill.items.length).toBe(1); expect(d.sawmill.items[0].amount).toBe(10000);
+});

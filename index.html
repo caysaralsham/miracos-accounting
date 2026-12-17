@@ -1247,6 +1247,7 @@ if(/[?&]app=sawmill\b/.test(location.search)){ try{ document.getElementById('app
         <hr style="margin:16px 0; border:none; border-top:1px solid var(--line);">
         <p style="font-size:13px; color:var(--text-dim); margin-top:0;"><b>نسخة الاسترجاع:</b> هذا ملف خاص (مو للقراءة) يقدر البرنامج نفسه يرجّع منه كل بياناتك تلقائياً — استعملها إذا حذفت البرنامج بالغلط أو غيّرت جهاز.</p>
         <button class="btn" id="btnExportRestore">تحميل نسخة استرجاع</button>
+        <button class="btn" id="btnDailyFilesNow">⬇ تنزيل النسخة اليومية الآن (Excel + استرجاع)</button>
         <input type="file" id="restoreFileInput" accept="application/json" style="display:none;">
         <button class="btn btn-danger" id="btnImportRestore" style="margin-inline-start:8px;">استرجاع من ملف</button>
         <hr style="margin:16px 0; border:none; border-top:1px solid var(--line);">
@@ -2823,6 +2824,18 @@ function exportExcelReport(silent){
     rows[summaryIdx+2] = {height:22, cells:[{v:`العمولة (${pctLabel(commissionPercent)}% من الدخل)`,s:S.txtR,span:4},{v:commission,s:S.numRed,span:2,f:`ROUND(E${r1}*${commissionPercent}/100,0)`}]};
     rows[summaryIdx+3] = {height:26, cells:[{v:'الصافي (الدخل − العمولة − المصروف)',s:netPos?S.netPosLbl:S.netNegLbl,span:4},{v:net,s:netPos?S.netPosNum:S.netNegNum,span:2,f:`E${r1}-E${r3}-E${r2}`}]};
 
+    // ===== المنشرة: حساب مستقل (غير داخل بأرقام المعرض أعلاه) =====
+    if(FS_DOC !== 'factory' && (window.__swItems||[]).length){
+      const swi = window.__swItems.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+      const sIn = swi.filter(x=>x.type==='in').reduce((t,x)=>t+(Number(x.amount)||0),0), sOut = swi.filter(x=>x.type==='out').reduce((t,x)=>t+(Number(x.amount)||0),0), sNet = sIn - sOut;
+      blank();
+      add([{v:'المنشرة — حساب مستقل (لا يدخل بأرقام المعرض أعلاه)', s:S.section, span:6}], 24);
+      add([{v:'التاريخ',s:S.head},{v:'البيان',s:S.head,span:2},{v:'النوع',s:S.head,span:2},{v:'المبلغ',s:S.head}], 22);
+      swi.forEach(x=>add([{v:x.date||'',s:S.txtC},{v:x.desc||'',s:S.txtR,span:2},{v:x.type==='in'?'دخل':'مصروف',s:S.txtC,span:2},{v:Number(x.amount)||0,s:S.num}]));
+      add([{v:'دخل المنشرة',s:S.txtR,span:4},{v:sIn,s:S.num,span:2}], 22);
+      add([{v:'مصروف المنشرة',s:S.txtR,span:4},{v:sOut,s:S.num,span:2}], 22);
+      add([{v:'صافي المنشرة',s:sNet>=0?S.netPosLbl:S.netNegLbl,span:4},{v:sNet,s:sNet>=0?S.netPosNum:S.netNegNum,span:2}], 26);
+    }
     const blob = buildXlsx(rows, [12, 13, 28, 15, 15, 15]);
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -2843,7 +2856,7 @@ function exportExcelReport(silent){
 document.getElementById('btnExportBackup').addEventListener('click', ()=>exportExcelReport(false));
 
 function exportRestoreJSON(silent){
-  const restoreData = { savedAt: new Date().toISOString(), doc: FS_DOC, factoryOrders: (window.__ordersJobs||[]), settings, receipts, expenses, invoices, measurementsList, paymentHistory, priceList, priceCategories, expenseCategories, lastReceiptNo, deletedReceipts, deletedInvoices };
+  const restoreData = { savedAt: new Date().toISOString(), doc: FS_DOC, sawmill: (FS_DOC==='factory' ? undefined : { items: (window.__swItems||[]), log: (window.__swLog||[]) }), factoryOrders: (window.__ordersJobs||[]), settings, receipts, expenses, invoices, measurementsList, paymentHistory, priceList, priceCategories, expenseCategories, lastReceiptNo, deletedReceipts, deletedInvoices };
   const blob = new Blob([JSON.stringify(restoreData)], {type:'application/json'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -2858,6 +2871,7 @@ function exportRestoreJSON(silent){
   if(!silent) toast('تم تحميل ملف الاسترجاع');
 }
 document.getElementById('btnExportRestore').addEventListener('click', ()=>exportRestoreJSON(false));
+document.getElementById('btnDailyFilesNow').addEventListener('click', ()=>{ downloadDailyBackupFiles(); toast('جارٍ تنزيل الملفين…'); });
 
 const DAILY_BACKUP_HOUR = 17; // 5 مساءً
 const MOBILE_BACKUP_INTERVAL_DAYS = 7; // أسبوع
@@ -2992,17 +3006,13 @@ function downloadDailyBackupFiles(){
   setTimeout(()=>exportRestoreJSON(true), 900);
 }
 function showDailyBackupNotice(){
-  let n = document.getElementById('dailyBackupNotice');
-  if(n) n.remove();
-  n = document.createElement('div'); n.id = 'dailyBackupNotice';
-  n.style.cssText = 'position:fixed;bottom:18px;inset-inline-start:18px;z-index:9000;background:#2E1F14;color:#F3EADB;padding:12px 14px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:13.5px;max-width:340px;line-height:1.6';
-  n.innerHTML = `<div style="font-weight:800;margin-bottom:4px">✓ نزلت النسخة الاحتياطية اليومية (${fmtTimeLatn(new Date())})</div>
-    <div>ملفين بالتنزيلات: تقرير Excel + ملف الاسترجاع. إذا ما لقيتهن اكبس «نزّل مرة أخرى».</div>
-    <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn btn-sm" data-again style="background:#C9A46A;color:#2E1F14;border:none">⬇ نزّل مرة أخرى</button><button type="button" class="btn btn-sm" data-x style="background:transparent;color:#F3EADB;border:1px solid #7a6450">تمام</button></div>`;
-  n.querySelector('[data-again]').onclick = ()=>{ downloadDailyBackupFiles(); toast('عم ينزّل الملفين…'); };
-  n.querySelector('[data-x]').onclick = ()=>n.remove();
-  document.body.appendChild(n);
-  setTimeout(()=>{ if(n.isConnected) n.remove(); }, 15 * 60 * 1000);
+  // بدل المربع الداكن: إشعار بالجرس 🔔
+  try{
+    if(!Array.isArray(settings.auditLog)) settings.auditLog = [];
+    settings.auditLog.unshift({ id: 'dl' + Date.now().toString(36), did: 'system', ack: false, t: new Date().toLocaleString('fr-FR'), a: 'نسخ احتياطي', no: '', name: `تم تنزيل النسخة الاحتياطية اليومية (${fmtTimeLatn(new Date())}): ملف Excel وملف الاسترجاع، وفيهما المنشرة`, dev: 'النظام' });
+    if(settings.auditLog.length > 300) settings.auditLog.length = 300;
+    saveSettings(); if(window.renderBell) window.renderBell();
+  }catch(e){ console.error(e); }
 }
 function runDailyBackupIfNeeded(){
   try{
@@ -3085,6 +3095,10 @@ document.getElementById('restoreFileInput').addEventListener('change', (e)=>{
       try{
         await cloudWrite({settings, receipts, expenses, invoices, measurementsList, paymentHistory, priceList, priceCategories, expenseCategories, lastReceiptNo, deletedReceipts, deletedInvoices});
       }catch(err){ console.error(err); toast('تعذر الحفظ — ما تغيّر شي بالسحابة'); return; }
+      if(data.sawmill && Array.isArray(data.sawmill.items) && FS_DOC !== 'factory' && confirm(`الملف يحوي ${data.sawmill.items.length} بند من حساب المنشرة.\nاسترجاع بيانات المنشرة أيضاً؟ (تُستبدل بيانات المنشرة الحالية)`)){
+        try{ await db.collection('miracos_sawmill').doc('data').set({ items: data.sawmill.items, log: Array.isArray(data.sawmill.log) ? data.sawmill.log : [] }); window.__swItems = data.sawmill.items; window.__swLog = data.sawmill.log || []; if(window.renderSawmill) window.renderSawmill(); }
+        catch(err){ console.error(err); toast('تعذر استرجاع بيانات المنشرة'); }
+      }
       applySettingsToUI();
       renderDashboard(); renderReceiptsTable(); renderExpensesTable(); renderReports(); renderInvoicesTable(); renderCustomerReports(); renderMeasurementsTable(); renderPaymentHistoryTable(); renderPriceCategoryChips(); renderPriceListGrouped(); renderExpenseCategoryChips();
       renderTrash();

@@ -773,7 +773,7 @@ test('النسخة اليومية الساعة 5: بتصير والبرنامج 
     await new Promise(res => setTimeout(res, 4500));
     runDailyBackupIfNeeded(); await new Promise(res => setTimeout(res, 3500));
     window.Date = RealDate;
-    return { before5, after5: !!after5, doneToday, missed, yday, calls: calls.join(''), notice: !!document.getElementById('dailyBackupNotice') };
+    return { before5, after5: !!after5, doneToday, missed, yday, calls: calls.join(''), notice: (settings.auditLog||[]).some(x => x.did === 'system' && /تنزيل النسخة/.test(x.name)) && !document.getElementById('dailyBackupNotice') };
   });
   expect(r.before5).toBe('');
   expect(r.after5).toBe(true);
