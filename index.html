@@ -9241,27 +9241,54 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
   }
   window.renderSawmill = render;
 
-  function printIt(){
-    var all = list().slice().sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); });
-    var mk = function(type, title){
-      var r = all.filter(function(x){ return x.type===type && (!month || (x.date||'').slice(0,7)===month); }), t = 0;
-      r.forEach(function(x){ t += Number(x.amount)||0; });
-      return '<h2>' + title + '</h2><table><tr><th>N°</th><th>التاريخ</th><th>البيان</th><th>المبلغ</th></tr>' + r.map(function(x,i){ return '<tr><td>' + (i+1) + '</td><td>' + esc(x.date) + '</td><td>' + esc(x.desc) + '</td><td>' + money(x.amount) + '</td></tr>'; }).join('') + '<tr><th colspan="3">المجموع</th><th>' + money(t) + '</th></tr></table>';
-    };
-    var w = window.open('', '_blank'); if(!w){ alert('اسمح بالنوافذ المنبثقة للطباعة'); return; }
-    w.document.write('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>المنشرة</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:18px}table{width:100%;border-collapse:collapse;margin-bottom:18px}td,th{border:1px solid #999;padding:5px 8px;font-size:13px;text-align:right}h2{margin:10px 0}</style><body><h1>المنشرة' + (month ? ' — ' + month : '') + '</h1>' + mk('in','الدخل') + mk('out','المصروف') + '</body></html>');
-    w.document.close(); w.focus(); setTimeout(function(){ w.print(); }, 300);
+  function printLedger(type){
+    var rows = list().filter(function(x){ return x.type === type && (!month || (x.date||'').slice(0,7) === month); })
+      .map(function(x){ return { date: x.date || '', details: x.desc || '', amount: Number(x.amount)||0 }; });
+    if(!rows.length){ toast(type==='in' ? 'لا يوجد دخل مسجّل بالمنشرة' : 'لا يوجد مصروف مسجّل بالمنشرة'); return; }
+    sortLedgerRows(rows, true);
+    showLedger((type==='in' ? 'سجل دخل المنشرة' : 'سجل مصروف المنشرة') + (month ? ' — ' + month : ''), rows, true, true, 22);
+  }
+
+  // نافذة التسجيل بخانات: 5 أسطر (النوع، البيان، المبلغ) وتاريخ واحد للكل
+  function gridCalc(){
+    var i = 0, o = 0;
+    document.querySelectorAll('#swGridRows .sg-row').forEach(function(r){ var a = Number(String(digits(r.querySelector('.sg-amt').value)).replace(/,/g,'').replace(',','.'))||0; if(r.querySelector('.sg-type').value==='in') i += a; else o += a; });
+    $('swGridIn').textContent = money(i); $('swGridOut').textContent = money(o); $('swGridNet').textContent = (i-o<0?'-':'') + money(Math.abs(i-o));
+  }
+  function gridAddRow(){
+    var d = document.createElement('div'); d.className = 'sg-row'; d.style.cssText = 'display:grid;grid-template-columns:96px 1fr 115px 30px;gap:6px;margin-bottom:6px;align-items:center';
+    d.innerHTML = '<select class="sg-type"><option value="out">مصروف</option><option value="in">دخل</option></select><input type="text" class="sg-desc" placeholder="البيان"><input type="text" class="sg-amt" inputmode="decimal" autocomplete="off" placeholder="المبلغ"><button type="button" class="btn btn-sm sg-del" title="حذف السطر">✕</button>';
+    d.querySelector('.sg-del').addEventListener('click', function(){ d.remove(); gridCalc(); });
+    d.querySelector('.sg-amt').addEventListener('input', gridCalc);
+    d.querySelector('.sg-type').addEventListener('change', gridCalc);
+    $('swGridRows').appendChild(d);
+  }
+  function gridOpen(){
+    $('swGridRows').innerHTML = ''; for(var i=0;i<5;i++) gridAddRow();
+    $('swGridDate').value = today(); gridCalc(); $('swGridOverlay').style.display = 'flex';
+  }
+  async function gridSave(){
+    var rows = [].slice.call(document.querySelectorAll('#swGridRows .sg-row')).map(function(r){
+      return { type: r.querySelector('.sg-type').value, desc: r.querySelector('.sg-desc').value.trim(),
+        amount: Number(String(digits(r.querySelector('.sg-amt').value)).replace(/,/g,'').replace(',','.'))||0 };
+    }).filter(function(x){ return x.amount > 0 || x.desc; });
+    if(!rows.length){ toast('اكتب بنداً واحداً على الأقل'); return; }
+    if(rows.some(function(x){ return !(x.amount > 0); })){ toast('أكمل مبلغ كل سطر معبّأ'); return; }
+    var date = $('swGridDate').value || today(), a = list(), now = Date.now();
+    rows.forEach(function(p,i){ var x = {id: (typeof uid==='function'?uid():String(now+i)), type:p.type, date:date, desc:p.desc || (p.type==='in'?'دخل':'مصروف'), amount:p.amount, at: now+i}; a.push(x); audit('إضافة', x); });
+    $('swGridOverlay').style.display = 'none';
+    await save(); render(); toast('تم تسجيل ' + rows.length + ' بنود بالمنشرة');
   }
 
   function build(){
     try{ if(typeof FS_DOC !== 'undefined' && FS_DOC === 'factory') return; }catch(e){}   // قسم المنشرة للمعرض فقط
     var main = document.querySelector('.main') || $('view-expenses').parentElement;
     var sec = document.createElement('section'); sec.className = 'view'; sec.id = 'view-sawmill';
-    sec.innerHTML = '<div class="topbar"><h1>🪚 المنشرة</h1><button class="btn" id="swPrint">🖨 طباعة</button></div>' +
+    sec.innerHTML = '<div class="topbar"><h1>🪚 المنشرة</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="swPrintIn">🖨 طباعة سجل الدخل</button><button class="btn" id="swPrintOut">🖨 طباعة سجل المصروف</button></div></div>' +
       '<p style="font-size:13px;color:var(--text-dim);margin:0 0 10px">حساب مستقل: لا يدخل بدخل المعرض ولا مصاريفه ولا تقاريره ولا إقفال السنة.</p>' +
       '<div class="panel" style="max-width:640px"><div class="panel-head"><h2>تسجيل سريع</h2></div>' +
         '<textarea id="swText" rows="4" placeholder="اكتب بنداً بكل سطر، مثال:&#10;200000 مصروف رخام&#10;10000 دخل بقايا&#10;(أو اكتب «مصروف» مرة واحدة ثم أسطر المبالغ)" style="width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px"></textarea>' +
-        '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><label style="font-size:13px">التاريخ</label><input type="text" id="swDate" class="date-field" maxlength="10" inputmode="numeric" style="width:130px"><button class="btn btn-primary" id="swParse">معاينة</button><button class="btn btn-primary" id="swSaveAll" hidden></button></div>' +
+        '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><label style="font-size:13px">التاريخ</label><input type="text" id="swDate" class="date-field" maxlength="10" inputmode="numeric" style="width:130px"><button class="btn btn-primary" id="swParse">معاينة</button><button class="btn" id="swGrid">تسجيل بخانات</button><button class="btn btn-primary" id="swSaveAll" hidden></button></div>' +
         '<div id="swPreview" style="margin-top:10px"></div></div>' +
       '<div class="panel"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div><div id="swNetLabel" style="font-size:13px;color:var(--text-dim)"></div><div id="swNet" style="font-size:24px;font-weight:800"></div></div><span style="flex:1"></span><select id="swMonth"></select><input type="search" id="swSearch" placeholder="بحث بالبيان أو المبلغ" style="min-width:160px"></div></div>' +
       '<div class="panel"><div class="panel-head"><h2>الدخل</h2><span class="tag" id="swInTotal"></span></div><div id="swInTable"></div></div>' +
@@ -9290,7 +9317,22 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     });
     $('swMonth').addEventListener('change', function(e){ month = e.target.value; render(); });
     $('swSearch').addEventListener('input', function(e){ query = e.target.value; render(); });
-    $('swPrint').addEventListener('click', printIt);
+    $('swPrintIn').addEventListener('click', function(){ printLedger('in'); });
+    $('swPrintOut').addEventListener('click', function(){ printLedger('out'); });
+    var ov = document.createElement('div'); ov.id = 'swGridOverlay'; ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;display:none;align-items:center;justify-content:center;padding:12px';
+    ov.innerHTML = '<div style="background:var(--paper,#fff);border-radius:14px;padding:16px;width:min(560px,100%);max-height:92vh;overflow:auto">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0">تسجيل بخانات — المنشرة</h3><button type="button" class="btn btn-sm" id="swGridClose">✕</button></div>' +
+      '<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><label style="font-size:13px">التاريخ (لكل البنود)</label><input type="text" id="swGridDate" class="date-field" maxlength="10" inputmode="numeric" style="width:130px"></div>' +
+      '<div id="swGridRows"></div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn btn-sm" id="swGridAdd">+ سطر</button>' +
+      '<div style="font-size:13px">الدخل: <b id="swGridIn">0</b> &nbsp; المصروف: <b id="swGridOut">0</b> &nbsp; الصافي: <b id="swGridNet">0</b></div></div>' +
+      '<div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn btn-primary" id="swGridSave" style="flex:1">حفظ الكل</button><button type="button" class="btn" id="swGridCancel">إلغاء</button></div></div>';
+    document.body.appendChild(ov);
+    $('swGrid').addEventListener('click', gridOpen);
+    $('swGridAdd').addEventListener('click', gridAddRow);
+    $('swGridSave').addEventListener('click', gridSave);
+    $('swGridClose').addEventListener('click', function(){ ov.style.display = 'none'; });
+    $('swGridCancel').addEventListener('click', function(){ ov.style.display = 'none'; });
     sec.addEventListener('click', async function(e){
       var d = e.target.closest('[data-sw-del]'), ed = e.target.closest('[data-sw-edit]'), ds = e.target.closest('.sw-desc');
       if(ds){ ds.style.whiteSpace = ds.style.whiteSpace === 'normal' ? 'nowrap' : 'normal'; return; }
@@ -9365,7 +9407,7 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
 <script id="money-inputs">/* خانات المبالغ (السعر، الدفعة، الخصم، المصروف): فواصل الآلاف وانت عم تكتب (150,000) حتى تعرف الرقم من أول نظرة.
    الفواصل للعرض بس: el.value بيرجّع الرقم صافي (150000)، فكل الحسابات والحفظ متل ما هي. */
 (function(){
-  var SEL='.it-price,.pm-amount,.inv-it-price,.inv-pm-amount,#rcpDiscount,#expAmount,.em-amt,#plItemPrice,[data-money]';
+  var SEL='.it-price,.pm-amount,.inv-it-price,.inv-pm-amount,#rcpDiscount,#expAmount,.em-amt,.sg-amt,#plItemPrice,[data-money]';
   var D=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
   function raw(s){
     s=String(s==null?'':s); if(window.latinDigits) s=window.latinDigits(s,true);

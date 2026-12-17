@@ -61,3 +61,31 @@ test('تطبيق المنشرة: شاشة الدخول بكلمة سر فقط، 
   expect(r.saw).toBe(true);
   await page.screenshot({ path: '/tmp/sawmill-app.png' });
 });
+
+test('تسجيل المنشرة بخانات، وطباعة الدخل والمصروف منفصلتان', async ({ page }) => {
+  await openOffline(page, '/');
+  const r = await page.evaluate(async () => {
+    window.saveSettings = async () => {};
+    settings = { ...settings, sawmill: [] };
+    document.querySelector('.nav-item[data-view="sawmill"]').click();
+    document.getElementById('swGrid').click();
+    const rows = [...document.querySelectorAll('#swGridRows .sg-row')], n = rows.length;
+    rows[0].querySelector('.sg-amt').value = '200000'; rows[0].querySelector('.sg-desc').value = 'رخام';
+    rows[1].querySelector('.sg-type').value = 'in'; rows[1].querySelector('.sg-amt').value = '10000'; rows[1].querySelector('.sg-desc').value = 'بقايا';
+    rows[0].querySelector('.sg-amt').dispatchEvent(new Event('input', { bubbles: true }));
+    const net = document.getElementById('swGridNet').textContent;
+    document.getElementById('swGridSave').click();
+    await new Promise(r => setTimeout(r, 200));
+    const saved = settings.sawmill.map(x => [x.type, x.amount, x.desc]);
+    document.getElementById('swPrintOut').click();
+    const outTitle = document.getElementById('ledgerViewTitle').textContent, outRows = document.querySelectorAll('#ledgerPrintArea tbody tr').length;
+    document.getElementById('swPrintIn').click();
+    const inTitle = document.getElementById('ledgerViewTitle').textContent, inTxt = document.getElementById('ledgerPrintArea').textContent;
+    return { n, net, saved, outTitle, outRows, inTitle, inHas: inTxt.includes('بقايا') && !inTxt.includes('رخام') };
+  });
+  expect(r.n).toBe(5);
+  expect(r.net).toBe('-190,000');
+  expect(r.saved).toEqual([['out', 200000, 'رخام'], ['in', 10000, 'بقايا']]);
+  expect(r.outTitle).toContain('سجل مصروف المنشرة'); expect(r.outRows).toBe(1);
+  expect(r.inTitle).toContain('سجل دخل المنشرة'); expect(r.inHas).toBe(true);
+});
