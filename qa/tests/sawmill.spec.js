@@ -89,3 +89,22 @@ test('تسجيل المنشرة بخانات، وطباعة الدخل والم�
   expect(r.outTitle).toContain('سجل مصروف المنشرة'); expect(r.outRows).toBe(1);
   expect(r.inTitle).toContain('سجل دخل المنشرة'); expect(r.inHas).toBe(true);
 });
+
+test('المنشرة: تصحيح إملائي وتنبيه خطأ وترتيب الشاشة', async ({ page }) => {
+  await openOffline(page, 'http://localhost:4174/index.html');
+  const r = await page.evaluate(() => {
+    const a = window.parseSawmillText('200000 مصرف رخام\n10000 دحل بقايا\n5000 بقايا\n300 مصروف');
+    return a.map(x => [x.type, x.amount, x.fix || '', !!x.err, x.ok]);
+  });
+  expect(r[0].slice(0, 3)).toEqual(['out', 200000, 'مصرف ← مصروف']);
+  expect(r[1].slice(0, 3)).toEqual(['in', 10000, 'دحل ← دخل']);
+  expect(r[2][4]).toBe(false);          // بلا نوع → خطأ
+  expect(r[2][3]).toBe(true);
+  expect(r[3][0]).toBe('out');
+  const order = await page.evaluate(() => {
+    const ids = ['swDate', 'swText', 'swParse', 'swPreview', 'swInTable'];
+    const els = ids.map(i => document.getElementById(i));
+    return els.every((e, i) => i === 0 || (els[i - 1].compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING));
+  });
+  expect(order).toBe(true);
+});
