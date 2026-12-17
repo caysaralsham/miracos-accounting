@@ -831,6 +831,15 @@ if(/[?&]app=sawmill\b/.test(location.search)){ try{ document.getElementById('app
         </button>
       </div>
 
+      <div id="swDashWrap" hidden style="margin-bottom:22px">
+        <div style="font-size:13px;color:var(--text-dim);margin:0 0 6px">🪚 المنشرة — حساب مستقل، لا يدخل بأرقام المعرض أعلاه</div>
+        <div class="stats-grid cols-3" style="margin-bottom:0">
+          <div class="stat-card" style="--stat-color:var(--verdigris)"><div class="stat-label">دخل المنشرة</div><div class="stat-num pos" id="swDashIn">0 دج</div></div>
+          <div class="stat-card" style="--stat-color:var(--danger)"><div class="stat-label">مصروف المنشرة</div><div class="stat-num neg" id="swDashOut">0 دج</div></div>
+          <div class="stat-card" style="--stat-color:var(--brass)"><div class="stat-label">صافي المنشرة</div><div class="stat-num" id="swDashNet">0 دج</div></div>
+        </div>
+      </div>
+
       <div class="panel" id="readyPanel" style="border:2px solid #2D6FA3;" hidden>
         <div class="panel-head">
           <h2>🔵 جاهزة للاستلام</h2><span class="tag" id="readyCount"></span>
@@ -2761,7 +2770,7 @@ function exportExcelReport(silent){
     let xlRemaining = 0;
     xlDocs.forEach(x=>{ totalIncomeInvoiced += x.total; totalIncomePaid += x.paid; xlRemaining += x.total - x.prior - x.paid; });
     viewExpenses(xlLabel).forEach(e=>{ totalExpenses += Number(e.amount)||0; });
-    const commission = totalIncomePaid * commissionPercent/100;
+    const commission = Math.round(totalIncomePaid * commissionPercent/100);
     const net = totalIncomePaid - commission - totalExpenses;
 
     add([{v: settings.companyName||'ميراكوس كنستريكسون', s:S.title, span:6}], 30);
@@ -2811,7 +2820,7 @@ function exportExcelReport(silent){
     const netPos = net >= 0;
     rows[summaryIdx]   = {height:22, cells:[{v:'الدخل (المقبوضات فعلياً)',s:S.txtR,span:4},{v:totalIncomePaid,s:S.num,span:2,f:`E${incTotRow}`}]};
     rows[summaryIdx+1] = {height:22, cells:[{v:'المصروف',s:S.txtR,span:4},{v:totalExpenses,s:S.num,span:2,f:`F${expTotRow}`}]};
-    rows[summaryIdx+2] = {height:22, cells:[{v:`العمولة (${pctLabel(commissionPercent)}% من الدخل)`,s:S.txtR,span:4},{v:commission,s:S.numRed,span:2,f:`E${r1}*${commissionPercent}/100`}]};
+    rows[summaryIdx+2] = {height:22, cells:[{v:`العمولة (${pctLabel(commissionPercent)}% من الدخل)`,s:S.txtR,span:4},{v:commission,s:S.numRed,span:2,f:`ROUND(E${r1}*${commissionPercent}/100,0)`}]};
     rows[summaryIdx+3] = {height:26, cells:[{v:'الصافي (الدخل − العمولة − المصروف)',s:netPos?S.netPosLbl:S.netNegLbl,span:4},{v:net,s:netPos?S.netPosNum:S.netNegNum,span:2,f:`E${r1}-E${r3}-E${r2}`}]};
 
     const blob = buildXlsx(rows, [12, 13, 28, 15, 15, 15]);
@@ -6946,11 +6955,11 @@ async function finPinHash(pin){
   function lock(){
     clearTimeout(timer);
     const g = $('finStats'), b = $('finLockBtn'); if(!g || !b) return;
-    g.hidden = true; b.classList.remove('open'); b.setAttribute('aria-expanded','false'); b.querySelector('span').textContent = 'الملخص المالي';
+    g.hidden = true; { const w = $('swDashWrap'); if(w) w.hidden = true; } b.classList.remove('open'); b.setAttribute('aria-expanded','false'); b.querySelector('span').textContent = 'الملخص المالي';
   }
   function unlock(){
     const g = $('finStats'), b = $('finLockBtn'); if(!g || !b) return;
-    g.hidden = false; g.querySelectorAll('.stat-fold').forEach(x=>x.setAttribute('aria-expanded','true'));
+    g.hidden = false; { const w = $('swDashWrap'); if(w){ w.hidden = false; if(window.updateSawDash) window.updateSawDash(); } } g.querySelectorAll('.stat-fold').forEach(x=>x.setAttribute('aria-expanded','true'));
     b.classList.add('open'); b.setAttribute('aria-expanded','true'); b.querySelector('span').textContent = 'إخفاء الملخص المالي';
     clearTimeout(timer); timer = setTimeout(lock, 120000);
   }
@@ -7005,7 +7014,7 @@ function renderDashboard(){
   const income = totalPaidAll(null, '');
   const expTotal = viewExpenses('').reduce((s,e)=>s+(Number(e.amount)||0),0);
   const commissionPercent = Number(settings.commissionPercent)||0;
-  const commission = income * (commissionPercent/100);
+  const commission = Math.round(income * (commissionPercent/100));
   document.getElementById('statIncome').textContent = fmt(income);
   document.getElementById('statCommissionPercent').textContent = pctLabel(commissionPercent);
   document.getElementById('statCommission').textContent = fmt(commission);
@@ -7097,7 +7106,7 @@ function renderReports(){
   const totalDue = workRows().reduce((s,r)=>s+Math.max(Number(r.remaining)||0,0),0);
   const totalExp = viewExpenses().reduce((s,e)=>s+(Number(e.amount)||0),0);
   const commissionPercent = Number(settings.commissionPercent)||0;
-  const commission = totalCollected * (commissionPercent/100);
+  const commission = Math.round(totalCollected * (commissionPercent/100));
   document.getElementById('repTotalInvoiced').textContent = fmt(totalInvoiced);
   document.getElementById('repTotalCollected').textContent = fmt(totalCollected);
   document.getElementById('repCommissionPercent').textContent = pctLabel(commissionPercent);
@@ -8621,7 +8630,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
         const paid=totalPaidAll(inP);
         const rem=rs.reduce((x,r)=>x+n(r.remaining),0);
         const ex=viewExpenses().filter(e=>inP(e.date)).reduce((x,e)=>x+n(e.amount),0);
-        const cp=n(settings.commissionPercent),com=paid*cp/100;
+        const cp=n(settings.commissionPercent),com=Math.round(paid*cp/100);
         const top=tsAggregate(rs.map(r=>({r,d:null}))).slice(0,6); // الكمية المباعة (مش عدد الوصولات)
         const js=(window.__ordersJobs||[]);const jm=js.filter(j=>inP(localDate(new Date(j.at))));
         const done=jm.filter(j=>['تم التنفيذ','جاهزة للاستلام','تم التسليم'].includes(j.status)).length,late=js.filter(j=>j.due&&!['تم التنفيذ','جاهزة للاستلام','تم التسليم'].includes(j.status)&&new Date(j.due+'T23:59')<Date.now()).length;
@@ -8857,7 +8866,7 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
   function periodTotals(label){
     var inc = totalPaidAll(null, label);
     var ex = viewExpenses(label).reduce(function(s,e){ return s+(Number(e.amount)||0); }, 0);
-    var cp = Number(settings.commissionPercent)||0, com = inc*cp/100;
+    var cp = Number(settings.commissionPercent)||0, com = Math.round(inc*cp/100);
     return {inc:inc, ex:ex, com:com, net:inc-com-ex, cp:cp};
   }
   window.renderYearUI = function(){
@@ -9310,7 +9319,14 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
         '<td style="white-space:nowrap"><button type="button" class="btn btn-sm" data-sw-edit="' + x.id + '" title="تعديل">✎</button> <button type="button" class="btn btn-sm" data-sw-del="' + x.id + '" title="حذف">🗑</button></td></tr>';
     }).join('') + '</tbody></table></div>';
   }
+  window.updateSawDash = function(){
+    var el = $('swDashIn'); if(!el) return;
+    var a = list(), i = a.filter(function(x){ return x.type==='in'; }).reduce(function(t,x){ return t + (Number(x.amount)||0); }, 0), o = a.filter(function(x){ return x.type==='out'; }).reduce(function(t,x){ return t + (Number(x.amount)||0); }, 0), n = i - o;
+    el.textContent = money(i) + ' دج'; $('swDashOut').textContent = money(o) + ' دج';
+    var ne = $('swDashNet'); ne.className = 'stat-num ' + (n >= 0 ? 'pos' : 'neg'); ne.textContent = (n<0?'-':'') + money(Math.abs(n)) + ' دج';
+  };
   function render(){
+    try{ window.updateSawDash(); }catch(e){}
     if(!$('view-sawmill')) return;
     var all = list(), q = query.trim();
     var sel = $('swMonth'), ms = monthsOf(all);

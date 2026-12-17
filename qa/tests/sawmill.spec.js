@@ -143,3 +143,16 @@ test('المنشرة: طباعة الملخص وترتيب أعمدة التقر
   expect(r.rows).toBe(2);
   expect(r.txt).toContain('الرصيد الصافي'); expect(r.txt).toContain('6,000');
 });
+
+test('عمولة مقرّبة بدون كسور وملخص المنشرة بلوحة التحكم منفصل', async ({ page }) => {
+  await openOffline(page, 'http://localhost:4174/index.html');
+  const r = await page.evaluate(() => {
+    window.__swItems = [{id:'a',type:'in',date:'2026-12-01',desc:'x',amount:10000,at:1},{id:'b',type:'out',date:'2026-12-02',desc:'y',amount:3000,at:2}];
+    window.updateSawDash();
+    const wrapInsideFin = !!document.getElementById('finStats').contains(document.getElementById('swDashWrap'));
+    return { i: swDashIn.textContent, o: swDashOut.textContent, n: swDashNet.textContent, wrapInsideFin, com: document.getElementById('statCommission').textContent };
+  });
+  expect(r.i).toContain('10'); expect(r.o).toContain('3'); expect(r.n).toContain('7');
+  expect(r.wrapInsideFin).toBe(false);
+  expect(r.com).not.toMatch(/[.,]\d{3},\d|,\d{1,2}\s/);
+});
