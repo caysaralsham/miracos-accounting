@@ -118,3 +118,13 @@ test('المنشرة: زر تسجيل ظاهر وتصحيح داخل الخان�
   await expect(page.locator('#swText')).toHaveValue('200000 مصروف رخام');
   await expect(page.locator('#swNote')).toContainText('مصرف ← مصروف');
 });
+
+test('المنشرة: ملخص مالي دخل ومصروف ورصيد', async ({ page }) => {
+  await openOffline(page, 'http://localhost:4174/index.html');
+  const t = await page.evaluate(() => {
+    window.__swItems = [{id:'a',type:'in',date:'2026-12-01',desc:'x',amount:10000,at:1},{id:'b',type:'out',date:'2026-12-02',desc:'y',amount:12000,at:2}];
+    window.renderSawmill();
+    return [swStatIn.textContent, swStatOut.textContent, swNet.textContent, swNet.className];
+  });
+  expect(t[0]).toContain('10'); expect(t[1]).toContain('12'); expect(t[2]).toContain('-'); expect(t[3]).toContain('neg');
+});
