@@ -9110,7 +9110,7 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
   var esc = function(t){ return String(t==null?'':t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
   function mine(){ if(!settings) return []; if(!Array.isArray(settings.myDevices)) settings.myDevices = []; return settings.myDevices; }
   function isMine(did){ return mine().indexOf(did) > -1; }
-  function pendingList(){ var l = (settings && settings.auditLog) || []; return l.filter(function(x){ return x.id && x.did && !x.ack && !isMine(x.did); }); }
+  function pendingList(){ var l = ((settings && settings.auditLog) || []).concat(window.__swLog || []); return l.filter(function(x){ return x.id && x.did && !x.ack && !isMine(x.did); }); }
   function save(){ try{ if(typeof saveSettings === 'function') return saveSettings(); }catch(e){} }
   function render(){
     var b = $('bellBtn'); if(!b) return;
@@ -9135,9 +9135,9 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     $('bellBtn').addEventListener('click', function(){ var p = $('bellPanel'); p.hidden = !p.hidden; render(); });
     $('bellPanel').addEventListener('click', async function(e){
       var a = e.target.closest('[data-ack]');
-      if(a){ var x = settings.auditLog.find(function(r){ return r.id === a.dataset.ack; }); if(x) x.ack = true; await save(); render(); }
+      if(a){ var sw = (window.__swLog||[]).some(function(r){ return r.id === a.dataset.ack; }); if(sw){ await window.swAck([a.dataset.ack]); } else { var x = settings.auditLog.find(function(r){ return r.id === a.dataset.ack; }); if(x) x.ack = true; await save(); } render(); }
     });
-    $('bellAckAll').addEventListener('click', async function(){ pendingList().forEach(function(x){ x.ack = true; }); await save(); render(); });
+    $('bellAckAll').addEventListener('click', async function(){ var L = pendingList(), swIds = L.filter(function(x){ return x.src === 'sw'; }).map(function(x){ return x.id; }); L.forEach(function(x){ x.ack = true; }); if(swIds.length) await window.swAck(swIds); await save(); render(); });
     $('bellMine').addEventListener('click', async function(){
       var me = window.myDeviceId(), a = mine(), i = a.indexOf(me);
       if(i > -1) a.splice(i,1); else a.push(me);
@@ -9166,7 +9166,7 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
 })();
 </script>
 <script id="sawmill-section">/* قسم «المنشرة»: دخل ومصروف المنشرة بجدولين مستقلين، بكتابة سريعة لعدة بنود برسالة واحدة.
-   يُحفظ بـ settings.sawmill فقط، ولا يدخل بدخل المعرض ولا مصاريفه ولا تقاريره ولا إقفال السنة. */
+   يُحفظ بمستند مستقل miracos_sawmill/data فقط، ولا يدخل بدخل المعرض ولا مصاريفه ولا تقاريره ولا إقفال السنة. */
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var esc = function(t){ return String(t==null?'':t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
@@ -9177,7 +9177,49 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
   var NUM_RE = /\d+(?:[.,٬]\d{3})+(?![\d])|\d+(?:[.,]\d+)?/;
   var pending = [], month = '', query = '';
 
-  function list(){ if(!settings) return []; if(!Array.isArray(settings.sawmill)) settings.sawmill = []; return settings.sawmill; }
+  // بيانات المنشرة بمستند مستقل (miracos_sawmill/data) حتى يقدر حساب المنشرة يقرأه ويكتبه وحده، وكل تعديل بمعاملة فلا يضيع شي بين هاتفين
+  function list(){ return window.__swItems || (window.__swItems = []); }
+  function swRef(){ return db.collection('miracos_sawmill').doc('data'); }
+  function entry(action, x){
+    return { id: Date.now().toString(36) + Math.random().toString(36).slice(2,6), did: window.myDeviceId ? window.myDeviceId() : '', ack: false, src: 'sw', t: stamp(new Date()),
+      a: 'منشرة: ' + action, no: '', name: (x.type==='in' ? 'دخل ' : 'مصروف ') + (x.desc||''), total: x.amount, dev: devLabel() };
+  }
+  function stamp(d){ var p = function(n){ return (n<10?'0':'') + n; }; return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+  function devLabel(){ var u = navigator.userAgent || '', os = /Android/i.test(u) ? 'أندرويد' : /iPhone|iPad/i.test(u) ? 'آيفون' : /Windows/i.test(u) ? 'ويندوز' : /Mac/i.test(u) ? 'ماك' : /Linux/i.test(u) ? 'لينكس' : 'جهاز'; return os + (window.__SAWMILL_APP ? ' / تطبيق المنشرة' : ''); }
+  async function swTx(fn){
+    var items, log;
+    if(!db){ items = list().slice(); log = (window.__swLog||[]).slice(); fn(items, log); window.__swItems = items; window.__swLog = log; toast('غير متصل بالسحابة — لم يُحفظ'); render(); return true; }
+    try{
+      await db.runTransaction(async function(tx){
+        var d = await tx.get(swRef()), data = d.exists ? d.data() : {};
+        items = Array.isArray(data.items) ? data.items.slice() : []; log = Array.isArray(data.log) ? data.log.slice() : [];
+        fn(items, log); if(log.length > 300) log.length = 300;
+        tx.set(swRef(), { items: items, log: log });
+      });
+      window.__swItems = items; window.__swLog = log; render(); if(window.renderBell) window.renderBell();
+      return true;
+    }catch(e){ console.error(e); toast('تعذر الحفظ على السحابة'); return false; }
+  }
+  window.swAck = function(ids){ return swTx(function(items, log){ log.forEach(function(x){ if(ids.indexOf(x.id) > -1) x.ack = true; }); }); };
+  var swUnsub = null, migrated = false;
+  function startSawSync(){
+    if(!db || swUnsub) return;
+    swUnsub = swRef().onSnapshot(function(d){
+      var data = d.exists ? d.data() : {};
+      window.__swItems = Array.isArray(data.items) ? data.items : []; window.__swLog = Array.isArray(data.log) ? data.log : [];
+      // نقل بنود المنشرة القديمة من الإعدادات (مرة وحدة، من جهاز المالك)
+      if(!migrated && !window.__SAWMILL_APP && settings && Array.isArray(settings.sawmill) && settings.sawmill.length && !window.__swItems.length && !d.metadata.fromCache){
+        migrated = true; var old = settings.sawmill.slice();
+        swTx(function(items){ old.forEach(function(x){ items.push(x); }); }).then(function(ok){ if(ok){ delete settings.sawmill; try{ saveSettings(); }catch(e){} } });
+      }
+      render(); if(window.renderBell) window.renderBell();
+    }, function(e){ console.warn('sawmill sync', e && e.code); });
+  }
+  var _srs = window.startRealtimeSync;
+  if(typeof _srs === 'function') window.startRealtimeSync = startRealtimeSync = function(){
+    if(window.__SAWMILL_APP){ startSawSync(); return; }   // تطبيق المنشرة ما بيحمّل بيانات المعرض أبداً
+    var r = _srs.apply(this, arguments); startSawSync(); return r;
+  };
   function today(){ return (typeof localDate === 'function') ? localDate() : new Date().toISOString().slice(0,10); }
 
   // يحلّل الرسالة إلى بنود: {type:'in'|'out'|null, amount, desc, raw, ok}
@@ -9197,8 +9239,6 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     return out;
   };
 
-  function save(){ try{ if(typeof saveSettings === 'function') return saveSettings(); }catch(e){ console.error(e); } }
-  function audit(a, x){ try{ if(window.logAudit) window.logAudit('منشرة: ' + a, {no:'', name: (x.type==='in'?'دخل ':'مصروف ') + (x.desc||''), total: x.amount}); }catch(e){} }
 
   function renderPreview(){
     var box = $('swPreview'); if(!box) return;
@@ -9274,10 +9314,11 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     }).filter(function(x){ return x.amount > 0 || x.desc; });
     if(!rows.length){ toast('اكتب بنداً واحداً على الأقل'); return; }
     if(rows.some(function(x){ return !(x.amount > 0); })){ toast('أكمل مبلغ كل سطر معبّأ'); return; }
-    var date = $('swGridDate').value || today(), a = list(), now = Date.now();
-    rows.forEach(function(p,i){ var x = {id: (typeof uid==='function'?uid():String(now+i)), type:p.type, date:date, desc:p.desc || (p.type==='in'?'دخل':'مصروف'), amount:p.amount, at: now+i}; a.push(x); audit('إضافة', x); });
+    var date = $('swGridDate').value || today(), now = Date.now();
+    var items2 = rows.map(function(p,i){ return {id: (typeof uid==='function'?uid():String(now+i)), type:p.type, date:date, desc:p.desc || (p.type==='in'?'دخل':'مصروف'), amount:p.amount, at: now+i}; });
     $('swGridOverlay').style.display = 'none';
-    await save(); render(); toast('تم تسجيل ' + rows.length + ' بنود بالمنشرة');
+    var ok = await swTx(function(items, log){ items2.forEach(function(x){ items.push(x); log.unshift(entry('إضافة', x)); }); });
+    if(ok){ render(); toast('تم تسجيل ' + rows.length + ' بنود بالمنشرة'); }
   }
 
   function build(){
@@ -9310,10 +9351,10 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     $('swPreview').addEventListener('click', function(e){ var b = e.target.closest('[data-sw-rm]'); if(b){ pending.splice(+b.dataset.swRm, 1); renderPreview(); } });
     $('swSaveAll').addEventListener('click', async function(){
       if(!pending.length || !pending.every(function(p){ return p.type && p.amount > 0; })){ toast('صحّح الأسطر الحمراء أو احذفها أولاً'); return; }
-      var date = $('swDate').value || today(), a = list(), now = Date.now();
-      pending.forEach(function(p,i){ var x = {id: (typeof uid==='function'?uid():String(now+i)), type:p.type, date:date, desc:p.desc, amount:p.amount, at: now+i}; a.push(x); audit('إضافة', x); });
-      var n = pending.length; pending = []; $('swText').value = '';
-      await save(); render(); toast('تم تسجيل ' + n + ' بنود بالمنشرة');
+      var date = $('swDate').value || today(), now = Date.now();
+      var rows = pending.map(function(p,i){ return {id: (typeof uid==='function'?uid():String(now+i)), type:p.type, date:date, desc:p.desc, amount:p.amount, at: now+i}; });
+      var ok = await swTx(function(items, log){ rows.forEach(function(x){ items.push(x); log.unshift(entry('إضافة', x)); }); });
+      if(ok){ var n = pending.length; pending = []; $('swText').value = ''; render(); toast('تم تسجيل ' + n + ' بنود بالمنشرة'); }
     });
     $('swMonth').addEventListener('change', function(e){ month = e.target.value; render(); });
     $('swSearch').addEventListener('input', function(e){ query = e.target.value; render(); });
@@ -9337,13 +9378,13 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
       var d = e.target.closest('[data-sw-del]'), ed = e.target.closest('[data-sw-edit]'), ds = e.target.closest('.sw-desc');
       if(ds){ ds.style.whiteSpace = ds.style.whiteSpace === 'normal' ? 'nowrap' : 'normal'; return; }
       if(d){ var x = list().find(function(r){ return r.id === d.dataset.swDel; }); if(!x || !confirm('حذف هذا البند من المنشرة؟')) return;
-        settings.sawmill = list().filter(function(r){ return r.id !== x.id; }); audit('حذف', x); await save(); render(); }
+        await swTx(function(items, log){ var i = items.findIndex(function(r){ return r.id === x.id; }); if(i > -1) items.splice(i,1); log.unshift(entry('حذف', x)); }); }
       if(ed){ var y = list().find(function(r){ return r.id === ed.dataset.swEdit; }); if(!y) return;
         var desc = prompt('البيان', y.desc); if(desc === null) return;
         var amt = prompt('المبلغ', y.amount); if(amt === null) return;
         var n = Number(digits(amt).replace(/[.,٬ ](?=\d{3})/g,'').replace(',','.'));
         if(!(n > 0)){ toast('اكتب مبلغاً صحيحاً'); return; }
-        y.desc = desc.trim(); y.amount = n; audit('تعديل', y); await save(); render(); }
+        await swTx(function(items, log){ var t = items.find(function(r){ return r.id === y.id; }); if(t){ t.desc = desc.trim(); t.amount = n; log.unshift(entry('تعديل', t)); } }); }
     });
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();

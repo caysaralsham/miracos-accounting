@@ -15,14 +15,14 @@ test('الحفظ بالمنشرة لا يمس دخل ولا مصاريف الم�
   await openOffline(page, '/');
   const r = await page.evaluate(async () => {
     window.saveSettings = async () => {}; window.confirm = () => true;
-    settings = { ...settings, sawmill: [] }; expenses = []; receipts = []; invoices = [];
+    window.__swItems = []; window.__swLog = []; expenses = []; receipts = []; invoices = [];
     document.querySelector('.nav-item[data-view="sawmill"]').click();
     document.getElementById('swText').value = '200000 مصروف رخام\n10000 دخل بقايا';
     document.getElementById('swParse').click();
     const prevRows = document.querySelectorAll('#swPreview tbody tr').length;
     document.getElementById('swSaveAll').click();
     await new Promise(r => setTimeout(r, 200));
-    return { prevRows, saved: settings.sawmill.map(x => [x.type, x.amount, x.desc]), exp: expenses.length, income: totalPaidAll(null, ''),
+    return { prevRows, saved: window.__swItems.map(x => [x.type, x.amount, x.desc]), exp: expenses.length, income: totalPaidAll(null, ''),
       inTxt: document.getElementById('swInTable').textContent, net: document.getElementById('swNet').textContent, active: document.getElementById('view-sawmill').classList.contains('active') };
   });
   expect(r.prevRows).toBe(2);
@@ -66,7 +66,7 @@ test('تسجيل المنشرة بخانات، وطباعة الدخل والم�
   await openOffline(page, '/');
   const r = await page.evaluate(async () => {
     window.saveSettings = async () => {};
-    settings = { ...settings, sawmill: [] };
+    window.__swItems = []; window.__swLog = [];
     document.querySelector('.nav-item[data-view="sawmill"]').click();
     document.getElementById('swGrid').click();
     const rows = [...document.querySelectorAll('#swGridRows .sg-row')], n = rows.length;
@@ -76,7 +76,7 @@ test('تسجيل المنشرة بخانات، وطباعة الدخل والم�
     const net = document.getElementById('swGridNet').textContent;
     document.getElementById('swGridSave').click();
     await new Promise(r => setTimeout(r, 200));
-    const saved = settings.sawmill.map(x => [x.type, x.amount, x.desc]);
+    const saved = window.__swItems.map(x => [x.type, x.amount, x.desc]);
     document.getElementById('swPrintOut').click();
     const outTitle = document.getElementById('ledgerViewTitle').textContent, outRows = document.querySelectorAll('#ledgerPrintArea tbody tr').length;
     document.getElementById('swPrintIn').click();
