@@ -9345,6 +9345,44 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
         '<td style="white-space:nowrap"><button type="button" class="btn btn-sm" data-sw-edit="' + x.id + '" title="تعديل">✎</button> <button type="button" class="btn btn-sm" data-sw-del="' + x.id + '" title="حذف">🗑</button></td></tr>';
     }).join('') + '</tbody></table></div>';
   }
+  // بحث ذكي: «مصروف» / «دخل» تحدّد النوع (مع تصحيح إملائي)، وباقي الكلمات كلها لازم تكون ببيان البند أو مبلغه
+  function parseQuery(q){
+    var type = null, words = [];
+    digits(q).split(/\s+/).forEach(function(w){
+      if(!w) return;
+      var t = null;
+      if(IN_RE.test(' ' + w)) t = 'in'; else if(OUT_RE.test(' ' + w)) t = 'out';
+      else if(w.length >= 3 && !/\d/.test(w)){ var best = null, bd = 9; TYPE_WORDS.forEach(function(x){ var d = lev(w, x[0]); if(d < bd){ bd = d; best = x; } }); if(best && bd === 1) t = best[1]; }
+      if(t) type = t; else words.push(w.replace(/,/g,''));
+    });
+    return { type: type, words: words };
+  }
+  function filtered(){
+    var pq = parseQuery(query.trim());
+    return list().filter(function(x){
+      if(month && (x.date||'').slice(0,7) !== month) return false;
+      if(pq.type && x.type !== pq.type) return false;
+      var d = (x.desc||''), a = String(x.amount);
+      return pq.words.every(function(w){ return d.indexOf(w) > -1 || a.indexOf(w) > -1; });
+    });
+  }
+  function queryLabel(){ var q = query.trim(); return q ? ' — ' + q : ''; }
+  var STOP = {'من':1,'الى':1,'إلى':1,'على':1,'في':1,'عن':1,'مع':1,'ثمن':0};
+  function renderGroups(){
+    var box = $('swGroups'); if(!box) return;
+    var g = {};
+    list().filter(function(x){ return !month || (x.date||'').slice(0,7) === month; }).forEach(function(x){
+      var seen = {};
+      (x.desc||'').split(/[\s،,؛;\-–]+/).forEach(function(w){
+        if(w.length < 3 || /\d/.test(w) || STOP[w] || seen[w] || IN_RE.test(' ' + w) || OUT_RE.test(' ' + w)) return; seen[w] = 1;
+        var o = g[w] || (g[w] = {w:w, n:0, i:0, o:0}); o.n++; if(x.type === 'in') o.i += Number(x.amount)||0; else o.o += Number(x.amount)||0;
+      });
+    });
+    var arr = Object.keys(g).map(function(k){ return g[k]; }).filter(function(o){ return o.n >= 2; }).sort(function(a,b){ return (b.i + b.o) - (a.i + a.o); }).slice(0, 12);
+    box.style.display = arr.length ? 'block' : 'none';
+    box.innerHTML = arr.length ? '<div style="font-size:12.5px;color:var(--text-dim);margin-bottom:4px">ملخص حسب البيان (اضغط كلمة للبحث بها)</div><div style="display:flex;gap:6px;overflow-x:auto;white-space:nowrap;padding-bottom:4px">' +
+      arr.map(function(o){ return '<button type="button" class="btn btn-sm" data-sw-group="' + esc(o.w) + '" style="flex:none">' + esc(o.w) + ' (' + o.n + ')' + (o.o ? ' · مصروف ' + money(o.o) : '') + (o.i ? ' · دخل ' + money(o.i) : '') + '</button>'; }).join('') + '</div>' : '';
+  }
   window.updateSawDash = function(){
     var el = $('swDashIn'); if(!el) return;
     var a = list(), i = a.filter(function(x){ return x.type==='in'; }).reduce(function(t,x){ return t + (Number(x.amount)||0); }, 0), o = a.filter(function(x){ return x.type==='out'; }).reduce(function(t,x){ return t + (Number(x.amount)||0); }, 0), n = i - o;
@@ -9357,21 +9395,22 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     var all = list(), q = query.trim();
     var sel = $('swMonth'), ms = monthsOf(all);
     sel.innerHTML = '<option value="">كل الأشهر</option>' + ms.map(function(m){ return '<option value="'+m+'"' + (m===month?' selected':'') + '>' + m + '</option>'; }).join('');
-    var rows = all.filter(function(x){ return (!month || (x.date||'').slice(0,7) === month) && (!q || (x.desc||'').indexOf(q) > -1 || String(x.amount).indexOf(q) > -1); })
+    var rows = filtered()
       .sort(function(a,b){ return String(b.date).localeCompare(String(a.date)) || (b.at||0) - (a.at||0); });
     var ins = rows.filter(function(x){ return x.type==='in'; }), outs = rows.filter(function(x){ return x.type==='out'; });
     var sum = function(a){ return a.reduce(function(s,x){ return s + (Number(x.amount)||0); }, 0); };
     var net = sum(ins) - sum(outs);
     $('swStatIn').textContent = money(sum(ins)) + ' دج'; $('swStatOut').textContent = money(sum(outs)) + ' دج';
     $('swNet').className = 'stat-num ' + (net >= 0 ? 'pos' : 'neg'); $('swNet').textContent = (net<0?'-':'') + money(Math.abs(net)) + ' دج';
-    $('swSummaryLabel').textContent = month ? 'الملخص المالي لشهر ' + month : 'الملخص المالي (كل الأشهر)';
+    $('swSummaryLabel').textContent = (month ? 'الملخص المالي لشهر ' + month : 'الملخص المالي (كل الأشهر)') + (q ? ' — نتيجة البحث: ' + q + ' (' + rows.length + ' بند)' : '');
+    renderGroups();
     $('swInTotal').textContent = money(sum(ins)); $('swOutTotal').textContent = money(sum(outs));
     $('swInTable').innerHTML = table('in', ins); $('swOutTable').innerHTML = table('out', outs);
     renderPreview();
   }
   window.renderSawmill = render;
 
-  function periodRows(){ return list().filter(function(x){ return !month || (x.date||'').slice(0,7) === month; }); }
+  function periodRows(){ return filtered(); }
   function sumOf(a){ return a.reduce(function(t,x){ return t + (Number(x.amount)||0); }, 0); }
   function summaryHtml(all){
     var i = sumOf(all.filter(function(x){ return x.type==='in'; })), o = sumOf(all.filter(function(x){ return x.type==='out'; })), n = i - o;
@@ -9385,13 +9424,13 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
   function printLedger(type){
     var items = periodRows().filter(function(x){ return x.type === type; });
     if(!items.length){ toast(type==='in' ? 'لا يوجد دخل مسجّل بالمنشرة' : 'لا يوجد مصروف مسجّل بالمنشرة'); return; }
-    showLedger((type==='in' ? 'سجل دخل المنشرة' : 'سجل مصروف المنشرة') + (month ? ' — ' + month : ''), ledgerRows(items), true, true, 22, summaryHtml(periodRows()));
+    showLedger((type==='in' ? 'سجل دخل المنشرة' : 'سجل مصروف المنشرة') + (month ? ' — ' + month : '') + queryLabel(), ledgerRows(items), true, true, 22, summaryHtml(periodRows()));
   }
   function printSummary(){
     var items = periodRows();
     if(!items.length){ toast('لا توجد بنود مسجّلة بالمنشرة'); return; }
     var rows = ledgerRows(items);
-    showLedger('الملخص المالي للمنشرة' + (month ? ' — ' + month : ' — كل الأشهر'), rows, true, true, 22, summaryHtml(items));
+    showLedger('الملخص المالي للمنشرة' + (month ? ' — ' + month : ' — كل الأشهر') + queryLabel(), rows, true, true, 22, summaryHtml(items));
     var tb = document.querySelector('#ledgerPrintArea .totals-row.grand span:last-child'); if(tb) tb.textContent = 'عدد البنود: ' + items.length;
   }
 
@@ -9464,6 +9503,7 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
         '<div class="stat-card" style="--stat-color:var(--verdigris)"><div class="stat-label">الدخل</div><div class="stat-num pos" id="swStatIn">0 دج</div></div>' +
         '<div class="stat-card" style="--stat-color:var(--danger)"><div class="stat-label">المصروف</div><div class="stat-num neg" id="swStatOut">0 دج</div></div>' +
         '<div class="stat-card" style="--stat-color:var(--brass)"><div class="stat-label">الرصيد الصافي</div><div class="stat-num" id="swNet">0 دج</div></div></div>' +
+      '<div id="swGroups" style="display:none;margin-bottom:12px"></div>' +
       '<div class="panel"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><select id="swMonth"></select><input type="search" id="swSearch" placeholder="بحث بالبيان أو المبلغ" style="min-width:160px"></div></div>' +
       '<div class="panel"><div class="panel-head"><h2>الدخل</h2><span class="tag" id="swInTotal"></span></div><div id="swInTable"></div></div>' +
       '<div class="panel"><div class="panel-head"><h2>المصروف</h2><span class="tag" id="swOutTotal"></span></div><div id="swOutTable"></div></div>';
@@ -9513,6 +9553,7 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     });
     $('swMonth').addEventListener('change', function(e){ month = e.target.value; render(); });
     $('swSearch').addEventListener('input', function(e){ query = e.target.value; render(); });
+    $('swGroups').addEventListener('click', function(e){ var b = e.target.closest('[data-sw-group]'); if(!b) return; query = b.dataset.swGroup; $('swSearch').value = query; render(); });
     $('swPrintIn').addEventListener('click', function(){ printLedger('in'); });
     $('swPrintSum').addEventListener('click', printSummary);
     $('swPrintOut').addEventListener('click', function(){ printLedger('out'); });

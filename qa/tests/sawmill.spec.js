@@ -191,3 +191,26 @@ test('ملف الاسترجاع يحتوي بيانات المنشرة', async (
   const d = JSON.parse(txt);
   expect(d.sawmill.items.length).toBe(1); expect(d.sawmill.items[0].amount).toBe(10000);
 });
+
+test('بحث المنشرة الذكي: النوع + كلمة، والمجاميع تتبعه', async ({ page }) => {
+  await openOffline(page, '/');
+  const r = await page.evaluate(() => {
+    window.__swItems = [
+      {id:'1',type:'out',date:'2026-12-01',desc:'مصطفى دفعة',amount:30000,at:1},
+      {id:'2',type:'out',date:'2026-12-02',desc:'مصطفى سلفة',amount:20000,at:2},
+      {id:'3',type:'in',date:'2026-12-03',desc:'مصطفى بقايا',amount:5000,at:3},
+      {id:'4',type:'out',date:'2026-12-04',desc:'عمال',amount:7000,at:4}];
+    const s = document.getElementById('swSearch'); const out = {};
+    const run = (q) => { s.value = q; s.dispatchEvent(new Event('input', {bubbles:true})); return [swStatIn.textContent, swStatOut.textContent, swNet.textContent]; };
+    out.mustafaOut = run('مصروف مصطفى'); out.typo = run('مسروف مصطفى'); out.all = run('مصطفى'); out.inOnly = run('دخل'); out.workers = run('عمال');
+    out.groups = document.getElementById('swGroups').innerHTML;
+    run(''); out.groups2 = document.getElementById('swGroups').textContent;
+    return out;
+  });
+  expect(r.mustafaOut[1]).toContain('50'); expect(r.mustafaOut[0]).toContain('0 ');
+  expect(r.typo[1]).toContain('50');
+  expect(r.all[0]).toContain('5'); expect(r.all[1]).toContain('50');
+  expect(r.inOnly[0]).toContain('5'); expect(r.inOnly[1]).toContain('0 ');
+  expect(r.workers[1]).toContain('7');
+  expect(r.groups2).toContain('مصطفى');
+});
