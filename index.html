@@ -9465,6 +9465,19 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
       $('swDate').value = $('swDate').value || today(); render(); window.scrollTo(0,0);
     });
 
+    // فواصل الآلاف أثناء الكتابة داخل خانة التسجيل السريع (المؤشر يبقى مكانه)
+    $('swText').addEventListener('input', function(){
+      var ta = this, v = ta.value, pos = ta.selectionStart, dig = 0;
+      for(var i=0;i<pos;i++){ if(/[0-9٠-٩۰-۹]/.test(v.charAt(i))) dig++; }
+      var nv = digits(v).replace(/(^|[^\d.,])(\d[\d,]{3,})(?![\d.])/g, function(m, pre, num){
+        var raw = num.replace(/,/g, ''); if(raw.length < 4 || /^0/.test(raw)) return m;
+        return pre + raw.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      });
+      if(nv === v) return;
+      ta.value = nv; var c = 0, np = nv.length;
+      if(dig === 0) np = 0; else for(var j=0;j<nv.length;j++){ if(/\d/.test(nv.charAt(j))) c++; if(c === dig){ np = j + 1; break; } }
+      try{ ta.setSelectionRange(np, np); }catch(e){}
+    });
     $('swText').addEventListener('blur', correctBox);
     $('swText').addEventListener('keyup', function(e){ if(e.key === 'Enter') correctBox(); });
     $('swSaveNow').addEventListener('click', function(){
@@ -9572,7 +9585,7 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
 <script id="money-inputs">/* خانات المبالغ (السعر، الدفعة، الخصم، المصروف): فواصل الآلاف وانت عم تكتب (150,000) حتى تعرف الرقم من أول نظرة.
    الفواصل للعرض بس: el.value بيرجّع الرقم صافي (150000)، فكل الحسابات والحفظ متل ما هي. */
 (function(){
-  var SEL='.it-price,.pm-amount,.inv-it-price,.inv-pm-amount,#rcpDiscount,#expAmount,.em-amt,.sg-amt,#plItemPrice,[data-money]';
+  var SEL='.it-price,.pm-amount,.inv-it-price,.inv-pm-amount,#rcpDiscount,#expAmount,.em-amt,.sg-amt,#plItemPrice,#swEdAmt,[data-money]';
   var D=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
   function raw(s){
     s=String(s==null?'':s); if(window.latinDigits) s=window.latinDigits(s,true);

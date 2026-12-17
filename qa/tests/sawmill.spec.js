@@ -115,7 +115,7 @@ test('المنشرة: زر تسجيل ظاهر وتصحيح داخل الخان�
   await expect(page.locator('#swSaveNow')).toBeVisible();
   await page.fill('#swText', '200000 مصرف رخام');
   await page.locator('#swText').blur();
-  await expect(page.locator('#swText')).toHaveValue('200000 مصروف رخام');
+  await expect(page.locator('#swText')).toHaveValue('200,000 مصروف رخام');
   await expect(page.locator('#swNote')).toContainText('مصرف ← مصروف');
 });
 
@@ -166,4 +166,17 @@ test('أيقونة البحث بلوحة التحكم تفتح الخانة وت
     return [a, o, c, !!b.closest('.fin-lock-row')];
   });
   expect(r).toEqual(['none', '', 'none', true]);
+});
+
+test('فواصل الآلاف أثناء الكتابة بخانة المنشرة', async ({ page }) => {
+  await openOffline(page, '/');
+  const r = await page.evaluate(() => {
+    const ta = document.getElementById('swText'); ta.value = '٢٠٠٠٠٠ مصروف رخام'; ta.setSelectionRange(6, 6);
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+    const a = ta.value, caret = ta.selectionStart;
+    ta.value = '200000 مصروف رخام\n10000 دخل'; ta.dispatchEvent(new Event('input', { bubbles: true }));
+    return { a, caret, b: ta.value, parsed: window.parseSawmillText(ta.value).map(x => x.amount) };
+  });
+  expect(r.a).toBe('200,000 مصروف رخام'); expect(r.caret).toBe(7);
+  expect(r.b).toBe('200,000 مصروف رخام\n10,000 دخل'); expect(r.parsed).toEqual([200000, 10000]);
 });
