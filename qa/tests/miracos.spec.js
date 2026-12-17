@@ -640,7 +640,7 @@ test.describe('البحث الشامل', () => {
   test('خانة البحث على لوحة التحكم بتعرض النتائج وبتفتح الوصل، وبلا تمرير أفقي على الجوال', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await seed(page);
-    await page.fill('#globalSearchInput', 'بلقاسم');
+    await page.click('#gsToggle'); await page.fill('#globalSearchInput', 'بلقاسم');
     await expect(page.locator('#globalSearchResults [data-gs]')).toHaveCount(2);
     await page.locator('#globalSearchResults [data-gs]').first().click();
     await expect(page.locator('#viewReceiptOverlay.show, #viewInvoiceOverlay.show')).toHaveCount(1);

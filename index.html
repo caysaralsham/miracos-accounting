@@ -7518,6 +7518,18 @@ window.globalSearch = globalSearch;
     <input type="search" id="globalSearchInput" placeholder="بحث شامل: رقم موديل، منتج، زبون، هاتف، عنوان، رقم دوفي أو وصل أو طلبية، تاريخ (20.01.2026)..." autocomplete="off" style="flex:1;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px"></div>
     <div id="globalSearchResults" style="margin-top:8px"></div>`;
   const tb = document.querySelector('#view-dashboard .topbar'); if(tb) tb.insertAdjacentElement('afterend', box);
+  // خانة البحث مخفية، وتفتحها أيقونة صغيرة بجانب زر الملخص المالي
+  box.style.display = 'none';
+  const lockRow = document.querySelector('#view-dashboard .fin-lock-row');
+  const gsBtn = document.createElement('button'); gsBtn.type = 'button'; gsBtn.id = 'gsToggle'; gsBtn.title = 'بحث شامل'; gsBtn.setAttribute('aria-label','بحث شامل'); gsBtn.setAttribute('aria-expanded','false');
+  gsBtn.style.cssText = 'font:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--marble);margin-inline-start:8px;vertical-align:middle';
+  gsBtn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
+  if(lockRow) lockRow.appendChild(gsBtn);
+  const gsOpen = (on)=>{ box.style.display = on ? '' : 'none'; gsBtn.setAttribute('aria-expanded', on ? 'true' : 'false'); if(on) setTimeout(()=>{ const i = document.getElementById('globalSearchInput'); if(i) i.focus(); }, 0); };
+  gsBtn.addEventListener('click', ()=> gsOpen(box.style.display === 'none'));
+  box.addEventListener('keydown', e=>{ if(e.key === 'Escape') gsOpen(false); });
+  box.addEventListener('focusout', ()=>{ setTimeout(()=>{ const i = document.getElementById('globalSearchInput'); if(i && !i.value.trim() && !box.contains(document.activeElement)) gsOpen(false); }, 150); });
+  box.addEventListener('input', ()=>{ if(box.style.display === 'none') gsOpen(true); });
   let t = null, last = [];
   const run = ()=>{ const q = document.getElementById('globalSearchInput').value; const res = document.getElementById('globalSearchResults');
     if(!q.trim()){ res.innerHTML=''; last=[]; return; }

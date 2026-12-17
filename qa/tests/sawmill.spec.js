@@ -91,7 +91,7 @@ test('تسجيل المنشرة بخانات، وطباعة الدخل والم�
 });
 
 test('المنشرة: تصحيح إملائي وتنبيه خطأ وترتيب الشاشة', async ({ page }) => {
-  await openOffline(page, 'http://localhost:4174/index.html');
+  await openOffline(page, '/');
   const r = await page.evaluate(() => {
     const a = window.parseSawmillText('200000 مصرف رخام\n10000 دحل بقايا\n5000 بقايا\n300 مصروف');
     return a.map(x => [x.type, x.amount, x.fix || '', !!x.err, x.ok]);
@@ -110,7 +110,7 @@ test('المنشرة: تصحيح إملائي وتنبيه خطأ وترتيب �
 });
 
 test('المنشرة: زر تسجيل ظاهر وتصحيح داخل الخانة', async ({ page }) => {
-  await openOffline(page, 'http://localhost:4174/index.html');
+  await openOffline(page, '/');
   await page.evaluate(() => { document.getElementById('view-sawmill').style.display = 'block'; });
   await expect(page.locator('#swSaveNow')).toBeVisible();
   await page.fill('#swText', '200000 مصرف رخام');
@@ -120,7 +120,7 @@ test('المنشرة: زر تسجيل ظاهر وتصحيح داخل الخان�
 });
 
 test('المنشرة: ملخص مالي دخل ومصروف ورصيد', async ({ page }) => {
-  await openOffline(page, 'http://localhost:4174/index.html');
+  await openOffline(page, '/');
   const t = await page.evaluate(() => {
     window.__swItems = [{id:'a',type:'in',date:'2026-12-01',desc:'x',amount:10000,at:1},{id:'b',type:'out',date:'2026-12-02',desc:'y',amount:12000,at:2}];
     window.renderSawmill();
@@ -130,7 +130,7 @@ test('المنشرة: ملخص مالي دخل ومصروف ورصيد', async (
 });
 
 test('المنشرة: طباعة الملخص وترتيب أعمدة التقرير', async ({ page }) => {
-  await openOffline(page, 'http://localhost:4174/index.html');
+  await openOffline(page, '/');
   const r = await page.evaluate(() => {
     window.__swItems = [{id:'a',type:'in',date:'2026-12-01',desc:'بقايا',amount:10000,at:1},{id:'b',type:'out',date:'2026-12-02',desc:'رخام',amount:4000,at:2}];
     window.renderSawmill();
@@ -145,7 +145,7 @@ test('المنشرة: طباعة الملخص وترتيب أعمدة التقر
 });
 
 test('عمولة مقرّبة بدون كسور وملخص المنشرة بلوحة التحكم منفصل', async ({ page }) => {
-  await openOffline(page, 'http://localhost:4174/index.html');
+  await openOffline(page, '/');
   const r = await page.evaluate(() => {
     window.__swItems = [{id:'a',type:'in',date:'2026-12-01',desc:'x',amount:10000,at:1},{id:'b',type:'out',date:'2026-12-02',desc:'y',amount:3000,at:2}];
     window.updateSawDash();
@@ -155,4 +155,15 @@ test('عمولة مقرّبة بدون كسور وملخص المنشرة بلو
   expect(r.i).toContain('10'); expect(r.o).toContain('3'); expect(r.n).toContain('7');
   expect(r.wrapInsideFin).toBe(false);
   expect(r.com).not.toMatch(/[.,]\d{3},\d|,\d{1,2}\s/);
+});
+
+test('أيقونة البحث بلوحة التحكم تفتح الخانة وتغلقها', async ({ page }) => {
+  await openOffline(page, '/');
+  const r = await page.evaluate(() => {
+    const box = document.getElementById('globalSearchBox'), b = document.getElementById('gsToggle');
+    const a = box.style.display; b.click(); const o = box.style.display;
+    box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); const c = box.style.display;
+    return [a, o, c, !!b.closest('.fin-lock-row')];
+  });
+  expect(r).toEqual(['none', '', 'none', true]);
 });
