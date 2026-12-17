@@ -108,3 +108,13 @@ test('المنشرة: تصحيح إملائي وتنبيه خطأ وترتيب �
   });
   expect(order).toBe(true);
 });
+
+test('المنشرة: زر تسجيل ظاهر وتصحيح داخل الخانة', async ({ page }) => {
+  await openOffline(page, 'http://localhost:4174/index.html');
+  await page.evaluate(() => { document.getElementById('view-sawmill').style.display = 'block'; });
+  await expect(page.locator('#swSaveNow')).toBeVisible();
+  await page.fill('#swText', '200000 مصرف رخام');
+  await page.locator('#swText').blur();
+  await expect(page.locator('#swText')).toHaveValue('200000 مصروف رخام');
+  await expect(page.locator('#swNote')).toContainText('مصرف ← مصروف');
+});

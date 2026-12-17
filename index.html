@@ -9247,6 +9247,20 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     }
     return null;
   }
+  // يصحّح النص داخل الخانة نفسها ويرجع ملاحظات التصحيح
+  function correctBox(){
+    var ta = $('swText'), note = $('swNote'); if(!ta) return;
+    var carry = false, notes = [], changed = false;
+    var lines = digits(ta.value).split('\n').map(function(line){
+      var t = line.trim(); if(!t) return line;
+      var hasType = IN_RE.test(t) || OUT_RE.test(t), hasNum = NUM_RE.test(t);
+      if(!hasType && !carry){ var f = fixTypeWord(t); if(f){ notes.push(f.from + ' ← ' + f.to); changed = true; t = f.line; hasType = true; } }
+      if(hasType && !hasNum) carry = true;
+      return t === line.trim() ? line : t;
+    });
+    if(changed) ta.value = lines.join('\n');
+    if(note){ note.innerHTML = notes.length ? '⚠ صُحِّحت كلمة: ' + esc(notes.join('، ')) : ''; note.style.display = notes.length ? 'block' : 'none'; }
+  }
   window.parseSawmillText = function(text){
     var out = [], carry = null;
     digits(text).split(/[\n;؛]+/).forEach(function(line){
@@ -9380,8 +9394,8 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
       '<div class="panel" style="max-width:640px"><div class="panel-head"><h2>تسجيل سريع</h2></div>' +
         '<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><label style="font-size:14px;font-weight:700">التاريخ</label><input type="text" id="swDate" class="date-field" maxlength="10" inputmode="numeric" style="width:140px"></div>' +
         '<textarea id="swText" rows="4" placeholder="اكتب بنداً بكل سطر، مثال:&#10;200000 مصروف رخام&#10;10000 دخل بقايا&#10;(أو اكتب «مصروف» مرة واحدة ثم أسطر المبالغ)" style="width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px"></textarea>' +
-        '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button class="btn btn-primary" id="swParse">معاينة</button><button class="btn" id="swGrid">تسجيل بخانات</button><button class="btn btn-primary" id="swSaveAll" hidden></button></div>' +
-        '<div id="swPreview" style="margin-top:10px"></div></div>' +
+        '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button class="btn btn-primary" id="swSaveNow">تسجيل</button><button class="btn" id="swParse">معاينة</button><button class="btn" id="swGrid">تسجيل بخانات</button><button class="btn btn-primary" id="swSaveAll" hidden></button></div>' +
+        '<div id="swNote" style="display:none;margin-top:8px;background:#FFF6D6;color:#8A6D00;padding:6px 10px;border-radius:8px;font-size:13px"></div><div id="swPreview" style="margin-top:10px"></div></div>' +
       '<div class="panel"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div><div id="swNetLabel" style="font-size:13px;color:var(--text-dim)"></div><div id="swNet" style="font-size:24px;font-weight:800"></div></div><span style="flex:1"></span><select id="swMonth"></select><input type="search" id="swSearch" placeholder="بحث بالبيان أو المبلغ" style="min-width:160px"></div></div>' +
       '<div class="panel"><div class="panel-head"><h2>الدخل</h2><span class="tag" id="swInTotal"></span></div><div id="swInTable"></div></div>' +
       '<div class="panel"><div class="panel-head"><h2>المصروف</h2><span class="tag" id="swOutTotal"></span></div><div id="swOutTable"></div></div>';
@@ -9397,6 +9411,15 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
       $('swDate').value = $('swDate').value || today(); render(); window.scrollTo(0,0);
     });
 
+    $('swText').addEventListener('blur', correctBox);
+    $('swText').addEventListener('keyup', function(e){ if(e.key === 'Enter') correctBox(); });
+    $('swSaveNow').addEventListener('click', function(){
+      correctBox(); pending = window.parseSawmillText($('swText').value);
+      if(!pending.length){ toast('اكتب بنداً واحداً على الأقل'); return; }
+      renderPreview();
+      if(pending.every(function(p){ return p.type && p.amount > 0; }) && !pending.some(function(p){ return p.fix; })) $('swSaveAll').click();
+      else toast(pending.every(function(p){ return p.type && p.amount > 0; }) ? 'راجع الكلمات المصحّحة ثم اضغط «سجّل الكل»' : 'يوجد خطأ بالأسطر الحمراء، صحّحه أولاً');
+    });
     $('swParse').addEventListener('click', function(){ pending = window.parseSawmillText($('swText').value); if(!pending.length) toast('اكتب بنداً واحداً على الأقل'); renderPreview(); });
     $('swPreview').addEventListener('change', function(e){ var i = e.target.dataset.swType; if(i!==undefined){ pending[i].type = e.target.value || null; pending[i].ok = !!(pending[i].type && pending[i].amount>0); renderPreview(); } });
     $('swPreview').addEventListener('click', function(e){ var b = e.target.closest('[data-sw-rm]'); if(b){ pending.splice(+b.dataset.swRm, 1); renderPreview(); } });
