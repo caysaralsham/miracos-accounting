@@ -214,3 +214,19 @@ test('بحث المنشرة الذكي: النوع + كلمة، والمجامي
   expect(r.workers[1]).toContain('7');
   expect(r.groups2).toContain('مصطفى');
 });
+
+test('تطبيق المنشرة على هاتف: لا تمرير أفقي', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  await openOffline(page, '/index.html?app=sawmill');
+  const r = await page.evaluate(() => {
+    document.getElementById('view-sawmill').style.display = 'block';
+    window.__swItems = []; for (let i = 0; i < 12; i++) window.__swItems.push({id:'i'+i,type:i%2?'in':'out',date:'2026-12-'+String(i+1).padStart(2,'0'),desc:'مصروف طويل جداً لبيان مصطفى والعمال والرخام رقم '+i,amount:1000000+i,at:i});
+    window.renderSawmill();
+    const de = document.documentElement;
+    return { sw: de.scrollWidth, cw: de.clientWidth, ox: getComputedStyle(document.body).overflowX };
+  });
+  expect(r.sw).toBeLessThanOrEqual(r.cw + 1);
+  expect(r.ox).toBe('hidden');
+  await ctx.close();
+});

@@ -19,6 +19,12 @@ html.sawmill-app #cloudBanner, html.sawmill-app .sidebar-toggle, html.sawmill-ap
 html.sawmill-app{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 html.sawmill-app #view-sawmill input, html.sawmill-app #view-sawmill select, html.sawmill-app #view-sawmill textarea, html.sawmill-app #view-sawmill button{ font-family:inherit; font-size:16px; }
 html.sawmill-app #view-sawmill .btn{ min-height:44px; }
+html.sawmill-app, html.sawmill-app body{ overflow-x:hidden !important; max-width:100vw; overscroll-behavior-x:none; touch-action:pan-y; }
+html.sawmill-app #view-sawmill, html.sawmill-app #view-sawmill *{ max-width:100%; box-sizing:border-box; }
+html.sawmill-app #view-sawmill .panel{ overflow-x:hidden; }
+html.sawmill-app #view-sawmill table{ table-layout:fixed; }
+html.sawmill-app #view-sawmill .btn-sm{ min-height:36px; padding:4px 8px; }
+#swEditOverlay > div, #swGridOverlay > div{ max-width:100%; box-sizing:border-box; }
 #view-sawmill .sw-stats{ grid-template-columns:repeat(3,1fr); gap:10px; }
 #view-sawmill .sw-stats .stat-card{ padding:12px 12px 12px 10px; }
 #view-sawmill .sw-stats .stat-num{ font-size:clamp(14px,4.2vw,24px); white-space:nowrap; }
@@ -9339,8 +9345,8 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
   function monthsOf(a){ var s = {}; a.forEach(function(x){ if(x.date) s[x.date.slice(0,7)] = 1; }); return Object.keys(s).sort().reverse(); }
   function table(type, rows){
     if(!rows.length) return '<div class="empty-state" style="padding:14px 0;">لا توجد بنود.</div>';
-    return '<div style="max-height:420px;overflow:auto"><table style="width:100%"><thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th style="width:76px"></th></tr></thead><tbody>' + rows.map(function(x){
-      return '<tr><td style="white-space:nowrap">' + esc(x.date) + '</td><td class="sw-desc" style="white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis;cursor:pointer" title="' + esc(x.desc) + '">' + esc(x.desc) + '</td>' +
+    return '<div style="max-height:420px;overflow-y:auto;overflow-x:hidden"><table class="sw-table" style="width:100%;table-layout:fixed"><colgroup><col style="width:92px"><col><col style="width:88px"><col style="width:78px"></colgroup><thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th></th></tr></thead><tbody>' + rows.map(function(x){
+      return '<tr><td style="white-space:nowrap">' + esc(x.date) + '</td><td class="sw-desc" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer" title="' + esc(x.desc) + '">' + esc(x.desc) + '</td>' +
         '<td style="white-space:nowrap;font-weight:700">' + money(x.amount) + '</td>' +
         '<td style="white-space:nowrap"><button type="button" class="btn btn-sm" data-sw-edit="' + x.id + '" title="تعديل">✎</button> <button type="button" class="btn btn-sm" data-sw-del="' + x.id + '" title="حذف">🗑</button></td></tr>';
     }).join('') + '</tbody></table></div>';
@@ -9380,8 +9386,8 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     });
     var arr = Object.keys(g).map(function(k){ return g[k]; }).filter(function(o){ return o.n >= 2; }).sort(function(a,b){ return (b.i + b.o) - (a.i + a.o); }).slice(0, 12);
     box.style.display = arr.length ? 'block' : 'none';
-    box.innerHTML = arr.length ? '<div style="font-size:12.5px;color:var(--text-dim);margin-bottom:4px">ملخص حسب البيان (اضغط كلمة للبحث بها)</div><div style="display:flex;gap:6px;overflow-x:auto;white-space:nowrap;padding-bottom:4px">' +
-      arr.map(function(o){ return '<button type="button" class="btn btn-sm" data-sw-group="' + esc(o.w) + '" style="flex:none">' + esc(o.w) + ' (' + o.n + ')' + (o.o ? ' · مصروف ' + money(o.o) : '') + (o.i ? ' · دخل ' + money(o.i) : '') + '</button>'; }).join('') + '</div>' : '';
+    box.innerHTML = arr.length ? '<div style="font-size:12.5px;color:var(--text-dim);margin-bottom:4px">ملخص حسب البيان (اضغط كلمة للبحث بها)</div><div id="swGroupsRow" style="display:flex;flex-wrap:wrap;gap:6px;max-height:78px;overflow:hidden">' +
+      arr.map(function(o){ return '<button type="button" class="btn btn-sm" data-sw-group="' + esc(o.w) + '" style="flex:none">' + esc(o.w) + ' (' + o.n + ')' + (o.o ? ' · مصروف ' + money(o.o) : '') + (o.i ? ' · دخل ' + money(o.i) : '') + '</button>'; }).join('') + '</div>' + (arr.length > 4 ? '<button type="button" class="btn btn-sm" id="swGroupsMore" style="margin-top:6px">عرض الكل</button>' : '') : '';
   }
   window.updateSawDash = function(){
     var el = $('swDashIn'); if(!el) return;
@@ -9553,7 +9559,9 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     });
     $('swMonth').addEventListener('change', function(e){ month = e.target.value; render(); });
     $('swSearch').addEventListener('input', function(e){ query = e.target.value; render(); });
-    $('swGroups').addEventListener('click', function(e){ var b = e.target.closest('[data-sw-group]'); if(!b) return; query = b.dataset.swGroup; $('swSearch').value = query; render(); });
+    $('swGroups').addEventListener('click', function(e){
+      if(e.target.id === 'swGroupsMore'){ var r = $('swGroupsRow'), open = r.style.maxHeight === 'none'; r.style.maxHeight = open ? '78px' : 'none'; e.target.textContent = open ? 'عرض الكل' : 'إخفاء'; return; }
+      var b = e.target.closest('[data-sw-group]'); if(!b) return; query = b.dataset.swGroup; $('swSearch').value = query; render(); });
     $('swPrintIn').addEventListener('click', function(){ printLedger('in'); });
     $('swPrintSum').addEventListener('click', printSummary);
     $('swPrintOut').addEventListener('click', function(){ printLedger('out'); });
