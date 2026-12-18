@@ -295,3 +295,19 @@ test('المنشرة: الملخص تحت العنوان، والأزرار ال
   expect(r.btns).toEqual([true, true, true, true, true]);
   expect(r.topbarBtns).toBe(0);
 });
+
+test('المنشرة: قرص رخام بدل المنشار، بلا عبارة الحساب المستقل، وعمود الأزرار ضيّق', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await openOffline(page, '/');
+  const r = await page.evaluate(() => {
+    window.__swItems = [{ id: 'a', type: 'in', date: '2026-12-18', desc: 'بقايا رخام كبيرة للبيع', amount: 55999, at: 1 }];
+    window.renderSawmill();
+    const v = document.getElementById('view-sawmill');
+    const cols = [...v.querySelectorAll('#swInTable col')].map(c => c.style.width);
+    return { saw: document.body.innerHTML.includes('🪚'), disc: !!v.querySelector('h1 svg.sw-disc'), dash: !!document.querySelector('#swDashWrap svg.sw-disc'),
+      note: v.textContent.includes('حساب مستقل') || document.getElementById('swDashWrap').textContent.includes('حساب مستقل'), cols,
+      btns: v.querySelectorAll('#swInTable [data-sw-edit], #swInTable [data-sw-del]').length };
+  });
+  expect(r.saw).toBe(false); expect(r.disc).toBe(true); expect(r.dash).toBe(true); expect(r.note).toBe(false);
+  expect(r.cols).toEqual(['78px', '', '70px', '66px']); expect(r.btns).toBe(2);
+});
