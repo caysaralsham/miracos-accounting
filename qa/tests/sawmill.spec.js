@@ -282,3 +282,17 @@ test('المنشرة: المعاينة الحيّة تفصل البنود أثن
   await expect(page.locator('#swPreview tbody tr')).toHaveCount(2);
   await expect(page.locator('#swSaveAll')).toContainText('سجّل الكل (2)');
 });
+
+test('المنشرة: الملخص تحت العنوان، والأزرار الستة بآخر الصفحة', async ({ page }) => {
+  await openOffline(page, '/');
+  const r = await page.evaluate(() => {
+    const ids = ['swSummaryLabel', 'swText', 'swRange', 'swInTable', 'swOutTable', 'swActions'];
+    const els = ids.map(i => document.getElementById(i));
+    const ordered = els.every((e, i) => i === 0 || (els[i - 1].compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING));
+    const btns = ['swPrintIn', 'swPrintOut', 'swPrintSum', 'swExport', 'swTrashBtn'].map(i => document.getElementById('swActions').contains(document.getElementById(i)));
+    return { ordered, btns, topbarBtns: document.querySelectorAll('#view-sawmill .topbar button').length };
+  });
+  expect(r.ordered).toBe(true);
+  expect(r.btns).toEqual([true, true, true, true, true]);
+  expect(r.topbarBtns).toBe(0);
+});
