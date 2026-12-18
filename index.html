@@ -9376,7 +9376,7 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     return '<div style="max-height:420px;overflow-y:auto;overflow-x:hidden"><table class="sw-table" style="width:100%;table-layout:fixed"><colgroup><col style="width:92px"><col><col style="width:88px"><col style="width:118px"></colgroup><thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th></th></tr></thead><tbody>' + rows.map(function(x){
       return '<tr><td style="white-space:nowrap">' + esc(x.date) + '</td><td class="sw-desc" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer" title="' + esc(x.desc) + '">' + esc(x.desc) + '</td>' +
         '<td style="white-space:nowrap;font-weight:700">' + money(x.amount) + '</td>' +
-        '<td style="white-space:nowrap"><button type="button" class="btn btn-sm" data-sw-copy="' + x.id + '" title="نسخ بتاريخ اليوم">⧉</button> <button type="button" class="btn btn-sm" data-sw-edit="' + x.id + '" title="تعديل">✎</button> <button type="button" class="btn btn-sm" data-sw-del="' + x.id + '" title="حذف">🗑</button></td></tr>';
+        '<td style="white-space:nowrap"><button type="button" class="btn btn-sm" data-sw-edit="' + x.id + '" title="تعديل">✎</button> <button type="button" class="btn btn-sm" data-sw-del="' + x.id + '" title="حذف">🗑</button></td></tr>';
     }).join('') + '</tbody></table></div>';
   }
   // بحث ذكي: «مصروف» / «دخل» تحدّد النوع (مع تصحيح إملائي)، وباقي الكلمات كلها لازم تكون ببيان البند أو مبلغه
@@ -9705,10 +9705,6 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
       if(d){ var x = list().find(function(r){ return r.id === d.dataset.swDel; }); if(!x || !confirm('حذف هذا البند؟ يبقى 30 يوماً بالمحذوفات ويمكن استرجاعه.')) return;
         await swTx(function(items, log, trash){ var i = items.findIndex(function(r){ return r.id === x.id; }); if(i > -1){ var g = items.splice(i,1)[0]; g.deletedAt = Date.now(); trash.unshift(g); } log.unshift(entry('حذف', x)); }); toast('نُقل البند إلى المحذوفات (يُحفظ 30 يوماً)'); }
       if(ed){ var y = list().find(function(r){ return r.id === ed.dataset.swEdit; }); if(y) openEdit(y); }
-      var cp = e.target.closest('[data-sw-copy]');
-      if(cp){ var z = list().find(function(r){ return r.id === cp.dataset.swCopy; }); if(!z) return;
-        var nz = { id: (typeof uid==='function'?uid():String(Date.now())), type: z.type, date: today(), desc: z.desc, amount: z.amount, at: Date.now() };
-        if(await swTx(function(items, log){ items.push(nz); log.unshift(entry('إضافة (نسخ)', nz)); })) toast('نُسخ البند بتاريخ اليوم'); }
     });
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();

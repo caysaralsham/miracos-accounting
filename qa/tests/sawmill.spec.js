@@ -231,7 +231,7 @@ test('تطبيق المنشرة على هاتف: لا تمرير أفقي', asyn
   await ctx.close();
 });
 
-test('المنشرة: تصفية سريعة، نسخ، سلة محذوفات، تصدير، قفل', async ({ page }) => {
+test('المنشرة: تصفية سريعة، تعديل وحذف بلا نسخ، سلة محذوفات، تصدير، قفل', async ({ page }) => {
   await openOffline(page, '/');
   const r = await page.evaluate(async () => {
     const t = new Date(); const p = n => (n<10?'0':'')+n; const today = t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate());
@@ -242,13 +242,12 @@ test('المنشرة: تصفية سريعة، نسخ، سلة محذوفات، �
     const todayIn = swStatIn.textContent, todayOut = swStatOut.textContent;
     document.querySelector('#swRange [data-sw-range=""]').click();
     const allOut = swStatOut.textContent;
-    document.querySelector('[data-sw-copy="a"]').click(); await new Promise(r => setTimeout(r, 200));
-    const afterCopy = window.__swItems.length;
+    const hasCopy = document.querySelectorAll('[data-sw-copy]').length, hasEdit = document.querySelectorAll('[data-sw-edit]').length, hasDel = document.querySelectorAll('[data-sw-del]').length;
     const trashBtn = swTrashBtn.textContent;
-    return { todayIn, todayOut, allOut, afterCopy, trashBtn, lock: !!document.getElementById('swExport') };
+    return { todayIn, todayOut, allOut, hasCopy, hasEdit, hasDel, trashBtn, lock: !!document.getElementById('swExport') };
   });
   expect(r.todayIn).toContain('100'); expect(r.todayOut).toContain('0 '); expect(r.allOut).toContain('50');
-  expect(r.afterCopy).toBe(3); expect(r.lock).toBe(true);
+  expect(r.hasCopy).toBe(0); expect(r.hasEdit).toBe(2); expect(r.hasDel).toBe(2); expect(r.lock).toBe(true);
 });
 
 test('المنشرة: عدة بنود بسطر واحد، والرقم مع وحدة يبقى ببيانه', async ({ page }) => {
