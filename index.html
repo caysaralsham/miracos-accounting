@@ -9307,21 +9307,48 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     if(changed) ta.value = lines.join('\n');
     if(note){ note.innerHTML = notes.length ? '⚠ صُحِّحت كلمة: ' + esc(notes.join('، ')) : ''; note.style.display = notes.length ? 'block' : 'none'; }
   }
+  // يحلّل الرسالة إلى بنود: {type:'in'|'out'|null, amount, desc, raw, ok}
+  // كل سطر قد يحوي عدة بنود: يبدأ بند جديد عند كل رقم (أو كلمة نوع) يأتي بعد بند مكتمل (مبلغ + نوع).
+  // رقم يليه وحدة (متر، سم، كغ...) يبقى ضمن البيان ولا يُعدّ مبلغاً. تُقبل الصيغتان: «2000 مصروف» و«مصروف 2000».
+  var UNIT_RE = /^(متر|أمتار|امتار|م|م2|م3|م²|م³|سم|مم|كم|كغ|كلغ|كغم|كيلو|طن|لتر|ل|قطعة|قطع|حبة|حبات|يوم|أيام|ايام|ساعة|ساعات|شهر|أشهر|اشهر|مرة|مرات|عدد|لوح|ألواح|الواح|صفيحة|صفائح|كيس|أكياس|اكياس|شاحنة|رحلة|رحلات|عامل|عمال|%|x|X|×)$/;
+  var CUR_RE = /^(دج|د\.ج|دينار|دنانير|da|DA)$/;
+  var NUMTOK_RE = /^(?:\d+(?:[.,٬]\d{3})+|\d+(?:[.,]\d+)?)$/;
+  function tokClean(w){ return w.replace(/^[(\[«"']+|[)\]»"'،,:؛.]+$/g, ''); }
+  function tokType(t){ return /^(دخل|وارد|قبض|إيراد|ايراد)$/.test(t) ? 'in' : /^(مصروف|مصاريف|صرف|خرج)$/.test(t) ? 'out' : null; }
+  function tokAmount(s){ return /^\d+([.,٬]\d{3})+$/.test(s) ? Number(s.replace(/[.,٬]/g,'')) : Number(s.replace(',','.')); }
   window.parseSawmillText = function(text){
     var out = [], carry = null;
     digits(text).split(/[\n;؛]+/).forEach(function(line){
       line = line.trim(); if(!line) return;
-      var type = null, t = line, fix = null;
+      var t = line, fix = null;
       if(!carry && !IN_RE.test(t) && !OUT_RE.test(t)){ var f = fixTypeWord(t); if(f){ fix = f; t = f.line; } }
-      if(IN_RE.test(t)){ type = 'in'; t = t.replace(IN_RE, ' '); } else if(OUT_RE.test(t)){ type = 'out'; t = t.replace(OUT_RE, ' '); }
-      var m = t.match(NUM_RE);
-      if(!m){ if(type){ carry = type; return; } out.push({type:null, amount:0, desc:line, raw:line, ok:false, err:'لا يوجد مبلغ ولا نوع (دخل أو مصروف)'}); return; }
-      var s = m[0], amount = /^\d+([.,٬]\d{3})+$/.test(s) ? Number(s.replace(/[.,٬]/g,'')) : Number(s.replace(',','.'));
-      var desc = (t.slice(0, m.index) + ' ' + t.slice(m.index + s.length)).replace(/\s+/g,' ').trim();
-      var ty = type || carry, err = '';
-      if(!ty) err = 'النوع غير مفهوم: اكتب دخل أو مصروف';
-      else if(!(amount > 0)) err = 'المبلغ غير صحيح';
-      out.push({type: ty, amount: amount, desc: desc, raw: line, ok: !!(ty && amount > 0), fix: fix ? (fix.from + ' ← ' + fix.to) : '', err: err});
+      var words = t.split(/\s+/), pieces = [], cur = null, from = out.length;
+      var start = function(){ cur = { type: null, amount: 0, hasAmt: false, desc: [], raw: [] }; pieces.push(cur); return cur; };
+      words.forEach(function(w, i){
+        var c = tokClean(w), ty = tokType(c);
+        if(ty){ if(!cur || cur.type) start(); cur.type = ty; cur.raw.push(w); return; }
+        if(CUR_RE.test(c) && cur && cur.hasAmt){ cur.raw.push(w); return; }
+        if(NUMTOK_RE.test(c)){
+          var nx = words[i+1] ? tokClean(words[i+1]) : '';
+          if(UNIT_RE.test(nx) && cur){ cur.desc.push(w); cur.raw.push(w); return; }   // رقم مع وحدة قياس = جزء من البيان
+          if(!cur || cur.hasAmt) start();
+          cur.amount = tokAmount(c); cur.hasAmt = true; cur.raw.push(w); return;
+        }
+        if(!cur) start(); cur.desc.push(w); cur.raw.push(w);
+      });
+      pieces.forEach(function(p, k){
+        var last = k === pieces.length - 1, desc = p.desc.join(' ').replace(/\s+/g,' ').trim();
+        if(!p.hasAmt){
+          if(p.type && last){ carry = p.type; return; }   // كلمة «مصروف» أو «دخل» لوحدها: تسري على الأسطر اللاحقة
+          if(!p.type){ out.push({type:null, amount:0, desc:p.raw.join(' '), raw:p.raw.join(' '), ok:false, err:'لا يوجد مبلغ ولا نوع (دخل أو مصروف)'}); return; }
+          out.push({type:p.type, amount:0, desc:desc, raw:p.raw.join(' '), ok:false, fix:'', err:'المبلغ غير صحيح'}); return;
+        }
+        var ty = p.type || carry, err = '';
+        if(!ty) err = 'النوع غير مفهوم: اكتب دخل أو مصروف';
+        else if(!(p.amount > 0)) err = 'المبلغ غير صحيح';
+        out.push({type: ty, amount: p.amount, desc: desc, raw: p.raw.join(' '), ok: !!(ty && p.amount > 0), fix: '', err: err});
+      });
+      if(fix){ var hit = null; for(var q = from; q < out.length; q++){ if(out[q].type){ hit = out[q]; break; } } if(!hit) hit = out[from]; if(hit) hit.fix = fix.from + ' ← ' + fix.to; }
     });
     return out;
   };
@@ -9583,7 +9610,7 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
       '<p style="font-size:13px;color:var(--text-dim);margin:0 0 10px">حساب مستقل: لا يدخل بدخل المعرض ولا مصاريفه ولا تقاريره ولا إقفال السنة.</p>' +
       '<div class="panel" style="max-width:640px"><div class="panel-head"><h2>تسجيل سريع</h2></div>' +
         '<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><label style="font-size:14px;font-weight:700">التاريخ</label><input type="text" id="swDate" class="date-field" maxlength="10" inputmode="numeric" style="width:140px"></div>' +
-        '<textarea id="swText" rows="4" placeholder="اكتب بنداً بكل سطر، مثال:&#10;200000 مصروف رخام&#10;10000 دخل بقايا&#10;(أو اكتب «مصروف» مرة واحدة ثم أسطر المبالغ)" style="width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px"></textarea>' +
+        '<textarea id="swText" rows="4" placeholder="اكتب بنداً بكل سطر، أو عدة بنود بسطر واحد، مثال:&#10;200000 مصروف رخام&#10;10000 دخل بقايا 2000 مصروف نقل&#10;(أو اكتب «مصروف» مرة واحدة ثم أسطر المبالغ)" style="width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px"></textarea>' +
         '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button class="btn btn-primary" id="swSaveNow">تسجيل</button><button class="btn" id="swParse">معاينة</button><button class="btn" id="swGrid">تسجيل بخانات</button><button class="btn btn-primary" id="swSaveAll" hidden></button></div>' +
         '<div id="swNote" style="display:none;margin-top:8px;background:#FFF6D6;color:#8A6D00;padding:6px 10px;border-radius:8px;font-size:13px"></div><div id="swPreview" style="margin-top:10px"></div></div>' +
       '<div id="swSummaryLabel" style="font-size:13px;color:var(--text-dim);margin:4px 0 6px"></div>' +
@@ -9619,6 +9646,12 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
       ta.value = nv; var c = 0, np = nv.length;
       if(dig === 0) np = 0; else for(var j=0;j<nv.length;j++){ if(/\d/.test(nv.charAt(j))) c++; if(c === dig){ np = j + 1; break; } }
       try{ ta.setSelectionRange(np, np); }catch(e){}
+    });
+    // معاينة حيّة: كل بند يظهر بسطر مستقل بالجدول أثناء الكتابة، قبل الحفظ
+    var swLiveT = null;
+    $('swText').addEventListener('input', function(){
+      clearTimeout(swLiveT);
+      swLiveT = setTimeout(function(){ pending = window.parseSawmillText($('swText').value); renderPreview(); }, 150);
     });
     $('swText').addEventListener('blur', correctBox);
     $('swText').addEventListener('keyup', function(e){ if(e.key === 'Enter') correctBox(); });

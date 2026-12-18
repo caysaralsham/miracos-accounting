@@ -250,3 +250,35 @@ test('المنشرة: تصفية سريعة، نسخ، سلة محذوفات، �
   expect(r.todayIn).toContain('100'); expect(r.todayOut).toContain('0 '); expect(r.allOut).toContain('50');
   expect(r.afterCopy).toBe(3); expect(r.lock).toBe(true);
 });
+
+test('المنشرة: عدة بنود بسطر واحد، والرقم مع وحدة يبقى ببيانه', async ({ page }) => {
+  await openOffline(page, '/');
+  const r = await page.evaluate(() => {
+    const f = s => window.parseSawmillText(s).map(p => [p.type, p.amount, p.desc, p.ok]);
+    return {
+      a: f('2000 مصروف نقل 55999 دخل بقايا'),
+      b: f('مصروف 2000 55999 دخل'),
+      c: f('مصروف 2000\n55999 دخل'),
+      d: f('2000 مصروف رخام 20 متر 5000 دخل بقايا'),
+      e: f('2,000 مصروف نقل 55,999 دخل بقايا'),
+      g: f('مصروف\n2000 رخام 3000 نقل'),
+      h: f('2000 55999 دخل'),
+    };
+  });
+  expect(r.a).toEqual([['out', 2000, 'نقل', true], ['in', 55999, 'بقايا', true]]);
+  expect(r.b).toEqual([['out', 2000, '', true], ['in', 55999, '', true]]);
+  expect(r.c).toEqual(r.b);
+  expect(r.d).toEqual([['out', 2000, 'رخام 20 متر', true], ['in', 5000, 'بقايا', true]]);
+  expect(r.e).toEqual([['out', 2000, 'نقل', true], ['in', 55999, 'بقايا', true]]);
+  expect(r.g).toEqual([['out', 2000, 'رخام', true], ['out', 3000, 'نقل', true]]);
+  expect(r.h[0][3]).toBe(false);   // 2000 بلا نوع → خطأ أحمر لا يُحفظ
+  expect(r.h[1]).toEqual(['in', 55999, '', true]);
+});
+
+test('المنشرة: المعاينة الحيّة تفصل البنود أثناء الكتابة', async ({ page }) => {
+  await openOffline(page, '/');
+  await page.evaluate(() => { document.querySelector('.nav-item[data-view="sawmill"]').click(); });
+  await page.locator('#swText').pressSequentially('2000 مصروف نقل 55999 دخل بقايا');
+  await expect(page.locator('#swPreview tbody tr')).toHaveCount(2);
+  await expect(page.locator('#swSaveAll')).toContainText('سجّل الكل (2)');
+});
