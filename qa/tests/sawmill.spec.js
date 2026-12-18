@@ -230,3 +230,23 @@ test('تطبيق المنشرة على هاتف: لا تمرير أفقي', asyn
   expect(r.ox).toBe('hidden');
   await ctx.close();
 });
+
+test('المنشرة: تصفية سريعة، نسخ، سلة محذوفات، تصدير، قفل', async ({ page }) => {
+  await openOffline(page, '/');
+  const r = await page.evaluate(async () => {
+    const t = new Date(); const p = n => (n<10?'0':'')+n; const today = t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate());
+    const old = new Date(t.getTime() - 40*86400000); const oldS = old.getFullYear()+'-'+p(old.getMonth()+1)+'-'+p(old.getDate());
+    window.__swItems = [{id:'a',type:'in',date:today,desc:'اليوم',amount:100,at:1},{id:'b',type:'out',date:oldS,desc:'قديم',amount:50,at:2}];
+    window.__swTrash = []; window.renderSawmill();
+    document.querySelector('#swRange [data-sw-range="today"]').click();
+    const todayIn = swStatIn.textContent, todayOut = swStatOut.textContent;
+    document.querySelector('#swRange [data-sw-range=""]').click();
+    const allOut = swStatOut.textContent;
+    document.querySelector('[data-sw-copy="a"]').click(); await new Promise(r => setTimeout(r, 200));
+    const afterCopy = window.__swItems.length;
+    const trashBtn = swTrashBtn.textContent;
+    return { todayIn, todayOut, allOut, afterCopy, trashBtn, lock: !!document.getElementById('swExport') };
+  });
+  expect(r.todayIn).toContain('100'); expect(r.todayOut).toContain('0 '); expect(r.allOut).toContain('50');
+  expect(r.afterCopy).toBe(3); expect(r.lock).toBe(true);
+});
