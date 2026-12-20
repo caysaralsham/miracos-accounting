@@ -9165,39 +9165,56 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var esc = function(t){ return String(t==null?'':t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
-  function mine(){ if(!settings) return []; if(!Array.isArray(settings.myDevices)) settings.myDevices = []; return settings.myDevices; }
-  function isMine(did){ return mine().indexOf(did) > -1; }
-  function pendingList(){ var l = ((settings && settings.auditLog) || []).concat(window.__swLog || []); return l.filter(function(x){ return x.id && x.did && !x.ack && !isMine(x.did); }); }
-  function save(){ try{ if(typeof saveSettings === 'function') return saveSettings(); }catch(e){} }
+  // الجرس 🔔: تنبيه فقط، ولا يصل إلا في حالتين: (1) تسجيل جديد من تطبيق المنشرة على الهاتف، (2) طلبية جديدة أو تعديل عليها من برنامج المعمل
+  var ORD_ACK = 'miracosBellOrders', ORD_BASE = 'miracosBellOrdersBase';
+  function ordAcked(){ try{ return JSON.parse(localStorage.getItem(ORD_ACK) || '{}') || {}; }catch(e){ return {}; } }
+  function ordBase(){ try{ var v = Number(localStorage.getItem(ORD_BASE)); if(!v){ v = Date.now(); localStorage.setItem(ORD_BASE, String(v)); } return v; }catch(e){ return 0; } }
+  function fmtAt(ms){ var d = new Date(ms), p = function(n){ return (n<10?'0':'') + n; }; return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+  function pendingOrders(){
+    var ak = ordAcked(), base = ordBase();
+    return (window.__ordersJobs || []).filter(function(j){ return j && j.upd && j.upd.by === 'factory' && !j.archived && j.upd.at > Math.max(ak[j.id] || 0, base); })
+      .map(function(j){ return { id: 'ord' + j.id, src: 'ord', jobId: j.id, at: j.upd.at, t: fmtAt(j.upd.at), dev: 'المعمل', a: 'طلبية من المعمل', no: j.no ? 'ط-' + String(j.no).padStart(3,'0') : '', name: ((j.cust && j.cust.name) || '') + (j.status ? ' — ' + j.status : '') }; });
+  }
+  function pendingList(){
+    var me = window.myDeviceId ? window.myDeviceId() : '';
+    var sw = (window.__swLog || []).filter(function(x){ return x.id && x.did && !x.ack && x.did !== me && /تطبيق المنشرة/.test(x.dev || ''); });
+    return sw.concat(pendingOrders());
+  }
   function render(){
     var b = $('bellBtn'); if(!b) return;
     var n = pendingList().length, c = $('bellCount'); c.textContent = n; c.hidden = n === 0;
     var panel = $('bellPanel'); if(panel.hidden) return;
-    var me = window.myDeviceId(), isMe = isMine(me), L = pendingList();
-    $('bellBody').innerHTML = (L.length ? L.slice(0,50).map(function(x){
-      var who = (x.no ? '#' + esc(x.no) + ' ' : '') + esc(x.name||'') + (x.total ? ' — ' + esc(String(Math.round(x.total)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')) : '') + (x.note ? ' (' + esc(x.note) + ')' : '');
-      return '<div style="display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)"><div style="flex:1;min-width:0"><div style="font-size:12px;color:var(--text-dim);white-space:nowrap">' + esc(x.t) + ' — ' + esc(x.dev||'') + '</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px" title="' + who + '"><b>' + esc(x.a) + '</b> ' + who + '</div></div></div>';
-    }).join('') : '<div class="empty-state" style="padding:16px 0">لا توجد تنبيهات جديدة.</div>');
-    $('bellMine').textContent = isMe ? '✓ هذا الجهاز جهازي (لا يصلني تنبيه بعملياته) — إلغاء' : 'هذا الجهاز جهازي: لا ترسل لي تنبيهات بعملياته';
+    var L = pendingList();
+    $('bellBody').innerHTML = L.length ? L.slice(0,50).map(function(x){
+      var who = (x.no ? esc(x.no) + ' ' : '') + esc(x.name||'') + (x.total ? ' — ' + esc(String(Math.round(x.total)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')) : '');
+      return '<div style="padding:7px 0;border-bottom:1px solid var(--line)"><div style="font-size:12px;color:var(--text-dim);white-space:nowrap">' + esc(x.t) + ' — ' + esc(x.dev||'') + '</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px" title="' + who + '"><b>' + esc(x.a) + '</b> ' + who + '</div></div>';
+    }).join('') : '<div class="empty-state" style="padding:16px 0">لا توجد تنبيهات جديدة.</div>';
   }
   function build(){
     try{ if(typeof FS_DOC !== 'undefined' && FS_DOC === 'factory') return; }catch(e){}
-    var d = document.createElement('div'); d.id = 'bellWrap'; d.style.cssText = 'position:relative;flex:none;z-index:900;padding:10px 16px;border-bottom:1px solid rgba(255,255,255,.08)';
-    d.innerHTML = '<button type="button" id="bellBtn" title="التنبيهات" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:9px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer"><span>🔔 التنبيهات</span><span id="bellCount" hidden style="background:#C0392B;color:#fff;border-radius:10px;font-size:12px;padding:1px 8px;font-weight:700"></span></button>' +
-      '<div id="bellPanel" hidden style="position:fixed;left:12px;top:60px;z-index:1200;width:min(380px,92vw);max-height:60vh;overflow:auto;background:var(--paper,#fff);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.25)">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b>تنبيهات من الأجهزة الأخرى</b></div><div id="bellBody"></div>' +
-      '<button type="button" class="btn btn-sm" id="bellMine" style="margin-top:8px;width:100%"></button></div>';
-    var hdr = document.querySelector('.sidebar-header'); if(hdr) hdr.insertAdjacentElement('afterend', d); else document.body.appendChild(d);
+    ordBase();
+    var d = document.createElement('div'); d.id = 'bellWrap'; d.style.cssText = 'position:relative;margin-inline-start:auto;flex:none;z-index:900';
+    d.innerHTML = '<button type="button" id="bellBtn" class="btn" title="التنبيهات" style="position:relative;font-size:18px;padding:6px 10px">🔔<span id="bellCount" hidden style="position:absolute;top:-6px;right:-6px;background:#C0392B;color:#fff;border-radius:10px;font-size:11px;padding:1px 6px;font-weight:700"></span></button>' +
+      '<div id="bellPanel" hidden style="position:fixed;z-index:1200;width:min(340px,92vw);max-height:60vh;overflow:auto;background:var(--paper,#fff);color:var(--ink,#222);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.25)">' +
+      '<div style="margin-bottom:6px"><b>التنبيهات</b></div><div id="bellBody"></div></div>';
+    var hdr = document.querySelector('.sidebar-header'); if(hdr) hdr.appendChild(d); else document.body.appendChild(d);
     // فتح الجرس يعرض التنبيهات، وإغلاقه (بالضغط على الجرس أو خارج القائمة) يعلّمها كلها كمقروءة فيختفي الإشعار
-    async function ackAllShown(){ var L = pendingList(), swIds = L.filter(function(x){ return x.src === 'sw'; }).map(function(x){ return x.id; }); if(!L.length) return; L.forEach(function(x){ x.ack = true; }); if(swIds.length) await window.swAck(swIds); await save(); }
+    async function ackAllShown(){
+      var L = pendingList(); if(!L.length) return;
+      var swIds = L.filter(function(x){ return x.src === 'sw'; }).map(function(x){ return x.id; });
+      var ords = L.filter(function(x){ return x.src === 'ord'; });
+      if(ords.length){ var ak = ordAcked(); ords.forEach(function(x){ ak[x.jobId] = x.at; }); try{ localStorage.setItem(ORD_ACK, JSON.stringify(ak)); }catch(e){} }
+      if(swIds.length) await window.swAck(swIds);
+    }
+    function placePanel(){
+      var p = $('bellPanel'), r = $('bellBtn').getBoundingClientRect(), sb = document.querySelector('.sidebar'), sr = sb ? sb.getBoundingClientRect() : null;
+      p.style.left = 'auto';
+      if(sr && window.innerWidth > 700){ p.style.top = Math.max(8, r.top) + 'px'; p.style.right = (window.innerWidth - sr.left + 8) + 'px'; }   // بجانب الجرس، على يسار القائمة الجانبية
+      else { p.style.top = (r.bottom + 8) + 'px'; p.style.right = '8px'; }
+    }
     async function closeBell(){ var p = $('bellPanel'); if(p.hidden) return; p.hidden = true; await ackAllShown(); render(); }
-    $('bellBtn').addEventListener('click', function(e){ e.stopPropagation(); var p = $('bellPanel'); if(p.hidden){ var r = $('bellBtn').getBoundingClientRect(); p.style.top = (r.bottom + 8) + 'px'; p.hidden = false; render(); } else { closeBell(); } });
+    $('bellBtn').addEventListener('click', function(e){ e.stopPropagation(); var p = $('bellPanel'); if(p.hidden){ placePanel(); p.hidden = false; render(); } else { closeBell(); } });
     document.addEventListener('click', function(e){ var w = $('bellWrap'); if(w && !$('bellPanel').hidden && !w.contains(e.target)) closeBell(); });
-    $('bellMine').addEventListener('click', async function(){
-      var me = window.myDeviceId(), a = mine(), i = a.indexOf(me);
-      if(i > -1) a.splice(i,1); else a.push(me);
-      await save(); render();
-    });
     setInterval(render, 3000); render();
   }
   window.renderBell = render;
