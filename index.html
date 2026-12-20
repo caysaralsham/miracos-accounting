@@ -7003,8 +7003,16 @@ async function finPinHash(pin){
     busy = true;
     try{
       if(stage==='enter'){
-        if(await finPinHash(v) === settings.finPinHash){ closePin(); unlock(); }
-        else setStage('enter', 'الرمز غير صحيح.');
+        // حماية من التخمين: 5 محاولات خاطئة تقفل الإدخال 5 دقائق (محفوظ في الجهاز)
+        let lk = {n:0, until:0}; try{ lk = JSON.parse(localStorage.getItem('finPinLock')||'') || lk; }catch(e){}
+        if(lk.until > Date.now()){ const m = Math.ceil((lk.until-Date.now())/60000); setStage('enter', 'تم قفل الإدخال مؤقتًا. حاول بعد ' + m + ' دقيقة.'); return; }
+        if(await finPinHash(v) === settings.finPinHash){ try{ localStorage.removeItem('finPinLock'); }catch(e){} closePin(); unlock(); }
+        else {
+          lk.n = (lk.n||0) + 1; let msg = 'الرمز غير صحيح.';
+          if(lk.n >= 5){ lk = {n:0, until: Date.now() + 5*60000}; msg = 'محاولات كثيرة. تم قفل الإدخال 5 دقائق.'; }
+          try{ localStorage.setItem('finPinLock', JSON.stringify(lk)); }catch(e){}
+          setStage('enter', msg);
+        }
       } else if(stage==='new1'){ firstPin = v; setStage('new2'); }
       else {
         if(v !== firstPin){ setStage('new1', 'الرمزان غير متطابقين. أعد المحاولة.'); return; }
