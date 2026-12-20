@@ -9176,25 +9176,23 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     var me = window.myDeviceId(), isMe = isMine(me), L = pendingList();
     $('bellBody').innerHTML = (L.length ? L.slice(0,50).map(function(x){
       var who = (x.no ? '#' + esc(x.no) + ' ' : '') + esc(x.name||'') + (x.total ? ' — ' + esc(String(Math.round(x.total)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')) : '') + (x.note ? ' (' + esc(x.note) + ')' : '');
-      return '<div style="display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)"><div style="flex:1;min-width:0"><div style="font-size:12px;color:var(--text-dim);white-space:nowrap">' + esc(x.t) + ' — ' + esc(x.dev||'') + '</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px" title="' + who + '"><b>' + esc(x.a) + '</b> ' + who + '</div></div><button type="button" class="btn btn-sm" data-ack="' + esc(x.id) + '">✓ سجّلته</button></div>';
+      return '<div style="display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)"><div style="flex:1;min-width:0"><div style="font-size:12px;color:var(--text-dim);white-space:nowrap">' + esc(x.t) + ' — ' + esc(x.dev||'') + '</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px" title="' + who + '"><b>' + esc(x.a) + '</b> ' + who + '</div></div></div>';
     }).join('') : '<div class="empty-state" style="padding:16px 0">لا توجد عمليات جديدة.</div>');
-    $('bellAckAll').hidden = !L.length;
     $('bellMine').textContent = isMe ? '✓ هذا جهازي (لا تنبّهني على عملياته) — إلغاء' : 'هذا جهازي: لا تنبّهني على عمليات هذا الجهاز';
   }
   function build(){
     try{ if(typeof FS_DOC !== 'undefined' && FS_DOC === 'factory') return; }catch(e){}
-    var d = document.createElement('div'); d.id = 'bellWrap'; d.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:900';
-    d.innerHTML = '<button type="button" id="bellBtn" class="btn" title="تنبيهات العمليات" style="position:relative;font-size:18px;padding:8px 12px;box-shadow:0 2px 8px rgba(0,0,0,.2)">🔔<span id="bellCount" hidden style="position:absolute;top:-6px;right:-6px;background:#C0392B;color:#fff;border-radius:10px;font-size:11px;padding:1px 6px;font-weight:700"></span></button>' +
-      '<div id="bellPanel" hidden style="position:absolute;left:0;bottom:48px;width:min(380px,92vw);max-height:60vh;overflow:auto;background:var(--paper,#fff);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.25)">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b>عمليات جديدة من أجهزة أخرى</b><button type="button" class="btn btn-sm" id="bellAckAll" hidden>تعليم الكل</button></div><div id="bellBody"></div>' +
+    var d = document.createElement('div'); d.id = 'bellWrap'; d.style.cssText = 'position:relative;margin-inline-start:auto;flex:none;z-index:900';
+    d.innerHTML = '<button type="button" id="bellBtn" class="btn" title="تنبيهات العمليات" style="position:relative;font-size:16px;padding:6px 10px">🔔<span id="bellCount" hidden style="position:absolute;top:-6px;right:-6px;background:#C0392B;color:#fff;border-radius:10px;font-size:11px;padding:1px 6px;font-weight:700"></span></button>' +
+      '<div id="bellPanel" hidden style="position:fixed;left:12px;top:60px;z-index:1200;width:min(380px,92vw);max-height:60vh;overflow:auto;background:var(--paper,#fff);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.25)">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b>عمليات جديدة من أجهزة أخرى</b></div><div id="bellBody"></div>' +
       '<button type="button" class="btn btn-sm" id="bellMine" style="margin-top:8px;width:100%"></button></div>';
-    document.body.appendChild(d);
-    $('bellBtn').addEventListener('click', function(){ var p = $('bellPanel'); p.hidden = !p.hidden; render(); });
-    $('bellPanel').addEventListener('click', async function(e){
-      var a = e.target.closest('[data-ack]');
-      if(a){ var sw = (window.__swLog||[]).some(function(r){ return r.id === a.dataset.ack; }); if(sw){ await window.swAck([a.dataset.ack]); } else { var x = settings.auditLog.find(function(r){ return r.id === a.dataset.ack; }); if(x) x.ack = true; await save(); } render(); }
-    });
-    $('bellAckAll').addEventListener('click', async function(){ var L = pendingList(), swIds = L.filter(function(x){ return x.src === 'sw'; }).map(function(x){ return x.id; }); L.forEach(function(x){ x.ack = true; }); if(swIds.length) await window.swAck(swIds); await save(); render(); });
+    var hdr = document.querySelector('.sidebar-header'); (hdr || document.body).appendChild(d);
+    // فتح الجرس يعرض التنبيهات، وإغلاقه (بالضغط على الجرس أو خارج القائمة) يعلّمها كلها كمقروءة فيختفي الإشعار
+    async function ackAllShown(){ var L = pendingList(), swIds = L.filter(function(x){ return x.src === 'sw'; }).map(function(x){ return x.id; }); if(!L.length) return; L.forEach(function(x){ x.ack = true; }); if(swIds.length) await window.swAck(swIds); await save(); }
+    async function closeBell(){ var p = $('bellPanel'); if(p.hidden) return; p.hidden = true; await ackAllShown(); render(); }
+    $('bellBtn').addEventListener('click', function(e){ e.stopPropagation(); var p = $('bellPanel'); if(p.hidden){ var r = $('bellBtn').getBoundingClientRect(); p.style.top = (r.bottom + 8) + 'px'; p.hidden = false; render(); } else { closeBell(); } });
+    document.addEventListener('click', function(e){ var w = $('bellWrap'); if(w && !$('bellPanel').hidden && !w.contains(e.target)) closeBell(); });
     $('bellMine').addEventListener('click', async function(){
       var me = window.myDeviceId(), a = mine(), i = a.indexOf(me);
       if(i > -1) a.splice(i,1); else a.push(me);
