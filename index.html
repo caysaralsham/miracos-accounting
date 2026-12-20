@@ -815,7 +815,7 @@ if(/[?&]app=sawmill\b/.test(location.search)){ try{ document.getElementById('app
       <div class="topbar">
         <h1>لوحة التحكم</h1>
         <div class="topbar-side">
-          <div class="cust-chip" title="عدد الزبائن" aria-label="عدد الزبائن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5"/></svg><b id="statCustomers">0</b></div>
+          <div class="cust-chip" title="عدد الأعمال (وصل أو فاتورة)" aria-label="عدد الأعمال (وصل أو فاتورة)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5"/></svg><b id="statCustomers">0</b></div>
           <div class="date-badge" id="todayDate"></div>
         </div>
       </div>
@@ -7046,7 +7046,7 @@ function renderDashboard(){
   const balEl = document.getElementById('statBalance');
   balEl.textContent = fmt(balance);
   balEl.className = 'stat-num ' + (balance>=0 ? 'pos':'neg');
-  document.getElementById('statCustomers').textContent = new Set(workRows().map(r=>r.name)).size;
+  document.getElementById('statCustomers').textContent = workRows().length; // كل وصل أو فاتورة = عمل جديد، حتى لو الزبون نفسه
 
   const due = workRows().filter(r=>r.remaining>0).sort((a,b)=>b.remaining-a.remaining);
   const dueWrap = document.getElementById('dueList');
