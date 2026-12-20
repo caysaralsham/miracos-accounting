@@ -1141,7 +1141,7 @@ if(/[?&]app=sawmill\b/.test(location.search)){ try{ document.getElementById('app
             <select id="plItemCategory"></select>
             <input type="text" id="plNewCategoryInline" placeholder="اكتبي اسم القسم الجديد" style="display:none; margin-top:6px;">
           </div>
-          <div class="field"><label>النوع والتفاصيل</label><input type="text" id="plItemType" placeholder="مثلاً: جرن رخام كرارا"></div>
+          <div class="field"><label>النوع والتفاصيل</label><input type="text" id="plItemType" placeholder="مثلاً: باسان رخام كرارا"></div>
           <div class="field"><label>القياس</label><input type="text" id="plItemMeasurement" placeholder="مثلاً: 60×60 سم"></div>
           <div class="field"><label>اللون</label><input type="text" id="plItemColor" placeholder="مثلاً: أبيض"></div>
         </div>
@@ -7162,7 +7162,7 @@ function renderReports(){
 
 // ================== المنتجات الأكثر مبيعًا (بالتقارير) ==================
 const TS_CATS=[
-  ['جرن',['جرن','اجران','جرون','باسان','بسان','bassin','basin']],
+  ['باسان',['جرن','اجران','جرون','باسان','بسان','bassin','basin']],
   ['مدفأة (شمينيه)',['شمين','مدفا','مدفي','مدفئ']],
   ['نافورة',['نافور','فسقي']],
   ['درابزين',['درابزين','درابزون']],
@@ -7180,7 +7180,7 @@ const TS_CATS=[
   ['حمّام',['حمام']],
   ['أرضية',['ارضي','بلاط']]
 ];
-const TS_TAB={jurn:'جرن',fireplace:'مدفأة (شمينيه)',fountain:'نافورة',balus:'درابزين',tablo:'لوحة (تابلو)',wall:'لوحة (تابلو)',lavabo:'مغسلة',sabil:'سبالة',column:'عمود',facade:'واجهة',table:'طاولة',frame:'كورنيش',mosque:'قوس ومحراب',door:'مدخل',window:'نافذة',bath:'حمّام',floor:'أرضية'};
+const TS_TAB={jurn:'باسان',fireplace:'مدفأة (شمينيه)',fountain:'نافورة',balus:'درابزين',tablo:'لوحة (تابلو)',wall:'لوحة (تابلو)',lavabo:'مغسلة',sabil:'سبالة',column:'عمود',facade:'واجهة',table:'طاولة',frame:'كورنيش',mosque:'قوس ومحراب',door:'مدخل',window:'نافذة',bath:'حمّام',floor:'أرضية'};
 function tsNorm(t){ return String(t||'').replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي'); }
 function tsCatOf(desc){ const d = tsNorm(desc).toLowerCase(); for(const [name, keys] of TS_CATS){ if(keys.some(k=>d.includes(k))) return name; } return ''; }
 // ---- الكمية المباعة لكل منتج (مش عدد الوصولات): العدد بالقطعة، والمتر المربع/الطولي/المكعب لحاله ----
