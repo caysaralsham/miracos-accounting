@@ -341,12 +341,12 @@ test('الأكثر مبيعاً: بيعدّ الكمية المباعة (عدد 
       { qty: 1, desc: 'نقل', amount: 3000 } ] }, d: null },
   ]).map(s => [s.name, tsQtyText(s), s.sales.length]));
   const get = n => list.find(x => x[0] === n);
-  expect(get('جرن')).toEqual(['جرن', '9 قطعة', 2]);        // 3 + 2 + 4 جرون، مش 2 وصل
+  expect(get('باسان')).toEqual(['باسان', '9 قطعة', 2]);        // 3 + 2 + 4 جرون، مش 2 وصل
   expect(get('واجهة')[1]).toBe('25.5 م²');
   expect(get('كورنيش')[1]).toBe('2 قطعة + 12 م.ط');
   expect(get('أرضية')[1]).toBe('10 م²');
   expect(get('نقل')[1]).toBe('1 قطعة');                   // حتى البنود بلا قسم بتنحسب
-  expect(list[0][0]).toBe('جرن');
+  expect(list[0][0]).toBe('باسان');
   expect(list.some(x => x[0] === 'خصم')).toBe(false);
 });
 
@@ -1407,7 +1407,7 @@ test('الطلبيات: الرسمة مطوية وبتنفتح بكبسة على
     card('k25').querySelector('[data-nm]').click(); out.imgClosedAgain = !card('k25').querySelector('img[data-jdraw]');
     // تحديث من السحابة: طلبيات فوقها بتغيّر مكانها/حجمها، وحالتها هي بتتغيّر (بتنتقل لمجموعة تانية)
     card('k25').querySelector('[data-ed]').click(); out.t2 = top('k25') - t0;
-    card('k25').querySelector('[data-cx]').click(); out.t3 = top('k25') - t0;
+    ov.querySelector('[data-cx]').click(); out.t3 = top('k25') - t0;
     const l2 = list(); l2[24].status = 'تم التنفيذ'; l2[3].note = 'ملاحظة طويلة '.repeat(40); l2.splice(1, 2);
     window.__fjobsTest(l2); out.t4 = top('k25') - t0;
     out.inView = top('k25') >= 0 && top('k25') < innerHeight;
