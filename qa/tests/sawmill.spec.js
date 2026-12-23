@@ -262,7 +262,7 @@ test('المنشرة: المعاينة الحيّة تفصل البنود أثن
 test('المنشرة: الملخص تحت العنوان، والأزرار الستة بآخر الصفحة', async ({ page }) => {
   await openOffline(page, '/');
   const r = await page.evaluate(() => {
-    const ids = ['swSummaryLabel', 'swText', 'swRange', 'swInTable', 'swOutTable', 'swActions'];
+    const ids = ['swSummaryLabel', 'swText', 'swRange', 'swOutTable', 'swInTable', 'swActions'];
     const els = ids.map(i => document.getElementById(i));
     const ordered = els.every((e, i) => i === 0 || (els[i - 1].compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING));
     const btns = ['swPrintIn', 'swPrintOut', 'swPrintSum', 'swExport', 'swTrashBtn'].map(i => document.getElementById('swActions').contains(document.getElementById(i)));
@@ -318,4 +318,25 @@ test('المنشرة: البحث حسب الاسم وملخصه، وربط ال�
   expect(r.wide).toBeLessThanOrEqual(1);
   await page.locator('#swSearch').scrollIntoViewIfNeeded();
   await page.screenshot({ path: '/tmp/sw-name.png' });
+});
+
+test('المنشرة: المصروف يمينًا والدخل يسارًا على الكمبيوتر، وتبويبان على الجوال', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openOffline(page, '/');
+  await page.evaluate(() => {
+    window.__swItems = [{id:'a',type:'out',date:'2026-12-01',name:'أحمد',desc:'خشب',amount:20000,at:1},{id:'b',type:'in',date:'2026-12-02',name:'أحمد',desc:'بيع',amount:50000,at:2}];
+    document.getElementById('loginScreen').style.display = 'none';
+    document.querySelector('.nav-item[data-view="sawmill"]').click();
+  });
+  const out = page.locator('#swOutPanel'), inn = page.locator('#swInPanel');
+  await expect(out).toBeVisible(); await expect(inn).toBeVisible();
+  await expect(page.locator('#swTabs')).toBeHidden();
+  expect((await out.boundingBox()).x).toBeGreaterThan((await inn.boundingBox()).x);
+  await out.scrollIntoViewIfNeeded(); await page.screenshot({ path: '/tmp/cols-desk.png' });
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(out).toBeVisible(); await expect(inn).toBeHidden();
+  await page.locator('#swTabs [data-sw-tab="in"]').click();
+  await expect(inn).toBeVisible(); await expect(out).toBeHidden();
+  await page.locator('#swTabs').scrollIntoViewIfNeeded(); await page.screenshot({ path: '/tmp/cols-phone.png' });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
 });

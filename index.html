@@ -40,6 +40,17 @@ html.sawmill-app #view-sawmill .panel{ max-width:none !important; }
 #view-sawmill .sw-filters #swMonth{ width:auto; flex:0 0 auto; }
 #view-sawmill .sw-filters .btn-sm{ min-height:32px; padding:3px 10px; font-size:12.5px; }
 html.sawmill-app #view-sawmill .sw-filters input, html.sawmill-app #view-sawmill .sw-filters select{ font-size:16px; height:36px; }
+/* المصروف يمينًا والدخل يسارًا: جنب بعض على الشاشة العريضة، وتبويبان على الشاشة الضيقة */
+#swTabs{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px; }
+#swTabs button{ min-width:0; min-height:48px; padding:6px 4px; border:1px solid var(--line); border-radius:10px; background:transparent; font:inherit; font-weight:700; color:var(--text-dim); cursor:pointer; }
+#swTabs button b{ display:block; font-size:15px; white-space:nowrap; direction:ltr; }
+#swTabs button[aria-pressed="true"]{ background:var(--paper,#fff); box-shadow:inset 0 -3px 0 var(--tab); border-color:var(--tab); color:var(--tab); }
+#swCols[data-tab="out"] > #swInPanel, #swCols[data-tab="in"] > #swOutPanel{ display:none; }
+@media (min-width:1100px){
+  html:not(.sawmill-app) #swTabs{ display:none; }
+  html:not(.sawmill-app) #swCols{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; align-items:start; }
+  html:not(.sawmill-app) #swCols > #swOutPanel, html:not(.sawmill-app) #swCols > #swInPanel{ display:block; max-width:none; min-width:0; padding-inline:12px; }
+}
 #swNameSum{ margin-top:10px; }
 #swNameSum .sw-nbox{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; text-align:center; }
 #swNameSum .sw-nbox div{ border:1px solid var(--line); border-radius:8px; padding:6px 2px; min-width:0; }
@@ -9531,6 +9542,7 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     document.querySelectorAll('#swRange [data-sw-range]').forEach(function(b){ b.classList.toggle('btn-primary', b.dataset.swRange === range); });
     var tb = $('swTrashBtn'); if(tb) tb.textContent = '🗑 المحذوفات (' + (window.__swTrash||[]).length + ')';
     $('swInTotal').textContent = money(sum(ins)); $('swOutTotal').textContent = money(sum(outs));
+    $('swTabIn').textContent = money(sum(ins)); $('swTabOut').textContent = money(sum(outs));
     $('swInTable').innerHTML = table('in', ins); $('swOutTable').innerHTML = table('out', outs);
     renderPreview();
   }
@@ -9700,8 +9712,10 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
         '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button class="btn btn-primary" id="swSaveNow">تسجيل</button><button class="btn" id="swParse">معاينة</button><button class="btn" id="swGrid">تسجيل بخانات</button><button class="btn btn-primary" id="swSaveAll" hidden></button></div>' +
         '<div id="swNote" style="display:none;margin-top:8px;background:#FFF6D6;color:#8A6D00;padding:6px 10px;border-radius:8px;font-size:13px"></div><div id="swPreview" style="margin-top:10px"></div></div>' +
       '<div class="panel"><div class="sw-filters"><input type="search" id="swSearch" list="swNames" autocomplete="off" placeholder="ابحث حسب الاسم"><select id="swMonth"></select><div id="swRange" style="display:flex;gap:4px;flex-wrap:wrap"><button type="button" class="btn btn-sm" data-sw-range="today">اليوم</button><button type="button" class="btn btn-sm" data-sw-range="week">آخر 7 أيام</button><button type="button" class="btn btn-sm" data-sw-range="month">هذا الشهر</button><button type="button" class="btn btn-sm" data-sw-range="">الكل</button></div></div><div id="swNameSum"></div></div>' +
-      '<div class="panel"><div class="panel-head"><h2>الدخل</h2><span class="tag" id="swInTotal"></span></div><div id="swInTable"></div></div>' +
-      '<div class="panel"><div class="panel-head"><h2>المصروف</h2><span class="tag" id="swOutTotal"></span></div><div id="swOutTable"></div></div>' +
+      '<div id="swTabs"><button type="button" data-sw-tab="out" aria-pressed="true" style="--tab:var(--danger)">المصروف<b id="swTabOut">0</b></button><button type="button" data-sw-tab="in" aria-pressed="false" style="--tab:var(--verdigris)">الدخل<b id="swTabIn">0</b></button></div>' +
+      '<div id="swCols" data-tab="out">' +
+        '<div class="panel" id="swOutPanel"><div class="panel-head"><h2>المصروف</h2><span class="tag" id="swOutTotal"></span></div><div id="swOutTable"></div></div>' +
+        '<div class="panel" id="swInPanel"><div class="panel-head"><h2>الدخل</h2><span class="tag" id="swInTotal"></span></div><div id="swInTable"></div></div></div>' +
       '<div id="swActions" style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 24px"><button class="btn" id="swPrintIn">🖨 طباعة سجل الدخل</button><button class="btn" id="swPrintOut">🖨 طباعة سجل المصروف</button><button class="btn" id="swPrintSum">🖨 طباعة الملخص</button><button class="btn" id="swExport">📤 تصدير Excel</button><button class="btn" id="swTrashBtn">🗑 المحذوفات (0)</button>' + (window.__SAWMILL_APP ? '<button class="btn" id="swLockBtn">🔒 رمز القفل</button>' : '') + '</div>';
     main.appendChild(sec);
     var nav = document.createElement('a'); nav.className = 'nav-item'; nav.dataset.view = 'sawmill';
@@ -9763,6 +9777,8 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     $('swMonth').addEventListener('change', function(e){ month = e.target.value; render(); });
     $('swRange').addEventListener('click', function(e){ var b = e.target.closest('[data-sw-range]'); if(!b) return; range = b.dataset.swRange; if(range) { month = ''; } render(); });
     $('swSearch').addEventListener('input', function(e){ query = e.target.value; render(); });
+    $('swTabs').addEventListener('click', function(e){ var b = e.target.closest('[data-sw-tab]'); if(!b) return; $('swCols').dataset.tab = b.dataset.swTab;
+      this.querySelectorAll('[data-sw-tab]').forEach(function(x){ x.setAttribute('aria-pressed', String(x === b)); }); });
     $('swNameSum').addEventListener('click', function(e){ if(e.target.closest('#swLinkOld')) linkOld(); });
     $('swPrintIn').addEventListener('click', function(){ printLedger('in'); });
     $('swPrintSum').addEventListener('click', printSummary);
