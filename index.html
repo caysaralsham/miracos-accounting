@@ -33,6 +33,18 @@ html.sawmill-app #view-sawmill .btn-sm{ min-height:36px; padding:4px 8px; }
 #view-sawmill .sw-stats .stat-num{ font-size:clamp(14px,4.2vw,24px); white-space:nowrap; }
 @media (max-width:420px){ #view-sawmill .sw-stats .stat-label{ font-size:11.5px; } }
 html.sawmill-app #view-sawmill .panel{ max-width:none !important; }
+/* البحث حسب الاسم: خانات صغيرة بسطر واحد */
+#view-sawmill .sw-filters{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+#view-sawmill .sw-filters input, #view-sawmill .sw-filters select{ height:34px; min-height:0; padding:4px 10px; margin:0; font-size:14px; }
+#view-sawmill .sw-filters #swSearch{ width:220px; flex:1 1 160px; max-width:260px; }
+#view-sawmill .sw-filters #swMonth{ width:auto; flex:0 0 auto; }
+#view-sawmill .sw-filters .btn-sm{ min-height:32px; padding:3px 10px; font-size:12.5px; }
+html.sawmill-app #view-sawmill .sw-filters input, html.sawmill-app #view-sawmill .sw-filters select{ font-size:16px; height:36px; }
+#swNameSum{ margin-top:10px; }
+#swNameSum .sw-nbox{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; text-align:center; }
+#swNameSum .sw-nbox div{ border:1px solid var(--line); border-radius:8px; padding:6px 2px; min-width:0; }
+#swNameSum .sw-nbox span{ display:block; font-size:11.5px; color:var(--text-dim); white-space:nowrap; }
+#swNameSum .sw-nbox b{ display:block; font-size:clamp(12px,3.6vw,17px); white-space:nowrap; direction:ltr; }
 </style>
 <link rel="manifest" href="manifest.json" id="appManifest">
 <script>/* تطبيق «المنشرة» على الهاتف: نفس البرنامج لكن بأيقونة واسم وفتح مباشر على قسم المنشرة */
@@ -9297,7 +9309,7 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
   function swRef(){ return db.collection('miracos_sawmill').doc('data'); }
   function entry(action, x){
     return { id: Date.now().toString(36) + Math.random().toString(36).slice(2,6), did: window.myDeviceId ? window.myDeviceId() : '', ack: false, src: 'sw', t: stamp(new Date()),
-      a: 'منشرة: ' + action, no: '', name: (x.type==='in' ? 'دخل ' : 'مصروف ') + (x.desc||''), total: x.amount, dev: devLabel() };
+      a: 'منشرة: ' + action, no: '', name: (x.type==='in' ? 'دخل ' : 'مصروف ') + (x.name ? x.name + ' — ' : '') + (x.desc||''), total: x.amount, dev: devLabel() };
   }
   function stamp(d){ var p = function(n){ return (n<10?'0':'') + n; }; return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); }
   function devLabel(){ var u = navigator.userAgent || '', os = /Android/i.test(u) ? 'أندرويد' : /iPhone|iPad/i.test(u) ? 'آيفون' : /Windows/i.test(u) ? 'ويندوز' : /Mac/i.test(u) ? 'ماك' : /Linux/i.test(u) ? 'لينكس' : 'جهاز'; return os + (window.__SAWMILL_APP ? ' / تطبيق المنشرة' : ''); }
@@ -9435,22 +9447,26 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
   function table(type, rows){
     if(!rows.length) return '<div class="empty-state" style="padding:14px 0;">لا توجد بنود.</div>';
     return '<div style="max-height:420px;overflow-y:auto;overflow-x:hidden"><table class="sw-table" style="width:100%;table-layout:fixed"><colgroup><col style="width:78px"><col><col style="width:70px"><col style="width:66px"></colgroup><thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th></th></tr></thead><tbody>' + rows.map(function(x){
-      return '<tr><td style="white-space:nowrap">' + esc(x.date) + '</td><td class="sw-desc" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer" title="' + esc(x.desc) + '">' + esc(x.desc) + '</td>' +
+      return '<tr><td style="white-space:nowrap">' + esc(x.date) + '</td><td class="sw-desc" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer" title="' + esc(fullText(x)) + '">' + esc(fullText(x)) + '</td>' +
         '<td style="white-space:nowrap;font-weight:700">' + money(x.amount) + '</td>' +
         '<td style="white-space:nowrap;padding-inline:2px"><button type="button" class="btn btn-sm" style="padding:2px 5px;min-width:0;min-height:30px;font-size:14px" data-sw-edit="' + x.id + '" title="تعديل">✎</button> <button type="button" class="btn btn-sm" style="padding:2px 5px;min-width:0;min-height:30px;font-size:14px" data-sw-del="' + x.id + '" title="حذف">🗑</button></td></tr>';
     }).join('') + '</tbody></table></div>';
   }
-  // بحث ذكي: «مصروف» / «دخل» تحدّد النوع (مع تصحيح إملائي)، وباقي الكلمات كلها لازم تكون ببيان البند أو مبلغه
-  function parseQuery(q){
-    var type = null, words = [];
-    digits(q).split(/\s+/).forEach(function(w){
-      if(!w) return;
-      var t = null;
-      if(IN_RE.test(' ' + w)) t = 'in'; else if(OUT_RE.test(' ' + w)) t = 'out';
-      else if(w.length >= 3 && !/\d/.test(w)){ var best = null, bd = 9; TYPE_WORDS.forEach(function(x){ var d = lev(w, x[0]); if(d < bd){ bd = d; best = x; } }); if(best && bd === 1) t = best[1]; }
-      if(t) type = t; else words.push(w.replace(/,/g,''));
-    });
-    return { type: type, words: words };
+  // البحث حسب الاسم فقط: لا يفرّق بين أ/ا ولا ة/ه ولا ى/ي
+  function norm(t){ return digits(t).replace(/[\u064B-\u065F\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim().toLowerCase(); }
+  function cleanName(t){ return String(t||'').replace(/\s+/g,' ').trim(); }
+  function names(){ var m = {}; list().forEach(function(x){ var n = cleanName(x.name); if(n) m[norm(n)] = n; }); return Object.keys(m).sort().map(function(k){ return m[k]; }); }
+  function fullText(x){ return x.name ? x.name + (x.desc && x.desc !== x.name ? ' — ' + x.desc : '') : (x.desc||''); }
+  // الاسم المكتوب كاملاً يعرض صاحبه فقط، وأثناء الكتابة يعرض كل الأسماء المطابقة
+  function nameMatcher(){
+    var q = norm(query); if(!q) return null;
+    var exact = names().some(function(n){ return norm(n) === q; });
+    return function(x){ var n = norm(x.name); return !!n && (exact ? n === q : n.indexOf(q) > -1); };
+  }
+  // قيود قديمة بلا اسم، يظهر الاسم المكتوب في بيانها ككلمة كاملة
+  function unnamedMentions(){
+    var q = norm(query); if(q.length < 3) return [];
+    return list().filter(function(x){ return !cleanName(x.name) && (' ' + norm(x.desc) + ' ').indexOf(' ' + q + ' ') > -1; });
   }
   var range = '';
   function addDays(d, n){ var x = new Date(d); x.setDate(x.getDate() + n); return x; }
@@ -9462,32 +9478,33 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     if(range === 'month') return (dt||'').slice(0,7) === t.slice(0,7);
     return true;
   }
+  function periodFiltered(){
+    return list().filter(function(x){ return (!month || (x.date||'').slice(0,7) === month) && inRange(x.date||''); });
+  }
   function filtered(){
-    var pq = parseQuery(query.trim());
-    return list().filter(function(x){
-      if(month && (x.date||'').slice(0,7) !== month) return false;
-      if(!inRange(x.date||'')) return false;
-      if(pq.type && x.type !== pq.type) return false;
-      var d = (x.desc||''), a = String(x.amount);
-      return pq.words.every(function(w){ return d.indexOf(w) > -1 || a.indexOf(w) > -1; });
-    });
+    var m = nameMatcher(); return m ? periodFiltered().filter(m) : periodFiltered();
   }
   function queryLabel(){ var q = query.trim(); return q ? ' — ' + q : ''; }
-  var STOP = {'من':1,'الى':1,'إلى':1,'على':1,'في':1,'عن':1,'مع':1,'ثمن':0};
-  function renderGroups(){
-    var box = $('swGroups'); if(!box) return;
-    var g = {};
-    list().filter(function(x){ return !month || (x.date||'').slice(0,7) === month; }).forEach(function(x){
-      var seen = {};
-      (x.desc||'').split(/[\s،,؛;\-–]+/).forEach(function(w){
-        if(w.length < 3 || /\d/.test(w) || STOP[w] || seen[w] || IN_RE.test(' ' + w) || OUT_RE.test(' ' + w)) return; seen[w] = 1;
-        var o = g[w] || (g[w] = {w:w, n:0, i:0, o:0}); o.n++; if(x.type === 'in') o.i += Number(x.amount)||0; else o.o += Number(x.amount)||0;
-      });
-    });
-    var arr = Object.keys(g).map(function(k){ return g[k]; }).filter(function(o){ return o.n >= 2; }).sort(function(a,b){ return (b.i + b.o) - (a.i + a.o); }).slice(0, 12);
-    box.style.display = arr.length ? 'block' : 'none';
-    box.innerHTML = arr.length ? '<div style="font-size:12.5px;color:var(--text-dim);margin-bottom:4px">ملخص حسب البيان (اضغط كلمة للبحث بها)</div><div id="swGroupsRow" style="display:flex;flex-wrap:wrap;gap:6px;max-height:78px;overflow:hidden">' +
-      arr.map(function(o){ return '<button type="button" class="btn btn-sm" data-sw-group="' + esc(o.w) + '" style="flex:none">' + esc(o.w) + ' (' + o.n + ')' + (o.o ? ' · مصروف ' + money(o.o) : '') + (o.i ? ' · دخل ' + money(o.i) : '') + '</button>'; }).join('') + '</div>' + (arr.length > 4 ? '<button type="button" class="btn btn-sm" id="swGroupsMore" style="margin-top:6px">عرض الكل</button>' : '') : '';
+  function renderNames(){
+    var dl = $('swNames'); if(dl) dl.innerHTML = names().map(function(n){ return '<option value="' + esc(n) + '"></option>'; }).join('');
+  }
+  function renderNameSum(rows){
+    var box = $('swNameSum'); if(!box) return;
+    if(!query.trim()){ box.innerHTML = ''; return; }
+    var i = sumOf(rows.filter(function(x){ return x.type==='in'; })), o = sumOf(rows.filter(function(x){ return x.type==='out'; })), n = i - o;
+    var old = unnamedMentions();
+    box.innerHTML = (rows.length ? '<div class="sw-nbox"><div><span>الدخل</span><b class="pos">' + money(i) + '</b></div><div><span>المصروف</span><b class="neg">' + money(o) + '</b></div><div><span>الصافي</span><b class="' + (n>=0?'pos':'neg') + '">' + (n<0?'-':'') + money(Math.abs(n)) + '</b></div><div><span>عدد العمليات</span><b>' + rows.length + '</b></div></div>'
+        : '<div style="font-size:13px;color:var(--text-dim)">لا توجد عمليات بهذا الاسم في الفترة المحددة.</div>') +
+      (old.length ? '<button type="button" class="btn btn-sm" id="swLinkOld" style="margin-top:8px">ربط ' + old.length + ' من القيود القديمة بهذا الاسم</button>' : '');
+  }
+  async function linkOld(){
+    var name = cleanName(query), old = unnamedMentions(); if(!old.length) return;
+    var known = names().filter(function(n){ return norm(n) === norm(name); })[0]; if(known) name = known;
+    var lines = old.slice(0,8).map(function(x){ return x.date + ' | ' + money(x.amount) + ' | ' + x.desc; }).join('\n') + (old.length > 8 ? '\n…' : '');
+    if(!confirm('وضع الاسم «' + name + '» على ' + old.length + ' قيد؟\n\n' + lines)) return;
+    var ids = old.map(function(x){ return x.id; });
+    var ok = await swTx(function(items, log){ items.forEach(function(x){ if(ids.indexOf(x.id) > -1 && !x.name){ x.name = name; log.unshift(entry('تعديل', x)); } }); });
+    if(ok) toast('تم ربط القيود بالاسم');
   }
   window.updateSawDash = function(){
     var el = $('swDashIn'); if(!el) return;
@@ -9498,18 +9515,19 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
   function render(){
     try{ window.updateSawDash(); }catch(e){}
     if(!$('view-sawmill')) return;
-    var all = list(), q = query.trim();
+    var all = list();
     var sel = $('swMonth'), ms = monthsOf(all);
     sel.innerHTML = '<option value="">كل الأشهر</option>' + ms.map(function(m){ return '<option value="'+m+'"' + (m===month?' selected':'') + '>' + m + '</option>'; }).join('');
     var rows = filtered()
       .sort(function(a,b){ return String(b.date).localeCompare(String(a.date)) || (b.at||0) - (a.at||0); });
     var ins = rows.filter(function(x){ return x.type==='in'; }), outs = rows.filter(function(x){ return x.type==='out'; });
+    var per = periodFiltered(), pin = per.filter(function(x){ return x.type==='in'; }), pout = per.filter(function(x){ return x.type==='out'; });
     var sum = function(a){ return a.reduce(function(s,x){ return s + (Number(x.amount)||0); }, 0); };
-    var net = sum(ins) - sum(outs);
-    $('swStatIn').textContent = money(sum(ins)) + ' دج'; $('swStatOut').textContent = money(sum(outs)) + ' دج';
+    var net = sum(pin) - sum(pout);
+    $('swStatIn').textContent = money(sum(pin)) + ' دج'; $('swStatOut').textContent = money(sum(pout)) + ' دج';
     $('swNet').className = 'stat-num ' + (net >= 0 ? 'pos' : 'neg'); $('swNet').textContent = (net<0?'-':'') + money(Math.abs(net)) + ' دج';
-    $('swSummaryLabel').textContent = (month ? 'الملخص المالي لشهر ' + month : 'الملخص المالي (كل الأشهر)') + (q ? ' — نتيجة البحث: ' + q + ' (' + rows.length + ' بند)' : '');
-    renderGroups();
+    $('swSummaryLabel').textContent = month ? 'الملخص المالي لشهر ' + month : 'الملخص المالي (كل الأشهر)';
+    renderNames(); renderNameSum(rows);
     document.querySelectorAll('#swRange [data-sw-range]').forEach(function(b){ b.classList.toggle('btn-primary', b.dataset.swRange === range); });
     var tb = $('swTrashBtn'); if(tb) tb.textContent = '🗑 المحذوفات (' + (window.__swTrash||[]).length + ')';
     $('swInTotal').textContent = money(sum(ins)); $('swOutTotal').textContent = money(sum(outs));
@@ -9526,7 +9544,7 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     return '<div class="totals-box" style="margin-top:10px;"><div class="totals-row"><span>الدخل: ' + f(i) + '</span><span>المصروف: ' + f(o) + '</span></div><div class="totals-row grand"><span>الرصيد الصافي: ' + f(n) + '</span></div></div>';
   }
   function ledgerRows(items, label){
-    var rows = items.map(function(x){ return { date: x.date || '', category: label || (x.type==='in' ? 'دخل' : 'مصروف'), details: x.desc || '', amount: Number(x.amount)||0 }; });
+    var rows = items.map(function(x){ return { date: x.date || '', category: label || (x.type==='in' ? 'دخل' : 'مصروف'), details: fullText(x), amount: Number(x.amount)||0 }; });
     sortLedgerRows(rows, true); return rows;
   }
   function printLedger(type){
@@ -9549,8 +9567,8 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     $('swGridIn').textContent = money(i); $('swGridOut').textContent = money(o); $('swGridNet').textContent = (i-o<0?'-':'') + money(Math.abs(i-o));
   }
   function gridAddRow(){
-    var d = document.createElement('div'); d.className = 'sg-row'; d.style.cssText = 'display:grid;grid-template-columns:96px 1fr 115px 30px;gap:6px;margin-bottom:6px;align-items:center';
-    d.innerHTML = '<select class="sg-type"><option value="out">مصروف</option><option value="in">دخل</option></select><input type="text" class="sg-desc" placeholder="البيان"><input type="text" class="sg-amt" inputmode="decimal" autocomplete="off" placeholder="المبلغ"><button type="button" class="btn btn-sm sg-del" title="حذف السطر">✕</button>';
+    var d = document.createElement('div'); d.className = 'sg-row'; d.style.cssText = 'display:grid;grid-template-columns:96px 1fr 115px 30px;gap:6px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--line);align-items:center';
+    d.innerHTML = '<select class="sg-type"><option value="out">مصروف</option><option value="in">دخل</option></select><input type="text" class="sg-name" list="swNames" autocomplete="off" placeholder="الاسم"><input type="text" class="sg-amt" inputmode="decimal" autocomplete="off" placeholder="المبلغ"><button type="button" class="btn btn-sm sg-del" title="حذف السطر">✕</button><input type="text" class="sg-desc" placeholder="البيان" style="grid-column:1/-1">';
     d.querySelector('.sg-del').addEventListener('click', function(){ d.remove(); gridCalc(); });
     d.querySelector('.sg-amt').addEventListener('input', gridCalc);
     d.querySelector('.sg-type').addEventListener('change', gridCalc);
@@ -9562,13 +9580,13 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
   }
   async function gridSave(){
     var rows = [].slice.call(document.querySelectorAll('#swGridRows .sg-row')).map(function(r){
-      return { type: r.querySelector('.sg-type').value, desc: r.querySelector('.sg-desc').value.trim(),
+      return { type: r.querySelector('.sg-type').value, name: cleanName(r.querySelector('.sg-name').value), desc: r.querySelector('.sg-desc').value.trim(),
         amount: Number(String(digits(r.querySelector('.sg-amt').value)).replace(/,/g,'').replace(',','.'))||0 };
-    }).filter(function(x){ return x.amount > 0 || x.desc; });
+    }).filter(function(x){ return x.amount > 0 || x.desc || x.name; });
     if(!rows.length){ toast('اكتب بنداً واحداً على الأقل'); return; }
     if(rows.some(function(x){ return !(x.amount > 0); })){ toast('أكمل مبلغ كل سطر معبّأ'); return; }
     var date = $('swGridDate').value || today(), now = Date.now();
-    var items2 = rows.map(function(p,i){ return {id: (typeof uid==='function'?uid():String(now+i)), type:p.type, date:date, desc:p.desc || (p.type==='in'?'دخل':'مصروف'), amount:p.amount, at: now+i}; });
+    var items2 = rows.map(function(p,i){ return {id: (typeof uid==='function'?uid():String(now+i)), type:p.type, date:date, name:p.name, desc:p.desc || (p.type==='in'?'دخل':'مصروف'), amount:p.amount, at: now+i}; });
     $('swGridOverlay').style.display = 'none';
     var ok = await swTx(function(items, log){ items2.forEach(function(x){ items.push(x); log.unshift(entry('إضافة', x)); }); });
     if(ok){ render(); toast('تم تسجيل ' + rows.length + ' بنود بالمنشرة'); }
@@ -9584,7 +9602,7 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     var label = 'ملخص المنشرة' + (month ? ' — ' + month : '') + queryLabel();
     add([{v:label, s:S.title, span:4}], 28);
     add([{v:'التاريخ',s:S.head},{v:'البيان',s:S.head},{v:'النوع',s:S.head},{v:'المبلغ',s:S.head}], 22);
-    items.forEach(function(x){ add([{v:x.date||'',s:S.txtC},{v:x.desc||'',s:S.txtR},{v:x.type==='in'?'دخل':'مصروف',s:S.txtC},{v:Number(x.amount)||0,s:S.num}]); });
+    items.forEach(function(x){ add([{v:x.date||'',s:S.txtC},{v:fullText(x),s:S.txtR},{v:x.type==='in'?'دخل':'مصروف',s:S.txtC},{v:Number(x.amount)||0,s:S.num}]); });
     add([{v:'الدخل',s:S.txtR,span:3},{v:i,s:S.num}], 22);
     add([{v:'المصروف',s:S.txtR,span:3},{v:o,s:S.num}], 22);
     add([{v:'الرصيد الصافي',s:n>=0?S.netPosLbl:S.netNegLbl,span:3},{v:n,s:n>=0?S.netPosNum:S.netNegNum}], 26);
@@ -9602,7 +9620,7 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     o = document.createElement('div'); o.id = 'swTrashOverlay'; o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1100;display:flex;align-items:center;justify-content:center;padding:12px';
     var t = (window.__swTrash||[]);
     o.innerHTML = '<div style="background:var(--paper,#fff);border-radius:14px;padding:16px;width:min(520px,100%);max-height:80vh;overflow-y:auto"><h3 style="margin:0 0 4px">المحذوفات</h3><p style="margin:0 0 10px;font-size:12.5px;color:var(--text-dim)">يُحفظ البند المحذوف 30 يوماً ثم يُمسح نهائياً.</p>' +
-      (t.length ? t.map(function(x){ return '<div style="display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);padding:8px 0"><div style="flex:1;min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (x.type==='in'?'دخل':'مصروف') + ' — ' + esc(x.desc||'') + '</div><div style="font-size:12px;color:var(--text-dim)">' + esc(x.date||'') + ' · ' + money(x.amount) + ' دج</div></div><button class="btn btn-sm" data-trs-restore="' + x.id + '">استرجاع</button><button class="btn btn-sm" data-trs-purge="' + x.id + '">حذف نهائي</button></div>'; }).join('') : '<div class="empty-state">لا توجد بنود محذوفة.</div>') +
+      (t.length ? t.map(function(x){ return '<div style="display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);padding:8px 0"><div style="flex:1;min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (x.type==='in'?'دخل':'مصروف') + ' — ' + esc(fullText(x)) + '</div><div style="font-size:12px;color:var(--text-dim)">' + esc(x.date||'') + ' · ' + money(x.amount) + ' دج</div></div><button class="btn btn-sm" data-trs-restore="' + x.id + '">استرجاع</button><button class="btn btn-sm" data-trs-purge="' + x.id + '">حذف نهائي</button></div>'; }).join('') : '<div class="empty-state">لا توجد بنود محذوفة.</div>') +
       '<div style="margin-top:12px"><button class="btn" id="swTrashClose">إغلاق</button></div></div>';
     document.body.appendChild(o);
     o.addEventListener('click', async function(e){
@@ -9648,6 +9666,7 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     o.innerHTML = '<div style="background:var(--paper,#fff);border-radius:14px;padding:16px;width:min(420px,100%)"><h3 style="margin:0 0 12px">تعديل بند</h3>' +
       '<label style="font-size:13px">النوع</label><select id="swEdType" style="width:100%;margin-bottom:8px"><option value="in"' + (y.type==='in'?' selected':'') + '>دخل</option><option value="out"' + (y.type==='out'?' selected':'') + '>مصروف</option></select>' +
       '<label style="font-size:13px">التاريخ</label><input type="text" id="swEdDate" class="date-field" maxlength="10" inputmode="numeric" style="width:100%;margin-bottom:8px" value="' + esc(y.date) + '">' +
+      '<label style="font-size:13px">الاسم</label><input type="text" id="swEdName" list="swNames" autocomplete="off" style="width:100%;margin-bottom:8px" value="' + esc(y.name||'') + '">' +
       '<label style="font-size:13px">البيان</label><input type="text" id="swEdDesc" style="width:100%;margin-bottom:8px" value="' + esc(y.desc) + '">' +
       '<label style="font-size:13px">المبلغ</label><input type="text" id="swEdAmt" inputmode="decimal" style="width:100%;margin-bottom:12px" value="' + esc(y.amount) + '">' +
       '<div style="display:flex;gap:8px"><button class="btn btn-primary" id="swEdSave" style="flex:1">حفظ التعديل</button><button class="btn" id="swEdCancel">إلغاء</button></div></div>';
@@ -9655,11 +9674,11 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     document.getElementById('swEdCancel').addEventListener('click', function(){ o.remove(); });
     document.getElementById('swEdSave').addEventListener('click', async function(){
       var n = Number(digits(document.getElementById('swEdAmt').value).replace(/[.,٬ ](?=\d{3})/g,'').replace(',','.'));
-      var dt = document.getElementById('swEdDate').value.trim(), ty = document.getElementById('swEdType').value, ds = document.getElementById('swEdDesc').value.trim();
+      var dt = document.getElementById('swEdDate').value.trim(), ty = document.getElementById('swEdType').value, ds = document.getElementById('swEdDesc').value.trim(), nm = cleanName(document.getElementById('swEdName').value);
       if(!(n > 0)){ toast('اكتب مبلغاً صحيحاً'); return; }
       if(!/^\d{4}-\d{2}-\d{2}$/.test(digits(dt))){ toast('اكتب التاريخ بصيغة 2026-12-17'); return; }
       o.remove();
-      await swTx(function(items, log){ var t = items.find(function(r){ return r.id === y.id; }); if(t){ t.type = ty; t.date = digits(dt); t.desc = ds; t.amount = n; log.unshift(entry('تعديل', t)); } });
+      await swTx(function(items, log){ var t = items.find(function(r){ return r.id === y.id; }); if(t){ t.type = ty; t.date = digits(dt); t.desc = ds; t.name = nm; t.amount = n; log.unshift(entry('تعديل', t)); } });
       toast('تم حفظ التعديل');
     });
   }
@@ -9673,13 +9692,14 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
         '<div class="stat-card" style="--stat-color:var(--verdigris)"><div class="stat-label">الدخل</div><div class="stat-num pos" id="swStatIn">0 دج</div></div>' +
         '<div class="stat-card" style="--stat-color:var(--danger)"><div class="stat-label">المصروف</div><div class="stat-num neg" id="swStatOut">0 دج</div></div>' +
         '<div class="stat-card" style="--stat-color:var(--brass)"><div class="stat-label">الرصيد الصافي</div><div class="stat-num" id="swNet">0 دج</div></div></div>' +
-      '<div id="swGroups" style="display:none;margin-bottom:12px"></div>' +
+      '<datalist id="swNames"></datalist>' +
       '<div class="panel" style="max-width:640px"><div class="panel-head"><h2>تسجيل سريع</h2></div>' +
         '<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><label style="font-size:14px;font-weight:700">التاريخ</label><input type="text" id="swDate" class="date-field" maxlength="10" inputmode="numeric" style="width:140px"></div>' +
+        '<input type="text" id="swName" list="swNames" autocomplete="off" placeholder="الاسم (لكل البنود المكتوبة أدناه)" style="width:100%;max-width:320px;margin-bottom:8px">' +
         '<textarea id="swText" rows="4" placeholder="اكتب بنداً بكل سطر، أو عدة بنود بسطر واحد، مثال:&#10;200000 مصروف رخام&#10;10000 دخل بقايا 2000 مصروف نقل&#10;(أو اكتب «مصروف» مرة واحدة ثم أسطر المبالغ)" style="width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px"></textarea>' +
         '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button class="btn btn-primary" id="swSaveNow">تسجيل</button><button class="btn" id="swParse">معاينة</button><button class="btn" id="swGrid">تسجيل بخانات</button><button class="btn btn-primary" id="swSaveAll" hidden></button></div>' +
         '<div id="swNote" style="display:none;margin-top:8px;background:#FFF6D6;color:#8A6D00;padding:6px 10px;border-radius:8px;font-size:13px"></div><div id="swPreview" style="margin-top:10px"></div></div>' +
-      '<div class="panel"><div id="swRange" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button type="button" class="btn btn-sm" data-sw-range="today">اليوم</button><button type="button" class="btn btn-sm" data-sw-range="week">آخر 7 أيام</button><button type="button" class="btn btn-sm" data-sw-range="month">هذا الشهر</button><button type="button" class="btn btn-sm" data-sw-range="">الكل</button></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><select id="swMonth"></select><input type="search" id="swSearch" placeholder="بحث بالبيان أو المبلغ" style="min-width:160px"></div></div>' +
+      '<div class="panel"><div class="sw-filters"><input type="search" id="swSearch" list="swNames" autocomplete="off" placeholder="ابحث حسب الاسم"><select id="swMonth"></select><div id="swRange" style="display:flex;gap:4px;flex-wrap:wrap"><button type="button" class="btn btn-sm" data-sw-range="today">اليوم</button><button type="button" class="btn btn-sm" data-sw-range="week">آخر 7 أيام</button><button type="button" class="btn btn-sm" data-sw-range="month">هذا الشهر</button><button type="button" class="btn btn-sm" data-sw-range="">الكل</button></div></div><div id="swNameSum"></div></div>' +
       '<div class="panel"><div class="panel-head"><h2>الدخل</h2><span class="tag" id="swInTotal"></span></div><div id="swInTable"></div></div>' +
       '<div class="panel"><div class="panel-head"><h2>المصروف</h2><span class="tag" id="swOutTotal"></span></div><div id="swOutTable"></div></div>' +
       '<div id="swActions" style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 24px"><button class="btn" id="swPrintIn">🖨 طباعة سجل الدخل</button><button class="btn" id="swPrintOut">🖨 طباعة سجل المصروف</button><button class="btn" id="swPrintSum">🖨 طباعة الملخص</button><button class="btn" id="swExport">📤 تصدير Excel</button><button class="btn" id="swTrashBtn">🗑 المحذوفات (0)</button>' + (window.__SAWMILL_APP ? '<button class="btn" id="swLockBtn">🔒 رمز القفل</button>' : '') + '</div>';
@@ -9736,16 +9756,14 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     $('swSaveAll').addEventListener('click', async function(){
       if(!pending.length || !pending.every(function(p){ return p.type && p.amount > 0; })){ toast('صحّح الأسطر الحمراء أو احذفها أولاً'); return; }
       var date = $('swDate').value || today(), now = Date.now();
-      var rows = pending.map(function(p,i){ return {id: (typeof uid==='function'?uid():String(now+i)), type:p.type, date:date, desc:p.desc, amount:p.amount, at: now+i}; });
+      var rows = pending.map(function(p,i){ return {id: (typeof uid==='function'?uid():String(now+i)), type:p.type, date:date, name:cleanName($('swName').value), desc:p.desc, amount:p.amount, at: now+i}; });
       var ok = await swTx(function(items, log){ rows.forEach(function(x){ items.push(x); log.unshift(entry('إضافة', x)); }); });
-      if(ok){ var n = pending.length; pending = []; $('swText').value = ''; render(); toast('تم تسجيل ' + n + ' بنود بالمنشرة'); }
+      if(ok){ var n = pending.length; pending = []; $('swText').value = ''; $('swName').value = ''; render(); toast('تم تسجيل ' + n + ' بنود بالمنشرة'); }
     });
     $('swMonth').addEventListener('change', function(e){ month = e.target.value; render(); });
     $('swRange').addEventListener('click', function(e){ var b = e.target.closest('[data-sw-range]'); if(!b) return; range = b.dataset.swRange; if(range) { month = ''; } render(); });
     $('swSearch').addEventListener('input', function(e){ query = e.target.value; render(); });
-    $('swGroups').addEventListener('click', function(e){
-      if(e.target.id === 'swGroupsMore'){ var r = $('swGroupsRow'), open = r.style.maxHeight === 'none'; r.style.maxHeight = open ? '78px' : 'none'; e.target.textContent = open ? 'عرض الكل' : 'إخفاء'; return; }
-      var b = e.target.closest('[data-sw-group]'); if(!b) return; query = b.dataset.swGroup; $('swSearch').value = query; render(); });
+    $('swNameSum').addEventListener('click', function(e){ if(e.target.closest('#swLinkOld')) linkOld(); });
     $('swPrintIn').addEventListener('click', function(){ printLedger('in'); });
     $('swPrintSum').addEventListener('click', printSummary);
     $('swExport').addEventListener('click', exportMonth);
