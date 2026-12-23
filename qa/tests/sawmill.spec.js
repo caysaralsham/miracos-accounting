@@ -340,3 +340,26 @@ test('المنشرة: المصروف يمينًا والدخل يسارًا عل
   await page.locator('#swTabs').scrollIntoViewIfNeeded(); await page.screenshot({ path: '/tmp/cols-phone.png' });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
 });
+
+test('المنشرة: البحث على يسار التسجيل السريع، والاسم على يسار التاريخ', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openOffline(page, '/');
+  await page.evaluate(() => {
+    window.__swItems = [{id:'a',type:'out',date:'2026-12-01',name:'أحمد',desc:'خشب',amount:20000,at:1}];
+    document.getElementById('loginScreen').style.display = 'none';
+    document.querySelector('.nav-item[data-view="sawmill"]').click();
+    const i = document.getElementById('swSearch'); i.value = 'أحمد'; i.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  const box = async s => page.locator(s).boundingBox();
+  const quick = await box('#swTop > .panel:nth-child(1)'), find = await box('#swTop > .panel:nth-child(2)');
+  expect(find.x + find.width).toBeLessThanOrEqual(quick.x);
+  expect(Math.abs(find.y - quick.y)).toBeLessThan(2);
+  await expect(page.locator('#swText')).toHaveAttribute('placeholder', 'اكتب بنداً بكل سطر');
+  await page.locator('#swTop').scrollIntoViewIfNeeded(); await page.screenshot({ path: '/tmp/top-desk.png' });
+  await page.setViewportSize({ width: 390, height: 800 });
+  const d = await box('#swDate'), n = await box('#swName');
+  expect(n.x + n.width).toBeLessThanOrEqual(d.x);
+  expect(Math.abs((n.y + n.height / 2) - (d.y + d.height / 2))).toBeLessThan(4);
+  expect((await box('#swSearch')).y).toBeGreaterThan((await box('#swText')).y);
+  await page.locator('#swDate').scrollIntoViewIfNeeded(); await page.screenshot({ path: '/tmp/top-phone.png' });
+});
