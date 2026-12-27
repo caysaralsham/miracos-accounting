@@ -1546,3 +1546,20 @@ test('أرشيف الطلبيات: تسليم بلا دين = أرشيف، تس�
   expect(r.opts).toContain('archive');
   expect(r.arch).toEqual(['ط-001']);
 });
+
+test('أكبر الزبائن حسب المدفوع: ترتيب وعدد وتجميع بالهاتف', async ({ page }) => {
+  await openOffline(page, '/');
+  const r = await page.evaluate(() => {
+    const t = '2026-03-10';
+    receipts.length = 0; invoices.length = 0;
+    const mk = (no, name, phone, amts) => ({ id: 'r' + no, no, name, phone, date: t, items: [{ desc: 'x', amount: 1000000 }], payments: amts.map((a, i) => ({ id: 'p' + no + i, amount: a, date: t })) });
+    receipts.push(mk(1, 'علي', '0550000001', [100000]), mk(2, 'علي', '0550000001', [50000]), mk(3, 'سامر', '0550000002', [120000]), mk(4, 'منى', '0550000003', [30000]));
+    renderTopSales();
+    const rows = [...document.querySelectorAll('#tsTop tbody tr')].map(tr => tr.children[1].textContent + '|' + tr.children[2].textContent);
+    return { rows, title: document.querySelector('#topSalesBox summary').textContent };
+  });
+  expect(r.rows[0]).toBe('علي|2');
+  expect(r.rows[1]).toBe('سامر|1');
+  expect(r.rows.length).toBe(3);
+  expect(r.title).toContain('أكبر الزبائن');
+});

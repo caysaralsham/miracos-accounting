@@ -1078,7 +1078,7 @@ if(/[?&]app=sawmill\b/.test(location.search)){ try{ document.getElementById('app
         </table>
       </details>
       <details class="panel top-sales" id="topSalesBox">
-        <summary class="ts-sum"><span>🏆 المنتجات الأكثر مبيعًا</span><span class="ts-hint">اضغط للفتح</span></summary>
+        <summary class="ts-sum"><span>🏆 أكبر الزبائن مبلغًا مدفوعًا</span><span class="ts-hint">اضغط للفتح</span></summary>
         <div class="ts-body">
           <div class="ts-chips" id="tsChips">
             <button type="button" data-ts="month">هذا الشهر</button>
@@ -1093,7 +1093,7 @@ if(/[?&]app=sawmill\b/.test(location.search)){ try{ document.getElementById('app
           </div>
           <div class="ts-period" id="tsPeriod"></div>
           <div class="ts-top" id="tsTop"></div>
-          <button type="button" class="btn btn-sm" id="tsAllBtn" style="margin-top:10px;">عرض الترتيب الكامل</button>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;"><label style="font-size:13px;">عدد الزبائن <select id="tsCount"><option>5</option><option selected>10</option><option>20</option></select></label><button type="button" class="btn btn-sm" id="tsAllBtn">عرض الترتيب الكامل</button></div>
           <div id="tsAll" style="display:none; margin-top:10px;"></div>
         </div>
       </details>
@@ -7328,19 +7328,26 @@ function renderTopSales(){
   else if(tsMode==='custom'){ from = tsDate(document.getElementById('tsFrom').value) || first; to = tsDate(document.getElementById('tsTo').value) || today; }
   if(from > to){ const t = from; from = to; to = t; }
   const inRange = dated.filter(x=>x.d >= from && x.d <= to);
-  const list = tsAggregate(inRange);
+  const map = {};
+  allDocPayments(undefined, true).forEach(({p, d})=>{
+    const pd = tsDate(p.date || d.date); if(!pd || pd < from || pd > to) return;
+    const nm = String(d.name||'').trim(); if(!nm) return;
+    const ph = String(d.phone||'').replace(/\D/g,'');
+    const k = ph || tsNorm(nm);
+    const c = map[k] || (map[k] = {name:nm, phone:ph, paid:0, docs:new Set(), last:pd});
+    c.paid += Number(p.amount)||0; c.docs.add(d.no||d.id||nm); if(pd > c.last) c.last = pd;
+  });
+  const list = Object.values(map).sort((a,b)=>b.paid-a.paid);
   document.getElementById('tsPeriod').innerHTML = `الفترة: من <b>${fmtDateLatn(from)}</b> إلى <b>${fmtDateLatn(to)}</b> — المدة: <b>${tsSpanText(from,to)}</b><br>عدد الوصولات في هذه الفترة: <b>${inRange.length}</b>`;
   const medals = ['🥇','🥈','🥉'];
-  const salesHtml = s => `<div class="ts-sales">${s.sales.slice().sort((x,y)=>y.d-x.d).map(x=>`<div class="ts-sale"><span class="ts-c">${escHtmlText(String(x.cust))}</span><span>وصل رقم <b>${escHtmlText(String(x.no))}</b></span><span><b>${tsQtyText(x.q)}</b></span><span>${fmtDateLatn(x.d)}</span></div>`).join('')}</div>`;
-  const cardHtml = (s, i, top) => `<div class="ts-card">
-      <div class="ts-name">${top ? medals[i] : `<span class="ts-rank">${i+1}</span>`} ${escHtmlText(s.name)}</div>
-      <div>الكمية المباعة: <b>${tsQtyText(s)}</b></div>
-      <div>إجمالي المبيعات: <b>${fmt(s.amount)}</b></div>
-      ${salesHtml(s)}
-    </div>`;
-  box.innerHTML = list.length ? list.slice(0,3).map((s,i)=>cardHtml(s,i,true)).join('') : '<div class="empty-state" style="padding:16px;">لا توجد مبيعات مسجّلة في هذه الفترة.</div>';
-  document.getElementById('tsAll').innerHTML = list.length ? `<div class="ts-top">${list.map((s,i)=>cardHtml(s,i,false)).join('')}</div>` : '';
+  const row = (c,i)=>`<tr><td style="width:34px;text-align:center">${i<3?medals[i]:i+1}</td><td class="ts-cname" style="max-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer" title="${escHtmlText(c.name)}">${escHtmlText(c.name)}</td><td style="white-space:nowrap;text-align:center">${c.docs.size}</td><td style="white-space:nowrap;font-weight:800">${fmt(c.paid)}</td><td style="white-space:nowrap">${fmtDateLatn(c.last)}</td></tr>`;
+  const tbl = arr => `<div style="overflow-x:hidden"><table class="tbl" style="width:100%;table-layout:fixed"><colgroup><col style="width:34px"><col><col style="width:62px"><col style="width:110px"><col style="width:100px"></colgroup><thead><tr><th>#</th><th>الزبون</th><th>الوصولات</th><th>المدفوع</th><th>آخر دفعة</th></tr></thead><tbody>${arr.map(row).join('')}</tbody></table></div>`;
+  const n = +(document.getElementById('tsCount')||{value:10}).value || 10;
+  box.innerHTML = list.length ? tbl(list.slice(0,n)) : '<div class="empty-state" style="padding:16px;">لا توجد دفعات مسجّلة في هذه الفترة.</div>';
+  document.getElementById('tsAll').innerHTML = list.length ? tbl(list) : '';
 }
+document.getElementById('tsCount').addEventListener('change', renderTopSales);
+document.getElementById('topSalesBox').addEventListener('click', e=>{ const t=e.target.closest('.ts-cname'); if(t) t.style.whiteSpace = t.style.whiteSpace==='nowrap' ? 'normal' : 'nowrap'; });
 document.querySelectorAll('#tsChips [data-ts]').forEach(b=>b.addEventListener('click', ()=>{
   tsMode = b.dataset.ts;
   document.querySelectorAll('#tsChips [data-ts]').forEach(x=>x.classList.toggle('active', x===b));
