@@ -9989,7 +9989,14 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     return i && i.docType==='facture' ? factureAsRow(i) : null;   // عروض الأسعار ليست وصولات
   }
   function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text!=null) e.textContent = text; return e; }
-  function waNumber(v){ var d = String(v||'').replace(/\D/g,''); if(d.indexOf('00')===0) d = d.slice(2); if(d.charAt(0)==='0') d = '213'+d.slice(1); return d; }
+  // أول رقم فقط إذا في الخانة رقمان، وبالصيغة الدولية 213
+  function waNumber(v){
+    var first = String(v||'').split(/[\/\\,;|\n]|\s-\s/)[0].replace(/\D/g,'');
+    if(first.indexOf('00')===0) first = first.slice(2);
+    if(first.charAt(0)==='0') first = '213' + first.slice(1);
+    else if(/^[567]\d{8}$/.test(first)) first = '213' + first;
+    return first;
+  }
 
   // محتوى اللوحة. source() ترجع الصف الحالي في الجدول حتى تعمل أزرارها الأصلية (بنفس رسائل التأكيد)
   function build(tr, r, source, before){
@@ -10024,8 +10031,9 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
       acts.appendChild(n);
     });
     if(r.phone && waNumber(r.phone).length >= 9){
-      var wa = el('a','btn btn-sm','واتساب'); wa.href = 'https://wa.me/' + waNumber(r.phone); wa.target = '_blank'; wa.rel = 'noopener';
-      wa.style.cssText = 'background:#25D366;color:#fff;border-color:#25D366;text-decoration:none';
+      var wa = el('button','btn btn-sm','واتساب'); wa.type = 'button';
+      wa.style.cssText = 'background:#25D366;color:#fff;border-color:#25D366';
+      wa.addEventListener('click', function(){ window.openWA(waNumber(r.phone)); });   // يفتح تطبيق واتساب مباشرة، مثل بقية البرنامج
       acts.appendChild(wa);
     }
     box.appendChild(acts);

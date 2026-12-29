@@ -668,6 +668,9 @@ test('البيان بجدول الوصولات: الصف يبقى سطراً و�
       const out = { h1, h2, sheet: !!document.getElementById('rdSheet'), text: box.textContent, width: box.getBoundingClientRect().width };
       renderReceiptsTable(); await wait();
       out.kept = !!document.querySelector('#rdSheet .rd, tr.rd-row .rd');
+      const urls = [], real = window.openWA; window.openWA = p => urls.push(p);
+      [...document.querySelectorAll('#rdSheet .rd button, tr.rd-row .rd button')].find(b => b.textContent === 'واتساب').click();
+      window.openWA = real; out.wa = urls[0];
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
       out.closed = !document.querySelector('#rdSheet, tr.rd-row');
       return out;
@@ -677,6 +680,7 @@ test('البيان بجدول الوصولات: الصف يبقى سطراً و�
     expect(r.width, 'w ' + w).toBeGreaterThan(w <= 700 ? 340 : 700);
     expect(r.text).toContain('المدفوع75.000 دج');
     expect(r.kept && r.closed, 'w ' + w).toBe(true);
+    expect(r.wa).toBe('213551000000');
   }
 });
 
