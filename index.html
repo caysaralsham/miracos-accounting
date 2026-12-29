@@ -319,14 +319,12 @@ if(/[?&]app=sawmill\b/.test(location.search)){ try{ document.getElementById('app
   }
   /* البيان (النوع والتفاصيل) بالجداول — متل الجوال: سطر واحد والباقي "..."، كبسة عليه بتفتح كل التفاصيل وكبسة تانية بتسكّره */
   .details-wrap{ display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; min-width:140px; max-width:280px; line-height:1.5; cursor:pointer; }
-  .details-wrap.expanded{ white-space:normal; overflow:visible; overflow-wrap:break-word; word-break:normal; }
   @media (min-width: 701px){
     #receiptsTableWrap th, #receiptsTableWrap td{ padding:10px 7px; }
   }
   /* جوال: سطر واحد مرتب — كبسة عليه بتفتحه كامل وكبسة تانية بتسكره */
   @media (max-width: 700px){
     .details-wrap{ display:block; -webkit-line-clamp:unset; width:190px; max-width:190px; min-width:0; white-space:nowrap; text-overflow:ellipsis; cursor:pointer; }
-    .details-wrap.expanded{ white-space:normal; }
   }
   @media print{ .details-wrap{ display:block; -webkit-line-clamp:unset; width:auto; max-width:300px; white-space:normal; overflow:visible; } }
   th,td{padding:10px 10px; text-align:right; border-bottom:1px solid var(--line);}
@@ -9926,6 +9924,173 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
 // لما البرنامج يفتح جوّا «أدواتي» (cesar-alcham.com/my): منبلّغ الصفحة الأم إنه انفتح، حتى تشيل شاشة التحميل
 // (وإذا ما وصلها هالخبر بتعرض «إعادة المحاولة» بدل الصفحة البيضا)
 (function(){ if(window.parent===window) return; try{ window.parent.postMessage({type:'miracos-ready'}, 'https://cesar-alcham.com'); }catch(e){} })();
+</script>
+<script id="row-details">/* تفاصيل الصف: الصف يبقى سطراً واحداً دائماً. على الكمبيوتر تنفتح لوحة بعرض الجدول تحت الصف،
+   وعلى الهاتف كل وصل بطاقة من 3 أسطر والتفاصيل في نافذة من أسفل الشاشة. */
+(function(){
+  var css = document.createElement('style');
+  css.textContent = [
+    'tr.rd-can{cursor:pointer}',
+    'table tr.rd-can.rd-open{background:var(--marble-2)}',
+    'table.rt-cards tr.rd-can td.rt-name .nm.expanded{white-space:nowrap;overflow:hidden;max-width:170px}',
+    '@media (max-width:1300px){table.rt-cards tbody tr.rd-row{display:block;padding:0;cursor:default;overflow:hidden;background:var(--marble-2);margin-top:-6px}}',
+    'table tbody tr.rd-row td.rd-cell{display:table-cell;white-space:normal !important;padding:0 !important;text-align:right}',
+    '@media (max-width:1300px){table.rt-cards tbody tr.rd-row td.rd-cell{display:block}table.rt-cards tbody tr.rd-row td.rd-cell::before{content:none}}',
+    'tr.rd-row .rd{width:0;min-width:100%;box-sizing:border-box;padding:14px 18px;border-inline-start:4px solid var(--brass-deep)}',
+    '.rd-head{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin-bottom:8px;font-weight:800;font-size:15px}',
+    '.rd-head span{font-weight:600;font-size:13px;color:var(--text-dim)}',
+    '.rd-items{list-style:none;margin:0;padding:0}',
+    '.rd-items li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 18px;padding:7px 0;border-bottom:1px solid var(--line)}',
+    '.rd-items .rd-desc{flex:1 1 260px;min-width:0;white-space:pre-line;overflow-wrap:anywhere;line-height:1.7;unicode-bidi:plaintext;text-align:right}',
+    '.rd-items .rd-sum{white-space:nowrap;color:var(--text-dim);font-size:13px}',
+    '.rd-money{display:flex;flex-wrap:wrap;gap:6px 24px;padding:10px 0;white-space:nowrap}',
+    '.rd-money b{margin-inline-start:6px}',
+    '.rd-money .rd-rest b{color:var(--danger)}',
+    '.rd-acts{display:flex;flex-wrap:wrap;gap:8px}',
+    '#rdSheet{position:fixed;inset:0;z-index:95;background:rgba(33,38,43,.45);display:flex;align-items:flex-end}',
+    '#rdSheet .rd-box{width:100%;max-height:85vh;overflow-y:auto;overscroll-behavior:contain;background:var(--marble,#fff);border-radius:18px 18px 0 0;padding:6px 16px calc(18px + env(safe-area-inset-bottom))}',
+    '#rdSheet .rd-close{display:block;width:100%;background:none;border:0;padding:8px 0 10px;cursor:pointer}',
+    '#rdSheet .rd-close i{display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto}',
+    '#rdSheet .rd-acts .btn{flex:1 1 40%;justify-content:center;min-height:42px;border:1px solid var(--line)}',
+    /* الهاتف: بطاقة من 3 أسطر (الاسم والرقم، الحالة والموعد، بداية البيان والمبلغ) */
+    '@media screen and (max-width:700px){',
+    ' :is(#receiptsTableWrap,#doneTableWrap,#deliveredCustomersWrap) table.rt-cards tbody tr.rd-can{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center}',
+    ' :is(#receiptsTableWrap,#doneTableWrap,#deliveredCustomersWrap) table.rt-cards tbody tr.rd-can>td{display:none;padding:0 !important;border:0;margin:0}',
+    ' :is(#receiptsTableWrap,#doneTableWrap,#deliveredCustomersWrap) table.rt-cards tbody tr.rd-can>td::before{content:none}',
+    ' table.rt-cards tbody tr.rd-can>td.rt-name{display:block !important;grid-area:1/1 !important;font-weight:800;font-size:15px}',
+    ' table.rt-cards tbody tr.rd-can>td.rt-name .nm,table.rt-cards tbody tr.rd-can>td.rt-name .nm.expanded{max-width:100%}',
+    ' table.rt-cards tbody tr.rd-can>td:first-child{display:block !important;grid-area:1/2 !important;justify-self:end}',
+    ' #receiptsTableWrap table.rt-cards tbody tr.rd-can>td[data-label="حالة العمل"]{display:block;grid-area:2/1;justify-self:start}',
+    ' #receiptsTableWrap table.rt-cards tbody tr.rd-can>td[data-label="موعد التسليم"]{display:block;grid-area:2/2;justify-self:end}',
+    ' :is(#doneTableWrap,#deliveredCustomersWrap) table.rt-cards tbody tr.rd-can>td[data-label="تاريخ التسليم"]{display:block;grid-area:2/1}',
+    ' #deliveredCustomersWrap table.rt-cards tbody tr.rd-can>td[data-label="حالة الدفع"]{display:block;grid-area:2/2;justify-self:end;text-align:left}',
+    ' table.rt-cards tbody tr.rd-can>td.wrap-cell{display:block !important;grid-area:3/1 !important;min-width:0}',
+    ' table.rt-cards tbody tr.rd-can>td.wrap-cell .details-wrap{width:auto;max-width:100%}',
+    ' #receiptsTableWrap table.rt-cards tbody tr.rd-can>td[data-label="الباقي (مبلغ)"]{display:block;grid-area:3/2;justify-self:end;font-weight:800}',
+    ' #receiptsTableWrap table.rt-cards tbody tr.rd-can>td[data-label="الباقي (مبلغ)"]::before{content:"الباقي: ";display:inline;font-weight:600}',
+    ' :is(#doneTableWrap,#deliveredCustomersWrap) table.rt-cards tbody tr.rd-can>td[data-label="المجموع"]{display:block;grid-area:3/2;justify-self:end}',
+    '}',
+    '@media print{tr.rd-row,#rdSheet{display:none !important}}'
+  ].join('\n');
+  document.head.appendChild(css);
+
+  var openKey = null;            // معرّف الوصل المفتوح على الكمبيوتر (يبقى مفتوحاً بعد تحديث الجدول)
+  var phone = window.matchMedia('(max-width:700px)');
+  var RECORD = /(view|edit)(Receipt|Invoice)\('([^']+)'\)/;
+
+  function rowRef(tr){
+    var btns = tr.querySelectorAll('button[onclick]');
+    for(var i=0;i<btns.length;i++){ var m = btns[i].getAttribute('onclick').match(RECORD); if(m) return {kind:m[2], id:m[3]}; }
+    return null;
+  }
+  function record(ref){
+    if(ref.kind==='Receipt') return receipts.find(function(r){ return r.id===ref.id; });
+    var i = invoices.find(function(x){ return x.id===ref.id; });
+    return i && i.docType==='facture' ? factureAsRow(i) : null;   // عروض الأسعار ليست وصولات
+  }
+  function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text!=null) e.textContent = text; return e; }
+  function waNumber(v){ var d = String(v||'').replace(/\D/g,''); if(d.indexOf('00')===0) d = d.slice(2); if(d.charAt(0)==='0') d = '213'+d.slice(1); return d; }
+
+  // محتوى اللوحة. source() ترجع الصف الحالي في الجدول حتى تعمل أزرارها الأصلية (بنفس رسائل التأكيد)
+  function build(tr, r, source, before){
+    var box = el('div','rd');
+    if(!r){ var w = tr.querySelector('.details-wrap'); var d = el('div','rd-items'); var p = el('div','rd-desc', w ? w.textContent : ''); p.style.whiteSpace='pre-line'; p.style.lineHeight='1.7'; d.appendChild(p); box.appendChild(d); return box; }
+    var head = el('div','rd-head', r.name || '—');
+    head.appendChild(el('span', null, 'رقم ' + (r.no || '—') + (r._inv ? ' (Facture)' : '')));
+    if(r.phone){ var ph = el('span', null, r.phone); ph.dir = 'ltr'; head.appendChild(ph); }
+    box.appendChild(head);
+    var ul = el('ul','rd-items');
+    (r.items||[]).forEach(function(it){
+      var li = el('li'); li.appendChild(el('div','rd-desc', it.desc || '—'));
+      var sum = [];
+      if(Number(it.qty)) sum.push('العدد: ' + fmtNumLatn(it.qty));
+      if(Number(it.price) && Number(it.qty) !== 1) sum.push('السعر: ' + fmt(it.price));
+      if(Number(it.amount)) sum.push('المبلغ: ' + fmt(it.amount));
+      if(sum.length) li.appendChild(el('div','rd-sum', sum.join('، ')));
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    var money = el('div','rd-money');
+    [['المجموع', r.total, ''], ['المدفوع', (Number(r.total)||0) - (Number(r.remaining)||0), ''], ['الباقي', r.remaining, 'rd-rest']].forEach(function(x){
+      var s = el('span', x[2], x[0]); s.appendChild(el('b', null, fmt(x[1]))); money.appendChild(s);
+    });
+    box.appendChild(money);
+    var acts = el('div','rd-acts');
+    tr.querySelectorAll('.row-actions button').forEach(function(b, i){
+      var oc = b.getAttribute('onclick') || '';
+      var label = /^view/.test(oc) ? 'طباعة' : /^edit/.test(oc) ? 'تعديل' : /^duplicate/.test(oc) ? 'نسخ' : b.classList.contains('ord-send') ? 'إرسال للمعمل' : /^deleteReceipt/.test(oc) ? 'حذف' : /^deleteInvoice/.test(oc) ? 'إلغاء الفاتورة' : (b.title || b.textContent);
+      var n = el('button', 'btn btn-sm' + (label==='تعديل' ? ' btn-primary' : ''), label); n.type = 'button';
+      n.addEventListener('click', function(){ var row = source(); if(before) before(); var o = row && row.querySelectorAll('.row-actions button')[i]; if(o) o.click(); });
+      acts.appendChild(n);
+    });
+    if(r.phone && waNumber(r.phone).length >= 9){
+      var wa = el('a','btn btn-sm','واتساب'); wa.href = 'https://wa.me/' + waNumber(r.phone); wa.target = '_blank'; wa.rel = 'noopener';
+      wa.style.cssText = 'background:#25D366;color:#fff;border-color:#25D366;text-decoration:none';
+      acts.appendChild(wa);
+    }
+    box.appendChild(acts);
+    return box;
+  }
+
+  function findRow(wrapId, id){
+    var wrap = document.getElementById(wrapId); if(!wrap) return null;
+    return [].find.call(wrap.querySelectorAll('tbody tr:not(.rd-row)'), function(t){ var f = rowRef(t); return f && f.id===id; }) || null;
+  }
+  function closePanels(){
+    document.querySelectorAll('tr.rd-row').forEach(function(x){ x.remove(); });
+    document.querySelectorAll('tr.rd-open').forEach(function(x){ x.classList.remove('rd-open'); });
+  }
+  function closeSheet(){ var s = document.getElementById('rdSheet'); if(s){ s.remove(); document.body.style.overflow = ''; } }
+  function openPanel(tr, r, wrapId){
+    closePanels();
+    var row = el('tr','rd-row'), td = el('td','rd-cell'); td.colSpan = tr.cells.length;
+    var id = r && r.id;
+    td.appendChild(build(tr, r, function(){ return id ? findRow(wrapId, id) : tr; }));
+    row.appendChild(td); tr.after(row); tr.classList.add('rd-open');
+  }
+  function openSheet(tr, r, wrapId){
+    closeSheet();
+    var sheet = el('div'); sheet.id = 'rdSheet';
+    var box = el('div','rd-box'); box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','تفاصيل الوصل');
+    var x = el('button','rd-close'); x.type = 'button'; x.setAttribute('aria-label','إغلاق'); x.appendChild(el('i')); x.addEventListener('click', closeSheet);
+    var id = r && r.id;
+    box.appendChild(x); box.appendChild(build(tr, r, function(){ return id ? findRow(wrapId, id) : tr; }, closeSheet));
+    sheet.appendChild(box); sheet.addEventListener('click', function(e){ if(e.target===sheet) closeSheet(); });
+    document.body.appendChild(sheet); document.body.style.overflow = 'hidden';
+  }
+
+  // وسم صفوف الوصولات حتى يُفتح الصف بالضغط على أي مكان فيه، وإعادة فتح اللوحة بعد تحديث الجدول
+  function mark(){
+    document.querySelectorAll('table.rt-cards tbody tr:not(.rd-row):not(.rd-can)').forEach(function(tr){
+      var ref = rowRef(tr); if(ref && record(ref) && tr.querySelector('.details-wrap')) tr.classList.add('rd-can');
+    });
+    if(openKey && !document.querySelector('tr.rd-row')){
+      var tr = findRow(openKey.wrap, openKey.id), ref = tr && rowRef(tr), r = ref && record(ref);
+      if(r) openPanel(tr, r, openKey.wrap);
+    }
+  }
+  var pending = false;
+  new MutationObserver(function(){ if(pending) return; pending = true; requestAnimationFrame(function(){ pending = false; mark(); }); })
+    .observe(document.body, {childList:true, subtree:true});
+  mark();
+
+  document.addEventListener('click', function(e){
+    var t = e.target; if(!t.closest) return;
+    var tr = t.closest('table.rt-cards tbody tr'); if(!tr || tr.classList.contains('rd-row')) return;
+    if(t.closest('button,a,input,select,textarea,label,[onclick],.ord-chip')) return;
+    if(String(window.getSelection())) return;
+    var ref = rowRef(tr), r = ref && record(ref);
+    if(r && !tr.querySelector('.details-wrap')) r = null;
+    if(!r && !t.closest('.details-wrap')) return;
+    var wrap = tr.closest('[id]:not(tr):not(tbody):not(table)'), wrapId = wrap ? wrap.id : '';
+    if(phone.matches){ openSheet(tr, r, wrapId); return; }
+    if(tr.classList.contains('rd-open')){ openKey = null; closePanels(); return; }
+    openKey = r ? {id:r.id, wrap:wrapId} : null;
+    openPanel(tr, r, wrapId);
+  });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ openKey = null; closePanels(); closeSheet(); } });
+  phone.addEventListener('change', function(){ openKey = null; closePanels(); closeSheet(); });
+})();
 </script>
 </body>
 </html>

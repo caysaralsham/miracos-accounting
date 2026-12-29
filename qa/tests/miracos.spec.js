@@ -652,16 +652,32 @@ test('لوحة «زبائن واتساب» ملغاة من الصفحة الرئ
   expect(await page.locator('#waPanel').count()).toBe(0);
 });
 
-test('البيان بجدول الوصولات: سطر واحد والباقي "..."، وكبسة بتفتحه كامل وكبسة تانية بتسكّره', async ({ page }) => {
-  const r = await page.evaluate(() => {
-    const d = document.createElement('div'); d.className = 'details-wrap'; d.textContent = 'رخام كرارة '.repeat(40);
-    document.body.appendChild(d);
-    const h1 = d.getBoundingClientRect().height; d.click(); const h2 = d.getBoundingClientRect().height; d.click(); const h3 = d.getBoundingClientRect().height;
-    d.remove(); return { h1, h2, h3, lh: parseFloat(getComputedStyle(document.body).fontSize) * 1.5 };
-  });
-  expect(r.h1).toBeLessThanOrEqual(r.lh * 1.6);
-  expect(r.h2).toBeGreaterThan(r.h1 * 2);
-  expect(r.h3).toBe(r.h1);
+test('البيان بجدول الوصولات: الصف يبقى سطراً واحداً، والتفاصيل في لوحة بعرض الجدول (كمبيوتر) أو نافذة سفلية (هاتف)', async ({ page }) => {
+  for (const w of [1920, 1366, 390]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    const r = await page.evaluate(async () => {
+      const wait = () => new Promise(res => setTimeout(res, 120));
+      document.getElementById('loginScreen').style.display = 'none';
+      if (!receipts.some(x => x.id === 'RD1')) receipts.push({ id: 'RD1', no: 100, name: 'زبون تفاصيل', phone: '0551000000', date: '2026-12-01', items: [{ qty: 1, desc: 'رخام كرارة '.repeat(30), price: 175000, amount: 175000 }], total: 175000, remaining: 100000, payments: [] });
+      renderAllViews(); document.querySelector('.nav-item[data-view="customers"]').click(); await wait();
+      const find = () => [...document.querySelectorAll('#receiptsTableWrap tbody tr.rd-can')].find(t => t.textContent.includes('زبون تفاصيل'));
+      const h1 = find().getBoundingClientRect().height;
+      find().querySelector('.details-wrap').click(); await wait();
+      const h2 = find().getBoundingClientRect().height;
+      const box = document.querySelector('#rdSheet .rd, tr.rd-row .rd');
+      const out = { h1, h2, sheet: !!document.getElementById('rdSheet'), text: box.textContent, width: box.getBoundingClientRect().width };
+      renderReceiptsTable(); await wait();
+      out.kept = !!document.querySelector('#rdSheet .rd, tr.rd-row .rd');
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      out.closed = !document.querySelector('#rdSheet, tr.rd-row');
+      return out;
+    });
+    expect(r.h2, 'w ' + w).toBe(r.h1);
+    expect(r.sheet, 'w ' + w).toBe(w <= 700);
+    expect(r.width, 'w ' + w).toBeGreaterThan(w <= 700 ? 340 : 700);
+    expect(r.text).toContain('المدفوع75.000 دج');
+    expect(r.kept && r.closed, 'w ' + w).toBe(true);
+  }
 });
 
 test('عرض الوصل على الجوال (390): الورقة والأزرار و× كلها جوّا الشاشة، بلا تحريك يمين/يسار', async ({ page }) => {
