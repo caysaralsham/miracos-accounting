@@ -1497,12 +1497,12 @@ test('الطلبيات المتأخرة: بلا «خلصت / انبلّغ الز
       { id: 'L', no: 7, status: 'جاهزة للاستلام', at: old, doneAt: old, notifiedAt: old, items: [{ qty: '1', desc: 'جرن' }], cust: { name: 'متأخر' } },
       { id: 'N', no: 8, status: 'تم التنفيذ', at: Date.now(), doneAt: Date.now(), items: [], cust: { name: 'جديد' } }]);
     const t = id => document.querySelector(`#view-fjobs [data-job="${id}"]`).innerText;
-    const badge = [...document.querySelectorAll('#view-fjobs [data-job="L"] span')].find(s => /استلم من/.test(s.textContent));
+    const badge = [...document.querySelectorAll('#view-fjobs [data-job="L"] span')].find(s => /لم يستلمها/.test(s.textContent));
     return { late: t('L'), fresh: t('N'), red: badge && getComputedStyle(badge).backgroundColor };
   });
   expect(r.late).not.toContain('خلصت');
   expect(r.late).not.toContain('انبلّغ الزبون');
-  expect(r.late).toMatch(/من \d+ يوم/);
+  expect(r.late).toMatch(/مدة التأخر: \d+ يوم/);
   expect(r.red).toBe('rgb(192, 57, 43)');
   expect(r.fresh).toContain('خلصت');
 });
