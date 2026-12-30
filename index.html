@@ -997,8 +997,8 @@ if(/[?&]app=sawmill\b/.test(location.search)){ try{ document.getElementById('app
       <div class="topbar">
         <h1>حاسبة القياسات</h1>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button type="button" class="btn btn-sm" id="btnBlankMeasSheet" title="ورقة فارغة للطباعة: تأخذها إلى الموقع وتكتب القياسات بيدك قبل التنفيذ">🖨 ورقة قياس فاضية — متر مربع (30 سطر)</button>
-          <button type="button" class="btn btn-sm" id="btnBlankMeasSheetMl" title="ورقة فارغة للطباعة: تأخذها إلى الموقع وتكتب القياسات بيدك قبل التنفيذ">🖨 ورقة قياس فاضية — متر طول (30 سطر)</button>
+          <button type="button" class="btn btn-sm" id="btnBlankMeasSheet" title="ورقة فارغة للطباعة: تأخذها إلى الموقع وتكتب القياسات بيدك قبل التنفيذ">🖨 ورقة قياس فارغة — متر مربع (30 سطر)</button>
+          <button type="button" class="btn btn-sm" id="btnBlankMeasSheetMl" title="ورقة فارغة للطباعة: تأخذها إلى الموقع وتكتب القياسات بيدك قبل التنفيذ">🖨 ورقة قياس فارغة — متر طول (30 سطر)</button>
         </div>
       </div>
 
@@ -1037,9 +1037,9 @@ if(/[?&]app=sawmill\b/.test(location.search)){ try{ document.getElementById('app
           <button class="btn" id="btnMeasAddLen">+ جدول متر طول</button>
           <button class="btn" id="btnMeasAddCube">+ جدول متر مكعب</button>
           <button class="btn" id="btnMeasAddCol">+ جدول عامود</button>
-          <button class="btn" id="btnMeasAddHCol">+ نص عامود</button>
-          <button class="btn" id="btnMeasAddHBase">+ نص قاعدة</button>
-          <button class="btn" id="btnMeasAddHCap">+ نص تاج</button>
+          <button class="btn" id="btnMeasAddHCol">+ نصف عامود</button>
+          <button class="btn" id="btnMeasAddHBase">+ نصف قاعدة</button>
+          <button class="btn" id="btnMeasAddHCap">+ نصف تاج</button>
           <button class="btn" id="btnMeasAddCircle">+ جدول دوائر</button>
           <button class="btn" id="btnMeasAddCorner">+ جدول زوايا</button>
         </div>
@@ -1160,7 +1160,7 @@ if(/[?&]app=sawmill\b/.test(location.search)){ try{ document.getElementById('app
 
       <div class="panel">
         <div class="panel-head"><h2>الأقسام</h2></div>
-        <p style="font-size:12.5px; color:var(--text-dim); margin-top:0;">دوسي على أي قسم تحت لتشوفي أصنافه. لإضافة قسم جديد، استخدمي خانة "القسم" بنموذج إضافة الصنف.</p>
+        <p style="font-size:12.5px; color:var(--text-dim); margin-top:0;">اضغط على أي قسم في الأسفل لعرض أصنافه. لإضافة قسم جديد، استعمل خانة "القسم" بنموذج إضافة الصنف.</p>
         <div id="priceCategoryChips" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
       </div>
 
@@ -1170,7 +1170,7 @@ if(/[?&]app=sawmill\b/.test(location.search)){ try{ document.getElementById('app
           <div class="field">
             <label>القسم</label>
             <select id="plItemCategory"></select>
-            <input type="text" id="plNewCategoryInline" placeholder="اكتبي اسم القسم الجديد" style="display:none; margin-top:6px;">
+            <input type="text" id="plNewCategoryInline" placeholder="اكتب اسم القسم الجديد" style="display:none; margin-top:6px;">
           </div>
           <div class="field"><label>النوع والتفاصيل</label><input type="text" id="plItemType" placeholder="مثلاً: باسان رخام كرارا"></div>
           <div class="field"><label>القياس</label><input type="text" id="plItemMeasurement" placeholder="مثلاً: 60×60 سم"></div>
@@ -1276,7 +1276,7 @@ if(/[?&]app=sawmill\b/.test(location.search)){ try{ document.getElementById('app
       <div class="panel collapsible collapsed" id="loginPanel" data-fold-meta="#currentAdminEmail">
         <div class="panel-head"><h2>حساب الدخول</h2></div>
         <p style="font-size:12.5px; color:var(--text-dim); margin-top:0;">مسجّل دخول بالحساب: <b id="currentAdminEmail" style="color:var(--ink);"></b></p>
-        <p style="font-size:12px; color:var(--text-dim);">لتغيير كلمة السر أو إضافة حساب مستخدم ثاني، هذا يصير من Firebase Console → Authentication → Users.</p>
+        <p style="font-size:12px; color:var(--text-dim);">لتغيير كلمة السر أو إضافة حساب مستخدم آخر، استعمل Firebase Console → Authentication → Users.</p>
       </div>
 
       <div class="panel collapsible collapsed" id="backupPanel" style="max-width:520px;">
@@ -1285,7 +1285,7 @@ if(/[?&]app=sawmill\b/.test(location.search)){ try{ document.getElementById('app
         <p style="font-size:13px; color:var(--text-dim); margin-top:0;">حمّل ملف Excel فيه كل بياناتك (الوصولات، المصاريف، ملخص عام) — يفتح مباشرة على الكمبيوتر. احتفظ به في مكان آمن وحدّثه بين فترة وأخرى.</p>
         <button class="btn btn-primary" id="btnExportBackup">تحميل نسخة Excel</button>
         <hr style="margin:16px 0; border:none; border-top:1px solid var(--line);">
-        <p style="font-size:13px; color:var(--text-dim); margin-top:0;"><b>نسخة الاسترجاع:</b> هذا ملف خاص (مو للقراءة) يقدر البرنامج نفسه يرجّع منه كل بياناتك تلقائياً — استعملها إذا حذفت البرنامج بالغلط أو غيّرت جهاز.</p>
+        <p style="font-size:13px; color:var(--text-dim); margin-top:0;"><b>نسخة الاسترجاع:</b> هذا ملف خاص (ليس للقراءة) يستطيع البرنامج أن يستعيد منه كل بياناتك تلقائياً — استعمله إذا حذفت البرنامج خطأً أو غيّرت الجهاز.</p>
         <button class="btn" id="btnExportRestore">تحميل نسخة استرجاع</button>
         <button class="btn" id="btnDailyFilesNow">⬇ تنزيل النسخة اليومية الآن (Excel + استرجاع)</button>
         <input type="file" id="restoreFileInput" accept="application/json" style="display:none;">
@@ -1303,19 +1303,19 @@ if(/[?&]app=sawmill\b/.test(location.search)){ try{ document.getElementById('app
         </div>
         <p style="font-size:13px; margin-top:0;">آخر نسخة تلقائية على هذا الجهاز: <b id="lastDailyBackupLabel" style="color:var(--brass-deep);">—</b></p>
         <hr style="margin:16px 0; border:none; border-top:1px solid var(--line);">
-        <p style="font-size:13px; color:var(--text-dim); margin-top:0;"><b>☁️ النسخة السحابية اليومية:</b> كل يوم أول ما تفتح البرنامج (من الموبايل أو الكمبيوتر) بتنحفظ نسخة كاملة بالسحابة تلقائيًا، وما حدا بيقدر يعدّلها أو يمسحها. بتنفع إذا انمسح شي بالغلط.</p>
+        <p style="font-size:13px; color:var(--text-dim); margin-top:0;"><b>☁️ النسخة السحابية اليومية:</b> تُحفظ نسخة كاملة في السحابة تلقائيًا عند أول فتح للبرنامج كل يوم (من الهاتف أو الحاسوب)، ولا يمكن لأحد تعديلها أو مسحها. تنفع إذا مُسح شيء خطأً.</p>
         <p style="font-size:13px; margin-top:0;">آخر نسخة سحابية: <b id="lastCloudBackupLabel" style="color:var(--brass-deep);">—</b></p>
         <button class="btn" id="btnCloudBackupNow">☁️ نسخة سحابية الآن</button>
         <button class="btn" id="btnCloudBackupList" style="margin-inline-start:8px;">⬇️ تنزيل نسخة سحابية</button>
         <hr style="margin:16px 0; border:none; border-top:1px solid var(--line);">
         <p style="font-size:13px; margin:0 0 6px;"><b>حجم البيانات:</b> <span id="dataSizeLabel">—</span></p>
         <div style="height:8px; background:var(--line); border-radius:6px; overflow:hidden;"><div id="dataSizeBar" style="height:100%; width:0; background:var(--brass-deep);"></div></div>
-        <p style="font-size:12px; color:var(--text-dim); margin:6px 0 0;">الحد الأقصى للمستند الواحد بالسحابة 1 ميغا. إذا وصلت لـ 80% بيطلعلك تنبيه.</p>
+        <p style="font-size:12px; color:var(--text-dim); margin:6px 0 0;">الحد الأقصى للمستند الواحد في السحابة 1 ميغا. يظهر لك تنبيه عند بلوغ 80%.</p>
       </div>
 
       <div class="panel collapsible collapsed" id="trashPanel" style="max-width:520px;">
         <div class="panel-head"><h2>🗑 سلة المهملات (الوصولات المحذوفة)</h2><span class="tag tag-due" id="trashCountBadge" style="display:none;"></span></div>
-        <p style="font-size:13px; color:var(--text-dim); margin-top:0;">أي وصل تحذفه يبقى هنا 90 يوم قبل ما يمسح نهائيًا، ومبلغه ينشال من "إجمالي المقبوضات" فورًا. إذا استرجعته، يرجع المبلغ بتاريخه الأصلي.</p>
+        <p style="font-size:13px; color:var(--text-dim); margin-top:0;">يبقى أي وصل تحذفه هنا 90 يومًا قبل مسحه نهائيًا، ويُخصم مبلغه من "إجمالي المقبوضات" فورًا. إذا استرجعته، يرجع المبلغ بتاريخه الأصلي.</p>
         <div id="trashWrap"></div>
       </div>
 
@@ -1397,14 +1397,14 @@ if(/[?&]app=sawmill\b/.test(location.search)){ try{ document.getElementById('app
         <div class="totals-row"><span>الباقي</span><span id="remainingDisplay" style="font-weight:800;">0 دج</span></div>
         <div id="rcpDeliveredWrap" style="margin-top:12px; padding-top:10px; border-top:1px dashed var(--line);">
           <div class="field" style="margin:0;">
-            <label for="rcpWorkStatus">حالة العمل <span style="font-size:12px; color:var(--text-dim); font-weight:400;">(للمتابعة على الشاشة — ما بتطلع بالطباعة)</span></label>
+            <label for="rcpWorkStatus">حالة العمل <span style="font-size:12px; color:var(--text-dim); font-weight:400;">(للمتابعة على الشاشة — لا تظهر في الطباعة)</span></label>
             <select id="rcpWorkStatus" class="ws-select"></select>
             <div id="rcpWorkOrderNote" style="font-size:12px; color:var(--text-dim); margin-top:4px; display:none;"></div>
           </div>
           <label style="display:none; align-items:center; gap:8px; cursor:pointer; margin:0 0 8px;">
             <input type="checkbox" id="rcpReady" style="width:auto;">
             <span style="color:#2D6FA3; font-weight:700;">🔵 جاهز للتسليم</span>
-            <span style="font-size:12px; color:var(--text-dim);">(خلص الشغل وناطر الزبون — ما بيطلع «متأخر» عليك)</span>
+            <span style="font-size:12px; color:var(--text-dim);">(انتهى العمل وننتظر الزبون — لا يُحسب تأخيرًا عليك)</span>
           </label>
           <label style="display:none; align-items:center; gap:8px; cursor:pointer; margin:0;">
             <input type="checkbox" id="rcpDelivered" style="width:auto;">
@@ -1426,9 +1426,9 @@ if(/[?&]app=sawmill\b/.test(location.search)){ try{ document.getElementById('app
         <button type="button" class="btn btn-sm" id="btnRcpMeasAddLen">+ جدول متر طول</button>
         <button type="button" class="btn btn-sm" id="btnRcpMeasAddCube">+ جدول متر مكعب</button>
         <button type="button" class="btn btn-sm" id="btnRcpMeasAddCol">+ جدول عامود</button>
-        <button type="button" class="btn btn-sm" id="btnRcpMeasAddHCol">+ نص عامود</button>
-        <button type="button" class="btn btn-sm" id="btnRcpMeasAddHBase">+ نص قاعدة</button>
-        <button type="button" class="btn btn-sm" id="btnRcpMeasAddHCap">+ نص تاج</button>
+        <button type="button" class="btn btn-sm" id="btnRcpMeasAddHCol">+ نصف عامود</button>
+        <button type="button" class="btn btn-sm" id="btnRcpMeasAddHBase">+ نصف قاعدة</button>
+        <button type="button" class="btn btn-sm" id="btnRcpMeasAddHCap">+ نصف تاج</button>
       </div>
       </div>
     </div>
@@ -1564,9 +1564,9 @@ if(/[?&]app=sawmill\b/.test(location.search)){ try{ document.getElementById('app
         <div class="totals-row" style="margin-top:12px;"><span id="invPaidLabel">Total payé</span><span id="invPaidDisplay">0 دج</span></div>
         <div class="totals-row"><span id="invRemainingLabel">Reste à payer</span><span id="invRemainingDisplay" style="font-weight:800;">0 دج</span></div>
         <div id="invDeliveredWrap" style="display:none; margin-top:12px; padding-top:10px; border-top:1px dashed var(--line);">
-          <div style="font-size:12px; color:var(--text-dim); margin-bottom:6px;">الـ Facture بتطلع مع الزبائن والوصولات — مدة التسليم من خانة «Délai de livraison» (مثلاً 30 jours)</div>
+          <div style="font-size:12px; color:var(--text-dim); margin-bottom:6px;">تظهر الـ Facture مع الزبائن والوصولات — مدة التسليم من خانة «Délai de livraison» (مثلاً 30 jours)</div>
           <div class="field" style="margin:0;">
-            <label for="invWorkStatus">حالة العمل <span style="font-size:12px; color:var(--text-dim); font-weight:400;">(للمتابعة على الشاشة — ما بتطلع بالطباعة)</span></label>
+            <label for="invWorkStatus">حالة العمل <span style="font-size:12px; color:var(--text-dim); font-weight:400;">(للمتابعة على الشاشة — لا تظهر في الطباعة)</span></label>
             <select id="invWorkStatus" class="ws-select"></select>
             <div id="invWorkOrderNote" style="font-size:12px; color:var(--text-dim); margin-top:4px; display:none;"></div>
           </div>
@@ -2069,7 +2069,7 @@ async function loadAll(){
 
 async function cloudSet(partial){
   if(!db){ toast('غير متصل بالسحابة — اذهب للإعدادات للربط'); return; }
-  if(SPLIT && Object.keys(partial).some(k=>PARTS[k]) && !(await waitPartsLoaded(15000))){ toast('لسا عم تتحمّل البيانات — جرّب كمان شوي'); return; }
+  if(SPLIT && Object.keys(partial).some(k=>PARTS[k]) && !(await waitPartsLoaded(15000))){ toast('ما زالت البيانات قيد التحميل — حاول بعد قليل'); return; }
   try{ await cloudWrite(partial); }
   catch(e){ console.error(e); toast('تعذر الحفظ على السحابة'); }
 }
@@ -2085,7 +2085,7 @@ function snapBase(data){
 function withTimeout(pr, ms){ return Promise.race([pr, new Promise((_, rej)=>setTimeout(()=>rej(new Error('timeout')), ms))]); }
 async function safeSaveArray(field, localArr){
   if(!db){ toast('غير متصل بالسحابة — اذهب للإعدادات للربط'); return false; }
-  if(SPLIT && PARTS[field] && !(await waitPartsLoaded(15000))){ toast('لسا عم تتحمّل البيانات — جرّب كمان شوي'); return false; }
+  if(SPLIT && PARTS[field] && !(await waitPartsLoaded(15000))){ toast('ما زالت البيانات قيد التحميل — حاول بعد قليل'); return false; }
   const base = __base[field];
   if(!base || localArr.some(x=>!x || !x.id)){ await cloudSet({[field]: localArr}); return true; }
   const localIds = new Set(localArr.map(x=>x.id));
@@ -2119,7 +2119,7 @@ async function saveReceipts(){ await safeSaveArray('receipts', receipts); }
 async function saveReceiptsTx(mutateFn){
   if(!db){ toast('غير متصل بالسحابة — اذهب للإعدادات للربط'); return false; }
   try{
-    if(SPLIT && !(await waitPartsLoaded(15000))){ toast('لسا عم تتحمّل البيانات — جرّب كمان شوي'); return false; }
+    if(SPLIT && !(await waitPartsLoaded(15000))){ toast('ما زالت البيانات قيد التحميل — حاول بعد قليل'); return false; }
     const ref = refFor('receipts');
     await db.runTransaction(async (tx)=>{
       const doc = await tx.get(ref);
@@ -2141,7 +2141,7 @@ async function saveExpenses(){ await safeSaveArray('expenses', expenses); }
 async function saveExpensesTx(mutateFn){
   if(!db){ toast('غير متصل بالسحابة — اذهب للإعدادات للربط'); return false; }
   try{
-    if(SPLIT && !(await waitPartsLoaded(15000))){ toast('لسا عم تتحمّل البيانات — جرّب كمان شوي'); return false; }
+    if(SPLIT && !(await waitPartsLoaded(15000))){ toast('ما زالت البيانات قيد التحميل — حاول بعد قليل'); return false; }
     const ref = refFor('expenses');
     await db.runTransaction(async (tx)=>{
       const doc = await tx.get(ref);
@@ -2157,7 +2157,7 @@ async function saveInvoices(){ await safeSaveArray('invoices', invoices); }
 async function saveInvoicesTx(mutateFn){
   if(!db){ toast('غير متصل بالسحابة — اذهب للإعدادات للربط'); return false; }
   try{
-    if(SPLIT && !(await waitPartsLoaded(15000))){ toast('لسا عم تتحمّل البيانات — جرّب كمان شوي'); return false; }
+    if(SPLIT && !(await waitPartsLoaded(15000))){ toast('ما زالت البيانات قيد التحميل — حاول بعد قليل'); return false; }
     const ref = refFor('invoices');
     await db.runTransaction(async (tx)=>{
       const doc = await tx.get(ref);
@@ -2174,7 +2174,7 @@ async function saveExpenseCategories(){ await cloudSet({expenseCategories}); }
 async function saveMeasurementsListTx(mutateFn){
   if(!db){ toast('غير متصل بالسحابة — اذهب للإعدادات للربط'); return false; }
   try{
-    if(SPLIT && !(await waitPartsLoaded(15000))){ toast('لسا عم تتحمّل البيانات — جرّب كمان شوي'); return false; }
+    if(SPLIT && !(await waitPartsLoaded(15000))){ toast('ما زالت البيانات قيد التحميل — حاول بعد قليل'); return false; }
     const ref = refFor('measurementsList');
     await db.runTransaction(async (tx)=>{
       const doc = await tx.get(ref);
@@ -2224,7 +2224,7 @@ function renderPriceCategoryChips(){
   const select = document.getElementById('plItemCategory');
   if(!wrap) return;
   if(priceCategories.length === 0){
-    wrap.innerHTML = `<span style="font-size:12.5px; color:var(--text-dim);">لا توجد أقسام بعد — أضيفيها من خانة "القسم" تحت.</span>`;
+    wrap.innerHTML = `<span style="font-size:12.5px; color:var(--text-dim);">لا توجد أقسام بعد — أضفها من خانة "القسم" تحت.</span>`;
   } else {
     wrap.innerHTML = priceCategories.map(c => `
       <span class="tag" style="background:var(--marble-2); color:var(--brass-deep); display:inline-flex; align-items:center; gap:6px; padding:6px 12px; font-size:13px;">
@@ -2236,7 +2236,7 @@ function renderPriceCategoryChips(){
       btn.addEventListener('click', async ()=>{
         const catId = btn.dataset.catRemove;
         if(priceList.some(p=>p.categoryId===catId)){
-          if(!confirm('هذا القسم فيه أصناف — حذفه رح يحذف كل الأصناف اللي فيه. متأكدة؟')) return;
+          if(!confirm('في هذا القسم أصناف — حذفه سيحذف كل أصنافه. هل أنت متأكد؟')) return;
         }
         priceCategories = priceCategories.filter(c=>c.id!==catId);
         priceList = priceList.filter(p=>p.categoryId!==catId);
@@ -2257,7 +2257,7 @@ function renderPriceCategoryChips(){
   }
   if(select){
     const current = select.value;
-    select.innerHTML = `<option value="">-- اختاري قسم --</option>`
+    select.innerHTML = `<option value="">-- اختر قسمًا --</option>`
       + priceCategories.map(c=>`<option value="${c.id}">${escHtmlText(c.name)}</option>`).join('')
       + `<option value="__new__">+ قسم جديد...</option>`;
     if([...select.options].some(o=>o.value===current)) select.value = current;
@@ -2287,7 +2287,7 @@ document.getElementById('btnAddExpenseCategory').addEventListener('click', async
   const name = prompt('اسم الفئة الجديدة:');
   if(!name || !name.trim()) return;
   const trimmed = name.trim();
-  if(expenseCategories.includes(trimmed)){ toast('هذه الفئة موجودة أصلاً'); return; }
+  if(expenseCategories.includes(trimmed)){ toast('هذه الفئة موجودة من قبل'); return; }
   expenseCategories.push(trimmed);
   await saveExpenseCategories();
   renderExpenseCategoryChips();
@@ -2399,14 +2399,14 @@ document.getElementById('btnAddPriceListItem').addEventListener('click', async (
 
   if(categoryId === '__new__'){
     const newName = document.getElementById('plNewCategoryInline').value.trim();
-    if(!newName){ toast('اكتبي اسم القسم الجديد'); return; }
+    if(!newName){ toast('اكتب اسم القسم الجديد'); return; }
     const newCat = { id: uid(), name: newName };
     priceCategories.push(newCat);
     categoryId = newCat.id;
     document.getElementById('plNewCategoryInline').value = '';
   }
-  if(!categoryId){ toast('اختاري أو أضيفي قسم'); return; }
-  if(!type){ toast('اكتبي النوع والتفاصيل'); return; }
+  if(!categoryId){ toast('اختر قسمًا أو أضفه'); return; }
+  if(!type){ toast('اكتب النوع والتفاصيل'); return; }
 
   if(editingPriceItemId){
     const item = priceList.find(p=>p.id===editingPriceItemId);
@@ -2579,7 +2579,7 @@ document.getElementById('setLogoFile').addEventListener('change', (e)=>{
       document.getElementById('setLogoPreview').src = compressed;
       document.getElementById('setLogoPreview').dataset.newlogo = compressed;
     };
-    img.onerror = ()=>{ toast('تعذر قراءة هالصورة'); };
+    img.onerror = ()=>{ toast('تعذرت قراءة هذه الصورة'); };
     img.src = reader.result;
   };
   reader.readAsDataURL(file);
@@ -2645,7 +2645,7 @@ function doLogin(){
     console.error(err);
     const errEl = document.getElementById('loginError');
     if(err.code === 'auth/network-request-failed' || !navigator.onLine){
-      errEl.textContent = 'ما فيه اتصال بالإنترنت — تسجيل الدخول أول مرة يحتاج نت. تأكد من الاتصال وحاول من جديد.';
+      errEl.textContent = 'لا يوجد اتصال بالإنترنت — يحتاج تسجيل الدخول أول مرة إلى الإنترنت. تأكد من الاتصال وحاول من جديد.';
     } else {
       errEl.textContent = window.__SAWMILL_APP ? 'كلمة السر غير صحيحة' : 'البريد الإلكتروني أو كلمة السر غير صحيحة';
     }
@@ -2959,7 +2959,7 @@ function updateDataSizeMeter(data, knownBytes){
     const lbl = document.getElementById('dataSizeLabel'), bar = document.getElementById('dataSizeBar');
     if(lbl) lbl.textContent = `${Math.round(bytes/1024)} كيلوبايت من 1024 تقريباً (${pct.toFixed(0)}%)`;
     if(bar){ bar.style.width = pct + '%'; bar.style.background = pct >= 80 ? 'var(--danger)' : (pct >= 60 ? '#C27C0E' : 'var(--brass-deep)'); }
-    if(pct >= 80 && !sizeWarned){ sizeWarned = true; setTimeout(()=>alert(`⚠️ حجم بيانات البرنامج وصل ${pct.toFixed(0)}% من الحد الأقصى (1 ميغا).\nإذا وصل 100% بيوقف الحفظ. تواصل لنقسم البيانات قبل ما يمتلي.`), 1500); }
+    if(pct >= 80 && !sizeWarned){ sizeWarned = true; setTimeout(()=>alert(`⚠️ حجم بيانات البرنامج وصل ${pct.toFixed(0)}% من الحد الأقصى (1 ميغا).\nعند بلوغ 100% يتوقف الحفظ. تواصل معنا لتقسيم البيانات قبل أن تمتلئ.`), 1500); }
   }catch(e){}
 }
 // ===== النسخة السحابية اليومية (Firebase Storage: backups/<المعرض أو المعمل>/) =====
@@ -2967,7 +2967,7 @@ function localDay(){ return new Date().toLocaleDateString('sv-SE'); }
 let cloudBackupBusy = false;
 function updateCloudBackupLabel(){
   const el = document.getElementById('lastCloudBackupLabel'); if(!el) return;
-  el.textContent = settings.lastCloudBackupAt ? new Date(settings.lastCloudBackupAt).toLocaleString('fr-FR') : 'ما في لسا';
+  el.textContent = settings.lastCloudBackupAt ? new Date(settings.lastCloudBackupAt).toLocaleString('fr-FR') : 'لا توجد بعد';
   updateBackupSummary();
 }
 // سطر واحد بيبيّن تحت عنوان «نسخة احتياطية» وهي مطوية: تاريخ أحدث نسخة (سحابية أو تلقائية بالجهاز)
@@ -2979,7 +2979,7 @@ function updateBackupSummary(){
   const localDayStr = /^\d{4}-\d{2}-\d{2}/.test(localStr||'') ? localStr.slice(0,10) : '';
   if(cloudDay && cloudDay >= localDayStr) el.textContent = cloud.toLocaleString('fr-FR');
   else if(localDayStr) el.textContent = localStr;
-  else el.textContent = 'ما في لسا';
+  else el.textContent = 'لا توجد بعد';
 }
 function storageObjUrl(name){ const b = (firebase.app().options.storageBucket); return `https://firebasestorage.googleapis.com/v0/b/${b}/o`+(name!==undefined?'/'+encodeURIComponent(name):''); }
 async function uploadCloudBackup(name){
@@ -3017,14 +3017,14 @@ async function runCloudBackupIfNeeded(force){
 }
 document.getElementById('btnCloudBackupNow').addEventListener('click', async ()=>{
   toast('جارٍ حفظ نسخة سحابية...');
-  toast(await runCloudBackupIfNeeded(true) ? '✓ انحفظت نسخة سحابية' : 'لم تُحفَظ — تأكد من الإنترنت');
+  toast(await runCloudBackupIfNeeded(true) ? '✓ حُفظت نسخة سحابية' : 'لم تُحفَظ — تأكد من الإنترنت');
 });
 document.getElementById('btnCloudBackupList').addEventListener('click', async ()=>{
   try{
     const token = await firebase.auth().currentUser.getIdToken();
     const r = await fetch(storageObjUrl() + '?prefix=' + encodeURIComponent(`backups/${FS_DOC}/`), {headers:{'Authorization':'Firebase '+token}});
     const items = ((await r.json()).items || []).map(x=>x.name).sort().reverse();
-    if(!items.length){ toast('ما في نسخ سحابية لسا'); return; }
+    if(!items.length){ toast('لا توجد نسخ سحابية بعد'); return; }
     const list = items.slice(0, 30);
     const pick = prompt('النسخ السحابية (الأحدث أولاً). اكتب رقم النسخة لتنزيلها:\n\n' + list.map((n,i)=>`${i+1}) ${n.split('/').pop()}`).join('\n'), '1');
     const idx = parseInt(pick, 10) - 1; if(!(idx >= 0 && idx < list.length)) return;
@@ -3033,7 +3033,7 @@ document.getElementById('btnCloudBackupList').addEventListener('click', async ()
     if(list[idx].endsWith('.gz') && 'DecompressionStream' in window) blob = await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([blob], {type:'application/json'}));
     a.download = 'سحابية-' + list[idx].split('/').pop().replace(/\.gz$/,''); document.body.appendChild(a); a.click(); a.remove();
-    toast('✓ نزلت — بتقدر تسترجع منها بزر «استرجاع من ملف»');
+    toast('✓ نُزّلت — يمكنك الاسترجاع منها بزر «استرجاع من ملف»');
   }catch(e){ console.error(e); toast('تعذّر جلب النسخ السحابية'); }
 });
 
@@ -3133,13 +3133,13 @@ document.getElementById('restoreFileInput').addEventListener('change', (e)=>{
       }
       const myName = FS_DOC==='factory' ? 'المعمل' : 'المعرض', fileName = data.doc==='factory' ? 'المعمل' : (data.doc==='main' ? 'المعرض' : '');
       if(data.doc && data.doc !== FS_DOC){
-        if(!confirm(`⚠️ انتبه: هذا الملف نسخة من «${fileName}»، وإنت هلق ببرنامج «${myName}».\nإذا كملت، رح تنحط بيانات ${fileName} مكان بيانات ${myName}.\n\nمتأكد بدك تكمل؟`)) return;
+        if(!confirm(`⚠️ انتبه: هذا الملف نسخة من «${fileName}»، وأنت الآن في برنامج «${myName}».\nإذا تابعت فستحل بيانات ${fileName} محل بيانات ${myName}.\n\nهل تريد المتابعة؟`)) return;
       }
       const when = data.savedAt ? new Date(data.savedAt).toLocaleString('fr-FR') : 'غير معروف';
-      if(!confirm(`استرجاع من نسخة بتاريخ ${when}:\n${(data.receipts||[]).length} وصل، ${(data.invoices||[]).length} فاتورة/عرض، ${(data.expenses||[]).length} مصروف.\n\nرح تنستبدل كل البيانات الحالية. قبلها رح تنحفظ نسخة سحابية من الوضع الحالي (وبتقدر ترجعلها).\nمتابعة؟`)) return;
+      if(!confirm(`استرجاع من نسخة بتاريخ ${when}:\n${(data.receipts||[]).length} وصل، ${(data.invoices||[]).length} فاتورة/عرض، ${(data.expenses||[]).length} مصروف.\n\nستُستبدل كل البيانات الحالية. قبل ذلك تُحفظ نسخة سحابية من الوضع الحالي (ويمكنك الرجوع إليها).\nمتابعة؟`)) return;
       toast('جارٍ حفظ نسخة من الوضع الحالي قبل الاسترجاع...');
       const cloudOk = await runCloudBackupIfNeeded(true);
-      if(!cloudOk){ try{ exportRestoreJSON(true); }catch(e){} if(!confirm('ما قدرنا نحفظ نسخة سحابية من الوضع الحالي (الإنترنت؟). نزلت نسخة على جهازك. متابعة الاسترجاع؟')) return; }
+      if(!cloudOk){ try{ exportRestoreJSON(true); }catch(e){} if(!confirm('تعذر حفظ نسخة سحابية من الوضع الحالي (تحقق من الإنترنت). نُزّلت نسخة على جهازك. متابعة الاسترجاع؟')) return; }
       const keepRcpNo = lastReceiptNo, keepInvNo = (settings.invNoCounters||{}), keepCloud = {lastCloudBackupDay: settings.lastCloudBackupDay, lastCloudBackupAt: settings.lastCloudBackupAt};
       receipts = data.receipts;
       expenses = data.expenses;
@@ -3162,7 +3162,7 @@ document.getElementById('restoreFileInput').addEventListener('change', (e)=>{
       // كتابة وحدة لكل البيانات (يا بتنجح كلها يا ما بيتغيّر شي)
       try{
         await cloudWrite({settings, receipts, expenses, invoices, measurementsList, paymentHistory, priceList, priceCategories, expenseCategories, lastReceiptNo, deletedReceipts, deletedInvoices});
-      }catch(err){ console.error(err); toast('تعذر الحفظ — ما تغيّر شي بالسحابة'); return; }
+      }catch(err){ console.error(err); toast('تعذر الحفظ — لم يتغير شيء في السحابة'); return; }
       if(data.sawmill && Array.isArray(data.sawmill.items) && FS_DOC !== 'factory' && confirm(`الملف يحوي ${data.sawmill.items.length} بند من حساب المنشرة.\nاسترجاع بيانات المنشرة أيضاً؟ (تُستبدل بيانات المنشرة الحالية)`)){
         try{ await db.collection('miracos_sawmill').doc('data').set({ items: data.sawmill.items, log: Array.isArray(data.sawmill.log) ? data.sawmill.log : [] }); window.__swItems = data.sawmill.items; window.__swLog = data.sawmill.log || []; if(window.renderSawmill) window.renderSawmill(); }
         catch(err){ console.error(err); toast('تعذر استرجاع بيانات المنشرة'); }
@@ -3181,13 +3181,13 @@ document.getElementById('restoreFileInput').addEventListener('change', (e)=>{
 });
 
 document.getElementById('btnResetAll').addEventListener('click', async ()=>{
-  const typed = prompt('⚠️ هذا بيمسح كل الوصولات والمصاريف والفواتير من البرنامج.\nقبل المسح رح تنحفظ نسخة سحابية وتنزل نسخة على جهازك.\n\nللتأكيد اكتب بالضبط:  احذف كل شيء');
+  const typed = prompt('⚠️ سيمسح هذا كل الوصولات والمصاريف والفواتير من البرنامج.\nقبل المسح تُحفظ نسخة سحابية وتُنزّل نسخة على جهازك.\n\nللتأكيد اكتب بالضبط:  احذف كل شيء');
   if(typed === null) return;
-  if(typed.trim() !== 'احذف كل شيء'){ toast('النص ما بيطابق — ما انمسح شي'); return; }
+  if(typed.trim() !== 'احذف كل شيء'){ toast('النص غير مطابق — لم يُمسح شيء'); return; }
   toast('جارٍ حفظ نسخة قبل المسح...');
   const cloudOk = await runCloudBackupIfNeeded(true);
   try{ exportRestoreJSON(true); }catch(e){}
-  if(!cloudOk && !confirm('ما قدرنا نحفظ النسخة السحابية (الإنترنت؟). نزلت نسخة على جهازك بس. متابعة المسح؟')) return;
+  if(!cloudOk && !confirm('تعذر حفظ النسخة السحابية (تحقق من الإنترنت). نُزّلت نسخة على جهازك فقط. متابعة المسح؟')) return;
   receipts = [];
   expenses = [];
   invoices = [];
@@ -3414,7 +3414,7 @@ function newPaymentRow(payment){
   const row = document.createElement('tr');
   row.dataset.pmId = payment.id;
   if(payment.from) row.dataset.from = JSON.stringify(payment.from);
-  const fromLbl = payment.from ? `<div class="pm-from" style="font-size:11px;color:var(--verdigris-deep,#1F8F55);font-weight:700;margin-top:2px">↩ منقولة من ${escHtmlText(payment.from.label||'')} (نفس الدفعة، مش دفعة جديدة)</div>` : '';
+  const fromLbl = payment.from ? `<div class="pm-from" style="font-size:11px;color:var(--verdigris-deep,#1F8F55);font-weight:700;margin-top:2px">↩ منقولة من ${escHtmlText(payment.from.label||'')} (الدفعة نفسها، وليست دفعة جديدة)</div>` : '';
   row.innerHTML = `
     <td><input type="text" class="pm-date date-field" placeholder="YYYY-MM-DD" maxlength="10" inputmode="numeric" value="${payment.date||''}">${fromLbl}</td>
     <td><input type="text" inputmode="decimal" autocomplete="off" class="pm-amount" value="${payment.amount||''}"></td>
@@ -3650,7 +3650,7 @@ document.getElementById('btnReceiptEditToFactory').addEventListener('click', ()=
 function convertReceiptToQuote(){
   if(!document.getElementById('rcpId').value) return;
   const rcpNo = document.getElementById('rcpNo').value;
-  if(!confirm(`تحويل الوصل رقم ${rcpNo} إلى Devis؟ الوصل الأصلي بيضل محفوظ متل ما هو.`)) return;
+  if(!confirm(`تحويل الوصل رقم ${rcpNo} إلى Devis؟ يبقى الوصل الأصلي محفوظًا كما هو.`)) return;
   const items = [];
   document.querySelectorAll('#itemsBody tr').forEach(row=>{
     const qtyEl = row.querySelector('.it-qty');
@@ -3812,7 +3812,7 @@ async function buildAndSaveReceiptFromForm(){
     if(moved){
       try{ noteInvoiceNoUsed(moved.no); }catch(e){}
       deletedInvoices = deletedInvoices.filter(i=>i.id!==srcId);
-      deletedInvoices.push({...moved, deletedAt: new Date().toISOString(), trashedPaymentEntries: [], deletedReason: 'تحوّل لوصل '+data.no});
+      deletedInvoices.push({...moved, deletedAt: new Date().toISOString(), trashedPaymentEntries: [], deletedReason: 'حُوّل إلى وصل '+data.no});
       saveDeletedInvoices();
       try{ renderTrash(); }catch(e){}
     }
@@ -3856,7 +3856,7 @@ document.getElementById('btnSaveAndPrint').addEventListener('click', ()=> guarde
 
 // ===== الـ Facture مع الزبائن والوصولات =====
 // الـ Facture (شغل مؤكّد) بتضل مستند قانوني برقمها، بس بتطلع بكل قوائم الزبائن متل الوصل:
-// قيد العمل، تم التسليم، عليهم دين، المبالغ المتبقية، ومجموع الشغل بالتقارير — بالمبلغ مع الضريبة (TTC).
+// قيد العمل، تم التسليم، عليهم دين، المبالغ المتبقية، ومجموع العمل بالتقارير — بالمبلغ مع الضريبة (TTC).
 function delayDays(t){
   t = String(t||''); const m = t.match(/\d+/); if(!m) return '';
   let n = +m[0];
@@ -3904,7 +3904,7 @@ function rowWorkStatus(r){
 function jobNoLabel(j){ return j && j.no ? 'ط-'+String(j.no).padStart(3,'0') : ''; }
 function workCell(r){
   const st = rowWorkStatus(r), j = rowJob(r);
-  return `<button type="button" class="ws-chip" style="--c:${WORK_STC[st]}" data-ws-kind="${r._inv?'inv':'rcp'}" data-ws-id="${escHtmlText(r.id)}" title="${j?'مربوطة بطلبية المعمل '+jobNoLabel(j)+' — ':''}كبسة لتغيير الحالة"><span class="ws-dot"></span>${st}${j?` <span class="ws-ord">🏭</span>`:''}</button>`;
+  return `<button type="button" class="ws-chip" style="--c:${WORK_STC[st]}" data-ws-kind="${r._inv?'inv':'rcp'}" data-ws-id="${escHtmlText(r.id)}" title="${j?'مربوطة بطلبية المعمل '+jobNoLabel(j)+' — ':''}اضغط لتغيير الحالة"><span class="ws-dot"></span>${st}${j?` <span class="ws-ord">🏭</span>`:''}</button>`;
 }
 function workRowById(kind, id){
   return kind==='inv' ? ((invoices||[]).find(i=>i.id===id) ? factureAsRow(invoices.find(i=>i.id===id)) : null) : receipts.find(r=>r.id===id);
@@ -3956,7 +3956,7 @@ function openWsMenu(btn){
   const cur = rowWorkStatus(row), j = rowJob(row);
   const m = document.createElement('div'); m.className = 'ws-menu'; m.setAttribute('role','menu');
   m.innerHTML = WORK_ST.map(st=>`<button type="button" role="menuitem" data-ws-set="${st}" style="--c:${WORK_STC[st]}"${st===cur?' aria-current="true"':''}><span class="ws-dot"></span>${st}</button>`).join('')
-    + (j ? `<div class="ws-sep"></div><div class="ws-hint">بتتغيّر كمان بطلبية المعمل ${jobNoLabel(j)}</div><button type="button" role="menuitem" data-ws-open="${escHtmlText(j.id)}">🏭 فتح الطلبية ${jobNoLabel(j)}</button>` : '');
+    + (j ? `<div class="ws-sep"></div><div class="ws-hint">تتغير أيضًا في طلبية المعمل ${jobNoLabel(j)}</div><button type="button" role="menuitem" data-ws-open="${escHtmlText(j.id)}">🏭 فتح الطلبية ${jobNoLabel(j)}</button>` : '');
   document.body.appendChild(m); wsMenuEl = m;
   const b = btn.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
   let left = Math.min(Math.max(8, b.right - mw), window.innerWidth - mw - 8);
@@ -3969,7 +3969,7 @@ function openWsMenu(btn){
     const s = e.target.closest('[data-ws-set]'); if(!s) return;
     const v = s.dataset.wsSet; closeWsMenu();
     if(v===cur) return;
-    if(v==='تم التسليم' && !confirm(`الزبون «${row.name||''}» استلم البضاعة فعلاً؟ بينتقل لقائمة «زبائن تم تسليمهم».`)) return;
+    if(v==='تم التسليم' && !confirm(`الزبون «${row.name||''}» استلم البضاعة فعلاً؟ سينتقل إلى قائمة «زبائن تم تسليمهم».`)) return;
     if(await applyRowWorkStatus(kind, id, v)) toast('✓ حالة العمل: '+v);
   });
   m.addEventListener('keydown', e=>{
@@ -3994,7 +3994,7 @@ function fillWorkSelect(selId, readyId, delivId, noteId, row){
   const sync = ()=>{ document.getElementById(readyId).checked = sel.value==='جاهزة للاستلام'; document.getElementById(delivId).checked = sel.value==='تم التسليم'; sel.style.color = WORK_STC[sel.value]; sel.style.fontWeight = '800'; };
   sel.onchange = sync; sync();
   const j = row ? rowJob(row) : null, note = document.getElementById(noteId);
-  if(note){ note.style.display = j ? '' : 'none'; note.textContent = j ? `🏭 مربوطة بطلبية المعمل ${jobNoLabel(j)} — تغيير الحالة هون بيغيّرها بالمعمل كمان` : ''; }
+  if(note){ note.style.display = j ? '' : 'none'; note.textContent = j ? `🏭 مربوطة بطلبية المعمل ${jobNoLabel(j)} — تغيير الحالة هنا يغيّرها في المعمل أيضًا` : ''; }
 }
 // حقول الحالة للحفظ من الفورم: الوقت والسجل بيتغيّروا بس إذا الحالة تغيّرت
 function workSaveFields(selId, prev){
@@ -4060,9 +4060,9 @@ function deliveryCell(r, compact){
   const today = new Date(); today.setHours(0,0,0,0);
   const late = from ? Math.round((today - new Date(from + 'T00:00:00')) / 86400000) : 0;
   // بجدول الوصولات: «جاهز» بس مع الدائرة الزرقا (التأخير بيبيّن لما تقف عليها)
-  if(compact) return `<span style="color:#2D6FA3; font-weight:800; white-space:nowrap;" title="${late > 0 ? 'الشغل جاهز والزبون متأخر ' + late + ' يوم عن الاستلام' : 'الشغل جاهز للتسليم'}">🔵 جاهز</span>`;
+  if(compact) return `<span style="color:#2D6FA3; font-weight:800; white-space:nowrap;" title="${late > 0 ? 'العمل جاهز والزبون متأخر ' + late + ' يوم عن الاستلام' : 'العمل جاهز للتسليم'}">🔵 جاهز</span>`;
   return late > 0
-    ? `<span style="color:#2D6FA3; font-weight:800; white-space:nowrap;" title="الشغل جاهز والزبون متأخر ${late} يوم عن الاستلام">🔵 ${compact ? '' : 'جاهز — '}متأخر ${late} يوم</span>`
+    ? `<span style="color:#2D6FA3; font-weight:800; white-space:nowrap;" title="العمل جاهز والزبون متأخر ${late} يوم عن الاستلام">🔵 ${compact ? '' : 'جاهز — '}متأخر ${late} يوم</span>`
     : '<span style="color:#2D6FA3; font-weight:800;">🔵 جاهز للتسليم</span>';
 }
 function daysUntilLabel(dateStr){
@@ -4188,7 +4188,7 @@ function paymentIdStillUsed(pid){
   return receipts.some(r=>getReceiptPayments(r).some(p=>p && p.id===pid)) || invoices.some(i=>(i.payments||[]).some(p=>p && p.id===pid));
 }
 async function deleteReceipt(id){
-  if(!await uiConfirm('هل تريد حذف هذا الوصل؟ رح ينحط في سلة المهملات 90 يوم وينشال مبلغه من الدخل فورًا. إذا استرجعته، يرجع المبلغ بتاريخه الأصلي.')) return;
+  if(!await uiConfirm('هل تريد حذف هذا الوصل؟ سيُنقل إلى سلة المهملات 90 يومًا ويُخصم مبلغه من الدخل فورًا. إذا استرجعته عاد المبلغ بتاريخه الأصلي.')) return;
   const target = receipts.find(r=>r.id===id);
   if(!target) return;
   receipts = receipts.filter(r=>r.id!==id);
@@ -4237,7 +4237,7 @@ async function permanentlyDeleteFromTrash(id){
   if(!target) return;
   const typed = prompt(`حذف نهائي لا رجعة فيه لوصل رقم ${target.no} (${fmt(target.total)}).\nلتأكيد الحذف، اكتب رقم الوصل بالضبط: ${target.no}`);
   if(typed === null) return;
-  if(typed.trim() !== String(target.no)){ toast('الرقم ما يطابقش — تم إلغاء الحذف'); return; }
+  if(typed.trim() !== String(target.no)){ toast('الرقم غير مطابق — أُلغي الحذف'); return; }
   deletedReceipts = deletedReceipts.filter(r=>r.id!==id);
   saveDeletedReceipts();
   renderTrash();
@@ -4270,7 +4270,7 @@ function renderTrash(){
     return `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid var(--line);">
       <div style="font-size:13px; min-width:0;">
         <b>${escHtmlText(r.name)}</b> — وصل #${r.no} — ${fmt(r.total)}
-        <div style="color:var(--text-dim); font-size:12px;">اتحذف بتاريخ ${delDate}</div>
+        <div style="color:var(--text-dim); font-size:12px;">حُذف بتاريخ ${delDate}</div>
       </div>
       <div style="display:flex; gap:6px; flex-shrink:0; white-space:nowrap;">
         <button class="btn btn-sm" onclick="restoreReceiptFromTrash('${r.id}')">↺ استرجاع</button>
@@ -4283,7 +4283,7 @@ function renderTrash(){
     return `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid var(--line);">
       <div style="font-size:13px; min-width:0;">
         <b>${escHtmlText(i.clientName||'')}</b> — ${label} ${escHtmlText(i.no||'')} — ${fmt(i.ttc)}
-        <div style="color:var(--text-dim); font-size:12px;">اتحذف بتاريخ ${delDate}</div>
+        <div style="color:var(--text-dim); font-size:12px;">حُذف بتاريخ ${delDate}</div>
       </div>
       <div style="display:flex; gap:6px; flex-shrink:0; white-space:nowrap;">
         <button class="btn btn-sm" onclick="restoreInvoiceFromTrash('${i.id}')">↺ استرجاع</button>
@@ -4506,7 +4506,7 @@ function sendNow(blob,info){
   const bl=Array.isArray(blob)?blob:[blob],nm=i=>bl.length>1?info.file.replace(/\.jpg$/,'-'+(i+1)+'.jpg'):info.file;
   const files=bl.map((b,i)=>new File([b],nm(i),{type:'image/jpeg'})),text=('text' in info)?info.text:shareMsg(info.title);
   if(navigator.canShare&&navigator.canShare({files})){navigator.share(text?{files,text}:{files}).catch(e=>{if(e&&e.name==='NotAllowedError')oneButton(blob,info)});return}
-  bl.forEach((b,i)=>downloadBlob(b,nm(i)));openWA(waPhone(info.phone),text);toast(bl.length>1?'نزلوا '+bl.length+' صور — اسحبهم على محادثة واتساب':'نزلت الصورة — اسحبها على محادثة واتساب');
+  bl.forEach((b,i)=>downloadBlob(b,nm(i)));openWA(waPhone(info.phone),text);toast(bl.length>1?'نُزّلت '+bl.length+' صور — اسحبها إلى محادثة واتساب':'نُزّلت الصورة — اسحبها إلى محادثة واتساب');
 }
 // حفظ الصورة على الجهاز: الآيفون بيفتح قائمة المشاركة (اختار «حفظ الصورة»)، الكمبيوتر والأندرويد بتنزل دغري
 function saveImages(blob,info){
@@ -4514,7 +4514,7 @@ function saveImages(blob,info){
   const files=bl.map((b,i)=>new File([b],nm(i),{type:'image/jpeg'}));
   const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   if(ios&&navigator.canShare&&navigator.canShare({files})){navigator.share({files}).catch(()=>{});toast('اختر «حفظ الصورة» من القائمة');return}
-  bl.forEach((b,i)=>downloadBlob(b,nm(i)));toast(bl.length>1?'حُفِظوا '+bl.length+' صور على الجهاز':'حُفِظت الصورة على الجهاز');
+  bl.forEach((b,i)=>downloadBlob(b,nm(i)));toast(bl.length>1?'حُفِظت '+bl.length+' صور على الجهاز':'حُفِظت الصورة على الجهاز');
 }
 // نافذة الاختيار: إرسال على واتساب أو حفظ الصورة
 function shareChooser(src,info,sendFn){
@@ -4524,7 +4524,7 @@ function shareChooser(src,info,sendFn){
   document.body.appendChild(ov);
   const btns=[...ov.querySelectorAll('[data-act="wa"],[data-act="save"]')],msg=ov.querySelector('[data-msg]');
   let blob=(src&&typeof src.then==='function')?null:src;
-  if(!blob){btns.forEach(b=>b.disabled=true);msg.textContent='ثانية، جارٍ تجهيز الصورة…';
+  if(!blob){btns.forEach(b=>b.disabled=true);msg.textContent='لحظة، جارٍ تجهيز الصورة…';
     Promise.resolve(src).then(b=>{if(!document.body.contains(ov))return;if(!b){ov.remove();toast('تعذر إنشاء الصورة');return}blob=b;btns.forEach(x=>x.disabled=false);msg.textContent=''}).catch(()=>{ov.remove();toast('تعذر إنشاء الصورة')})}
   ov.addEventListener('click',e=>{if(e.target===ov){ov.remove();return}
     const a=e.target.closest('[data-act]');if(!a||a.disabled)return;ov.remove();
@@ -4563,7 +4563,7 @@ function shareImageSend(blob, fileName, title, phone){
     else{try{if(navigator.clipboard&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'image/png':await blobToPng(blob)})]);copied=true}}catch(e){}
       openWA(waPhone(phone),text)}
     if(!copied)downloadBlob(blob,fileName);
-    toast(copied?'الصورة منسوخة — في محادثة واتساب اضغط Ctrl+V ثم إرسال':'نزلت الصورة — اسحبها على محادثة واتساب');
+    toast(copied?'الصورة منسوخة — في محادثة واتساب اضغط Ctrl+V ثم إرسال':'نُزّلت الصورة — اسحبها إلى محادثة واتساب');
     return true;
   };
   go().then(ok=>{if(ok)return;
@@ -4947,7 +4947,7 @@ function renderInvoicesTable(){
     const typeTag = isFacture ? 'Facture' : (isDevis ? 'Facture proforma' : 'Devis');
     const typeClass = isFacture ? 'tag-paid' : (isDevis ? 'tag-partial' : 'tag-due');
     html += `<tr${inv.cancelled?' style="opacity:.55"':''}>
-      <td><span class="tag ${typeClass}">${typeTag}</span>${inv.cancelled?' <span class="tag tag-due">ملغاة</span>':''}${inv.convertedTo?` <span class="tag" title="أُنشئ منه وصل">تحوّل لوصل ${escHtmlText(inv.convertedTo.receiptNo||'')}</span>`:''}</td>
+      <td><span class="tag ${typeClass}">${typeTag}</span>${inv.cancelled?' <span class="tag tag-due">ملغاة</span>':''}${inv.convertedTo?` <span class="tag" title="أُنشئ منه وصل">حُوّل إلى وصل ${escHtmlText(inv.convertedTo.receiptNo||'')}</span>`:''}</td>
       <td>${inv.no}</td>
       <td>${inv.date||''}</td>
       <td>${escHtmlText(inv.clientName)}</td>
@@ -5061,9 +5061,9 @@ async function deleteInvoice(id){
     if(inv.cancelled){
       if(!confirm(`الفاتورة ${inv.no} ملغاة. هل تريد إعادتها فعّالة؟`)) return;
       inv.cancelled = false; delete inv.cancelledAt;
-      toast('رجعت الفاتورة فعّالة');
+      toast('أصبحت الفاتورة فعّالة من جديد');
     } else {
-      if(!confirm(`الفاتورة (Facture) لا تُحذف قانونيًا — بل تُلغى.\nيبقى رقمها ${inv.no} محجوز وبتظهر «ملغاة» بالقائمة وعالطباعة.\nإلغاء الفاتورة؟`)) return;
+      if(!confirm(`الفاتورة (Facture) لا تُحذف قانونيًا — بل تُلغى.\nيبقى رقمها ${inv.no} محجوزًا وتظهر «ملغاة» في القائمة وفي الطباعة.\nإلغاء الفاتورة؟`)) return;
       inv.cancelled = true; inv.cancelledAt = new Date().toISOString();
       toast('تم إلغاء الفاتورة');
     }
@@ -5099,7 +5099,7 @@ async function permanentlyDeleteInvoiceFromTrash(id){
   if(!target) return;
   const typed = prompt(`حذف نهائي لا رجعة فيه للمستند ${target.no}.\nللتأكيد اكتب الرقم بالضبط: ${target.no}`);
   if(typed === null) return;
-  if(typed.trim() !== String(target.no)){ toast('الرقم ما يطابقش — تم إلغاء الحذف'); return; }
+  if(typed.trim() !== String(target.no)){ toast('الرقم غير مطابق — أُلغي الحذف'); return; }
   deletedInvoices = deletedInvoices.filter(i=>i.id!==id);
   saveDeletedInvoices();
   renderTrash();
@@ -5440,11 +5440,11 @@ const MEAS_SPECS = {
   'طول': {label:'متر طول', cols:['طول (م)','العرض (مرجعي، م)']},
   'مكعب': {label:'متر مكعب', cols:['طول (م)','عرض (م)','سماكة (م)']},
   'عامود': {label:'عامود (القطر × 3.14 × الارتفاع = م²)', cols:['القطر (م)','الارتفاع (م)']},
-  'نص عامود': {label:'نص عامود — ملصوق عالحيط (القطر × 3.14 × الارتفاع ÷ 2 = م²)', cols:['القطر (م)','الارتفاع (م)']},
-  'نص قاعدة': {label:'نص قاعدة عامود (القطر × 3.14 × الارتفاع ÷ 2 = م²)', cols:['القطر (م)','الارتفاع (م)']},
-  'نص تاج': {label:'نص تاج عامود (القطر × 3.14 × الارتفاع ÷ 2 = م²)', cols:['القطر (م)','الارتفاع (م)']},
-  'دائرة': {label:'دائرة', cols:['القطر برا (م)','القطر جوا (م)']},
-  'زاوية': {label:'زاوية (بتنحسب الطول × العرض من برا)', cols:['الطول (م)','العرض (م)','الضلع 1 (م)','الضلع 2 (م)']}
+  'نص عامود': {label:'نصف عامود — ملصق بالحائط (القطر × 3.14 × الارتفاع ÷ 2 = م²)', cols:['القطر (م)','الارتفاع (م)']},
+  'نص قاعدة': {label:'نصف قاعدة عامود (القطر × 3.14 × الارتفاع ÷ 2 = م²)', cols:['القطر (م)','الارتفاع (م)']},
+  'نص تاج': {label:'نصف تاج عامود (القطر × 3.14 × الارتفاع ÷ 2 = م²)', cols:['القطر (م)','الارتفاع (م)']},
+  'دائرة': {label:'دائرة', cols:['القطر الخارجي (م)','القطر الداخلي (م)']},
+  'زاوية': {label:'زاوية (تُحسب: الطول × العرض من الخارج)', cols:['الطول (م)','العرض (م)','الضلع 1 (م)','الضلع 2 (م)']}
 };
 
 function computeMeasTotalsFrom(tables){
@@ -5605,8 +5605,8 @@ function circleSvg(D, d, edges, opts){
   let g = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#F4EFE4" ${edgeStroke(edges.o)}/>` + edgeHit(opts,'o',`<circle cx="${cx}" cy="${cy}" r="${R}"/>`);
   if(r>0) g += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" ${edgeStroke(edges.i)}/>` + edgeHit(opts,'i',`<circle cx="${cx}" cy="${cy}" r="${r}"/>`);
   const lx = cx + R + 95;
-  g += svgLbl(lx, cy - (r>0?6:-4), `قطر برا: ${fmtCm(D)} سم`, 13, true);
-  if(r>0) g += svgLbl(lx, cy + 14, `قطر جوا: ${fmtCm(d)} سم`, 13, true);
+  g += svgLbl(lx, cy - (r>0?6:-4), `القطر الخارجي: ${fmtCm(D)} سم`, 13, true);
+  if(r>0) g += svgLbl(lx, cy + 14, `القطر الداخلي: ${fmtCm(d)} سم`, 13, true);
   return svgWrap(W, H, g);
 }
 // زاوية L: ضلع برا A (أفقي) وضلع برا B (عامودي) والعرض C — الضلع الجوا = البرا − العرض
@@ -5638,8 +5638,8 @@ function cornerSvg(A, B, C, edges, opts){
   g += svgLbl(X(x0-40), Y(y0+c1/2)+4, `الضلع ${fmtCm(C)}`, 12);
   g += svgLbl(X(x1-c2/2), bottom ? Y(y1)-6 : y1+15, `الضلع ${fmtCm(C2)}`, 12);
   if(!opts.compact){
-    g += svgLbl(X((x0+x1-c2)/2), bottom ? Y(y0+c1)-6 : y0+c1+15, `جوا ${fmtCm(A-C2)}`, 12);
-    g += svgLbl(X(x1-c2-30), Y(Math.max((y0+c1+y1)/2+4, y0+c1+36)), `جوا ${fmtCm(B-C)}`, 12);
+    g += svgLbl(X((x0+x1-c2)/2), bottom ? Y(y0+c1)-6 : y0+c1+15, `داخلي ${fmtCm(A-C2)}`, 12);
+    g += svgLbl(X(x1-c2-30), Y(Math.max((y0+c1+y1)/2+4, y0+c1+36)), `داخلي ${fmtCm(B-C)}`, 12);
   }
   return svgWrap(W, H, g);
 }
@@ -5673,7 +5673,7 @@ function shapeSvg(shape, a, b, c, edges, opts){
 function shapeOfMeasType(type){ return type==='دائرة' ? 'circle' : type==='زاوية' ? 'corner' : (type==='عامود' || isHalfColT(type)) ? 'column' : 'rect'; }
 function shapeDimsText(p){
   const L = fmtCm(p.l), W = fmtCm(p.w), C = fmtCm(p.h);
-  if(p.shape==='circle') return Number(p.w)>0 ? `دائرة: برا ${L} جوا ${W} سم` : `دائرة: قطر ${L} سم`;
+  if(p.shape==='circle') return Number(p.w)>0 ? `دائرة: خارجي ${L} داخلي ${W} سم` : `دائرة: قطر ${L} سم`;
   if(p.shape==='corner'){ const C2 = Number(p.h2) && Number(p.h2)!==Number(p.h) ? fmtCm(p.h2) : ''; return `زاوية ${CORNER_DIR_TXT[cornerDir(p.dir)]}: ${L} × ${W}، ${C2 ? `الضلعين ${C} و ${C2}` : `الضلع ${C}`} سم`; }
   if(p.shape==='column') return `${isHalfColT(p.mt)?p.mt:'عامود'}: قطر ${L}، ارتفاع ${W} سم`;
   return (Number(p.l)>0 && Number(p.w)>0) ? `${L} × ${W} سم` : '';
@@ -5937,7 +5937,7 @@ function applyItemMeas(){
     setRowMeasItem(nr, kind, it);
   });
   if(kind==='invoice') recalcInvoiceTotals(); else recalcTotals();
-  toast('انطبقت القياسات على البند');
+  toast('طُبّقت القياسات على البند');
 }
 
 // ================== تحويل موحّد بين: وصل / عرض سعر / Devis / Facture / حاسبة القياسات ==================
@@ -6001,7 +6001,7 @@ function convertDocTo(target, doc){
     document.getElementById('invId').value = '';
     document.getElementById('invoiceModalTitle').textContent = `${CONV_TARGETS[target]} جديد${from}`;
   }
-  toast(`راجع ${CONV_TARGETS[target]} واحفظ — الأصل ما تغيّر`);
+  toast(`راجع ${CONV_TARGETS[target]} واحفظ — الأصل لم يتغير`);
 }
 // زر "⇄ تحويل" مع قائمة صغيرة
 function convertMenuHtml(id, label){ return `<span class="conv-wrap"><button type="button" class="btn btn-sm" id="${id}">⇄ ${label||'تحويل'}</button><div class="conv-menu" data-for="${id}"></div></span>`; }
@@ -6462,7 +6462,7 @@ function measDetailsForType(tables, type){
       parts.push(`${d} — العدد: ${c}${note ? ' ' + note : ''}`);
       return;
     }
-    else if(type==='دائرة') d = parseFloat(r.w) ? `قطر برا ${n(r.l)} جوا ${n(r.w)}` : `قطر ${n(r.l)}`;
+    else if(type==='دائرة') d = parseFloat(r.w) ? `قطر خارجي ${n(r.l)} داخلي ${n(r.w)}` : `قطر ${n(r.l)}`;
     else if(type==='زاوية') d = `${CORNER_DIR_TXT[cornerDir(r.dir)]} ${n(r.l)}×${n(r.w)} ${parseFloat(r.h2) && parseFloat(r.h2)!==parseFloat(r.h) ? `الضلعين ${n(r.h)} و ${n(r.h2)}` : `الضلع ${n(r.h)}`}`;
     else if(type==='طول') d = `${n(r.l)}`;
     else if(type==='مكعب') d = `${n(r.l)}×${n(r.w)}×${n(r.h)}`;
@@ -7525,7 +7525,7 @@ function computePaymentReconcile(rcpts, invs, hist){
     if(seen.has(pidOf)){ removes.push({h, why:'مكررة بالسجل'}); return; }
     seen.add(pidOf);
     const d = docPays.get(pidOf);
-    if(!d){ removes.push({h, why:'الدفعة ما عادت موجودة بأي وصل أو فاتورة'}); return; }
+    if(!d){ removes.push({h, why:'لم تعد الدفعة موجودة في أي وصل أو فاتورة'}); return; }
     const p = d.p, m = d.m;
     if(!h.paymentId || Number(h.amount)!==Number(p.amount) || (h.date||'')!==(p.date||'') || (h.method||'نقدي')!==(p.method||'نقدي') || h.customerName!==m.customerName || h.docNo!==m.docNo)
       updates.push({h, p, m});
@@ -7561,10 +7561,10 @@ document.getElementById('btnReconcilePayments').addEventListener('click', async 
   const n = rec.updates.length + rec.removes.length + rec.adds.length;
   const why = `دفعات الوصولات: ${fmt(rec.sumR)}\nدفعات الفواتير وعروض الأسعار: ${fmt(rec.sumI)}\nالدخل بلوحة التحكم والتقارير = الاثنين معاً = ${fmt(rec.sumR + rec.sumI)}`;
   const line = (name, no, a)=>`• ${name||'-'} — ${no||'-'} — ${fmt(a)}`;
-  const dupTxt = rec.dups.length ? `\n\n⚠ دفعات يمكن تكون مكررة بالوصولات (نفس الزبون والمبلغ والتاريخ) — راجعها بالزبائن والوصولات:\n` + rec.dups.slice(0,8).map(g=>`• ${g[0].m.customerName||'-'} — ${fmt(g[0].p.amount)} — ${g[0].p.date||'-'} — بـ: ${g.map(d=>d.m.docType+' '+(d.m.docNo||'-')).join(' و ')}`).join('\n') : '';
+  const dupTxt = rec.dups.length ? `\n\n⚠ دفعات قد تكون مكررة في الوصولات (نفس الزبون والمبلغ والتاريخ) — راجعها في الزبائن والوصولات:\n` + rec.dups.slice(0,8).map(g=>`• ${g[0].m.customerName||'-'} — ${fmt(g[0].p.amount)} — ${g[0].p.date||'-'} — بـ: ${g.map(d=>d.m.docType+' '+(d.m.docNo||'-')).join(' و ')}`).join('\n') : '';
   if(!n){ alert('✓ سجل الدفعات مطابق للزبائن والوصولات والفواتير.\n\n' + why + dupTxt); return; }
   const parts = [];
-  if(rec.updates.length) parts.push(`تعديل ${rec.updates.length} سطر (مبلغ أو تاريخ تغيّر، أو سطر قديم انربط بدفعته):\n` + rec.updates.slice(0,8).map(u=>line(u.m.customerName,u.m.docNo,u.p.amount)+(Number(u.h.amount)!==Number(u.p.amount)?`  (كان ${fmt(u.h.amount)})`:'')).join('\n'));
+  if(rec.updates.length) parts.push(`تعديل ${rec.updates.length} سطر (مبلغ أو تاريخ تغيّر، أو سطر قديم رُبط بدفعته):\n` + rec.updates.slice(0,8).map(u=>line(u.m.customerName,u.m.docNo,u.p.amount)+(Number(u.h.amount)!==Number(u.p.amount)?`  (كان ${fmt(u.h.amount)})`:'')).join('\n'));
   if(rec.adds.length) parts.push(`إضافة ${rec.adds.length} دفعة موجودة بالزبائن والوصولات وناقصة بالسجل:\n` + rec.adds.slice(0,8).map(a=>line(a.m.customerName,a.m.docNo,a.p.amount)+(a.m.delivered?'  (بـ «زبائن تم تسليمهم»)':'')).join('\n') + `\n⚠ إذا كانت إحداها مكرّرة: اضغط «إلغاء» واحذفها من الوصل نفسه في صفحة الزبائن والوصولات، ثم عُد وطابِق.`);
   if(rec.removes.length) parts.push(`حذف ${rec.removes.length} سطر من السجل (دفعة محذوفة، مكررة، أو قديمة بلا وصل):\n` + rec.removes.slice(0,8).map(r=>line(r.h.customerName,r.h.docNo,r.h.amount)).join('\n'));
   const more = (rec.updates.length>8||rec.adds.length>8||rec.removes.length>8) ? '\n(والباقي بالطريقة نفسها)' : '';
@@ -7674,7 +7674,7 @@ if(false && FS_DOC!=='factory'){ // ملغاة بطلب صاحب البرنام�
     box.querySelector('[data-wa-stats]').innerHTML = card('اليوم', st.dayCustomers+' زبون', st.dayContacts+' تواصل') + card('هذا الشهر', st.monthCustomers+' زبون', st.monthContacts+' تواصل') + card('الكل', st.allCustomers+' زبون', st.allContacts+' تواصل');
     box.querySelector('[data-wa-list]').innerHTML = waList.slice().sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,15).map(x=>`<div style="display:flex;gap:8px;align-items:center;font-size:13px;border-bottom:1px dashed var(--line);padding:5px 0;flex-wrap:wrap">
       <span>${escHtmlText(x.date||'')}</span><bdi dir="ltr" class="ph">${escHtmlText(x.phone||'')}</bdi><b>${escHtmlText(x.name||'')}</b><span style="color:var(--text-dim);flex:1;min-width:0">${escHtmlText(x.note||'')}</span>
-      <button type="button" class="btn btn-ghost btn-sm" data-wa-find="${escHtmlText(x.phone||x.name||'')}" title="شوف وصولاته وطلبياته">🔍 سجلّه</button><button type="button" class="btn btn-ghost btn-sm" data-wa-del="${escHtmlText(x.id)}" title="حذف هذا التسجيل">✕</button></div>`).join('') || '<div style="font-size:13px;color:var(--text-dim);padding:6px 0">لا توجد تسجيلات بعد.</div>';
+      <button type="button" class="btn btn-ghost btn-sm" data-wa-find="${escHtmlText(x.phone||x.name||'')}" title="اعرض وصولاته وطلبياته">🔍 سجلّه</button><button type="button" class="btn btn-ghost btn-sm" data-wa-del="${escHtmlText(x.id)}" title="حذف هذا التسجيل">✕</button></div>`).join('') || '<div style="font-size:13px;color:var(--text-dim);padding:6px 0">لا توجد تسجيلات بعد.</div>';
   }
   window.__waTest = list=>{ waList = list; waRender(); };
   box.addEventListener('click', async e=>{
@@ -7688,7 +7688,7 @@ if(false && FS_DOC!=='factory'){ // ملغاة بطلب صاحب البرنام�
     if(gsDigits(phone).length<8){ toast('اكتب رقم واتساب صحيح'); return; }
     const x = {id:uid(), phone, name:f.querySelector('[data-wa-name]').value.trim(), note:f.querySelector('[data-wa-note]').value.trim(), date:localDate(), at:Date.now()};
     waList = [...waList, x]; waRender(); f.reset(); f.style.display='none';
-    try{ await Promise.race([waRef().set({contacts: firebase.firestore.FieldValue.arrayUnion(x)}, {merge:true}), new Promise(r=>setTimeout(r,8000))]); toast('✓ انسجّل'); }catch(err){ console.error(err); toast('لم يُحفَظ في السحابة — تأكّد من الاتصال بالإنترنت'); }
+    try{ await Promise.race([waRef().set({contacts: firebase.firestore.FieldValue.arrayUnion(x)}, {merge:true}), new Promise(r=>setTimeout(r,8000))]); toast('✓ سُجّل'); }catch(err){ console.error(err); toast('لم يُحفَظ في السحابة — تأكّد من الاتصال بالإنترنت'); }
   });
   const start = ()=>{ try{ waRef().onSnapshot(d=>{ waList = (d.exists && d.data().contacts) || []; waRender(); }, e=>console.warn(e)); }catch(e){} };
   const w = setInterval(()=>{ if(typeof db!=='undefined' && db && firebase.auth().currentUser){ clearInterval(w); start(); } }, 1000);
@@ -7711,7 +7711,7 @@ function computePaymentAudit(rcpts, invs, hist){
   const byId = new Map();
   docs.forEach(x=>x.pays.forEach(p=>{ if(p && p.id && Number(p.amount)>0){ (byId.get(p.id)||byId.set(p.id,[]).get(p.id)).push({x,p}); } }));
   byId.forEach((list,id)=>{ if(list.length<2) return;
-    list.forEach(({x,p})=>add('مؤكد','الدفعة نفسها (الرقم الداخلي نفسه) موجودة في '+list.length+' مستندات — محسوبة أكتر من مرة بالمجموع',{ref:id, name:x.name, devNo:x.devNo, rcpNo:x.rcpNo, amount:Number(p.amount), date:p.date||''})); });
+    list.forEach(({x,p})=>add('مؤكد','الدفعة نفسها (الرقم الداخلي نفسه) موجودة في '+list.length+' مستندات — محسوبة أكثر من مرة في المجموع',{ref:id, name:x.name, devNo:x.devNo, rcpNo:x.rcpNo, amount:Number(p.amount), date:p.date||''})); });
   // 2) تحويل قديم من Devis لوصل: الدفعة ضلّت على الأصل وانعادت كتابتها بالوصل (قبل الإصلاح)
   const rByNo = new Map((rcpts||[]).map(r=>[String(r.no), r]));
   (invs||[]).forEach(i=>{
@@ -7719,8 +7719,8 @@ function computePaymentAudit(rcpts, invs, hist){
     const r = (i.convertedTo.receiptId && (rcpts||[]).find(x=>x.id===i.convertedTo.receiptId)) || rByNo.get(String(i.convertedTo.receiptNo));
     (i.payments||[]).forEach(p=>{ if(!(Number(p.amount)>0)) return;
       const twin = r && getReceiptPayments(r).find(q=>q.id!==p.id && Number(q.amount)===Number(p.amount));
-      if(twin) add('مشتبه','الـ'+lbl(i)+' تحوّل للوصل '+(r.no||'')+'، والمبلغ نفسه مسجّل على الاتنين ('+(p.date||'-')+' / '+(twin.date||'-')+') — يمكن نفس الدفعة انكتبت مرتين',{ref:p.id||'', name:i.clientName||'', devNo:`${lbl(i)} ${i.no||''}`, rcpNo:r.no||'', amount:Number(p.amount), date:p.date||''});
-      else add('مشتبه','الـ'+lbl(i)+' تحوّل لوصل '+(i.convertedTo.receiptNo||'')+' وبقيت عليه هذه الدفعة — راجع إن كان يجب أن يأخذها الوصل (وإلا أظهر الوصل الباقي أكثر من الحقيقي)',{ref:p.id||'', name:i.clientName||'', devNo:`${lbl(i)} ${i.no||''}`, rcpNo:i.convertedTo.receiptNo||'', amount:Number(p.amount), date:p.date||''});
+      if(twin) add('مشتبه','الـ'+lbl(i)+' حُوّل إلى الوصل '+(r.no||'')+'، والمبلغ نفسه مسجّل على الاثنين ('+(p.date||'-')+' / '+(twin.date||'-')+') — ربما كُتبت الدفعة نفسها مرتين',{ref:p.id||'', name:i.clientName||'', devNo:`${lbl(i)} ${i.no||''}`, rcpNo:r.no||'', amount:Number(p.amount), date:p.date||''});
+      else add('مشتبه','الـ'+lbl(i)+' حُوّل إلى وصل '+(i.convertedTo.receiptNo||'')+' وبقيت عليه هذه الدفعة — راجع إن كان يجب أن يأخذها الوصل (وإلا أظهر الوصل الباقي أكثر من الحقيقي)',{ref:p.id||'', name:i.clientName||'', devNo:`${lbl(i)} ${i.no||''}`, rcpNo:i.convertedTo.receiptNo||'', amount:Number(p.amount), date:p.date||''});
     });
   });
   // 3) بنفس المستند: نفس المبلغ ونفس التاريخ مرتين (ممكن تكون دفعتين حقيقيتين — للمراجعة)
@@ -7963,7 +7963,7 @@ window.__stOut=st=>(st||[]).map(r=>Array.isArray(r)?{k:String(r[0]),v:String(r[1
 window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&&r.v]);
 (function(){
   const MD={rcp:null,inv:null},drwCache={};let carry=null,lastLoad=Promise.resolve();
-  const KIND={pure:'الرسمة صافية (بتساع مع الوصل)',withDetails:'الرسمة مع التفاصيل (ورقة كاملة)',drawingOnly:'الرسمة فقط (ورقة كاملة)',workshop:'نسخة المعمل (ورقة كاملة)'};
+  const KIND={pure:'الرسمة وحدها (تتسع مع الوصل)',withDetails:'الرسمة مع التفاصيل (ورقة كاملة)',drawingOnly:'الرسمة فقط (ورقة كاملة)',workshop:'نسخة المعمل (ورقة كاملة)'};
   const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   function compress(src){return new Promise(res=>{const im=new Image();im.onload=()=>{let w=Math.min(1400,im.width),q=.82,out=null;
     for(let i=0;i<7;i++){const h=Math.round(im.height*w/im.width),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);out=c.toDataURL('image/jpeg',q);if(out.length<380000)break;w=Math.round(w*.82);q=Math.max(.6,q-.05)}
@@ -8070,7 +8070,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
   }
   // target: بلا = الرسمة الأساسية (رسم أو تعديل) — 'new' = رسمة إضافية جديدة ببنود جديدة — أو رقم رسمة إضافية لتعديلها
   async function applyDrawing(k,d,target){
-    if(!d||!d.images||!d.images.pure){toast('ما وصلت رسمة');return}
+    if(!d||!d.images||!d.images.pure){toast('لم تصل أي رسمة');return}
     const img=await compress(d.images.pure);if(!img){toast('تعذر قراءة الرسمة');return}
     if(!MD[k])target=undefined;
     const gid=!target?'1':(target==='new'?'x'+uid():target);
@@ -8194,7 +8194,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
     const stT=pure&&Array.isArray(meta.stats)&&meta.stats.length?`<table class="mirsam-stats" style="flex:1 1 46%;max-width:48%;border-collapse:collapse;font-size:15px;text-align:right;align-self:center">${__stIn(meta.stats).map(r=>`<tr><td style="padding:4px 6px;border-bottom:1px solid #eee4d3;color:#7a5a3a;white-space:nowrap;vertical-align:top">${esc(r[0])}</td><td style="padding:4px 6px;border-bottom:1px solid #eee4d3;font-weight:700">${esc(r[1])}</td></tr>`).join('')}</table>`:'';
     box.innerHTML=pure?`<div style="font-weight:700;font-size:13px;margin-bottom:4px;">${esc(meta.title||'الرسمة')}</div><div style="display:flex;gap:14px;align-items:flex-start;justify-content:center;direction:rtl">${stT}<img alt="" style="max-width:${stT?'50%':'100%'};min-width:120px;min-height:90px;width:auto;height:auto;object-fit:contain;border:1px solid #e5e0d6;border-radius:6px;background:#faf8f4 url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='40'%3E%3Ctext x='80' y='25' font-size='13' text-anchor='middle' fill='%23a08a6a' font-family='Arial'%3E...%D8%AC%D8%A7%D8%B1%D9%8A %D8%AA%D8%AD%D9%85%D9%8A%D9%84 %D8%A7%D9%84%D8%B1%D8%B3%D9%85%D8%A9%3C/text%3E%3C/svg%3E&quot;) center no-repeat;"></div>`:`<div style="font-weight:700;margin-bottom:6px;">${esc(meta.name||meta.title||'الرسمة')}</div><img style="max-width:100%;height:auto;border:1px solid #ddd;border-radius:6px;">`;
     area.appendChild(box);
-    return drawingSrc(meta).then(src=>new Promise(res=>{const im=box.querySelector('img');if(!src){box.innerHTML='<div class="mirsam-missing" style="color:#A6453D;font-size:13px;padding:8px;border:1px dashed #e0c9a8;border-radius:8px">⚠️ الرسمة ما تحمّلت ('+esc(lastImgErr)+') — تأكّد من الاتصال بالإنترنت وافتح الوصل من جديد، أو اضغط «ارسم الآن» وحوّل الرسمة ثم احفظ</div>';return res()}im.onload=()=>{im.style.background='none';im.style.minWidth='';im.style.minHeight='';fitBox(area,box,im);res()};im.onerror=()=>res();im.src=src}));
+    return drawingSrc(meta).then(src=>new Promise(res=>{const im=box.querySelector('img');if(!src){box.innerHTML='<div class="mirsam-missing" style="color:#A6453D;font-size:13px;padding:8px;border:1px dashed #e0c9a8;border-radius:8px">⚠️ لم تُحمَّل الرسمة ('+esc(lastImgErr)+') — تأكّد من الاتصال بالإنترنت وافتح الوصل من جديد، أو اضغط «ارسم الآن» وحوّل الرسمة ثم احفظ</div>';return res()}im.onload=()=>{im.style.background='none';im.style.minWidth='';im.style.minHeight='';fitBox(area,box,im);res()};im.onerror=()=>res();im.src=src}));
   }
   // يختار حجم الرسمة لحاله: بنفس الورقة إذا في محل وبتنقرا منيح، وإلا بورقة لحالها بحجم كبير
   // الرسمة: بنفس ورقة الوصل إذا وسعت (المتصفح بيقرر وقت الطباعة)، وإلا بتنتقل لحالها للورقة الجاية — بلا ما تصغر كتير
@@ -8215,7 +8215,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
   {const _pr=window.print.bind(window);let pending=false;
    window.print=function(){if(pending)return;pending=true;let slow=setTimeout(()=>toast('جارٍ تجهيز الورقة للطباعة…'),400);
      Promise.race([lastLoad,new Promise(r=>setTimeout(r,8000))]).catch(()=>{}).then(()=>setTimeout(()=>{clearTimeout(slow);pending=false;
-       if(!document.querySelector('.overlay.show, #paymentAuditOverlay')){toast('الورقة انسكّرت قبل الطباعة — افتحها واكبس طباعة من جديد');return}
+       if(!document.querySelector('.overlay.show, #paymentAuditOverlay')){toast('أُغلقت الورقة قبل الطباعة — افتحها واضغط «طباعة» من جديد');return}
        _pr()},150))}}
 
   addUI('rcp','rcpItemsCount');
@@ -8235,9 +8235,9 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
     w.innerHTML=`<button type="button" class="btn btn-sm" data-ph-add>📷 إضافة صورة</button> <span style="font-size:12px;color:var(--text-dim)">صورة حقيقية للمنتج (من الحاسوب أو معرض الصور أو الكاميرا) — تظهر في الوصل وفي طلبية المعمل</span>
       <input type="file" accept="image/*" hidden data-ph-file><div data-ph-list style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>`;
     prev.insertAdjacentElement('afterend',w);
-    w.querySelector('[data-ph-add]').onclick=()=>{if(PH[k].length>=PH_MAX){toast('بالأكتر '+PH_MAX+' صور بالوصل');return}w.querySelector('[data-ph-file]').click()};
+    w.querySelector('[data-ph-add]').onclick=()=>{if(PH[k].length>=PH_MAX){toast('بالأكتر '+PH_MAX+' صور في الوصل');return}w.querySelector('[data-ph-file]').click()};
     w.querySelector('[data-ph-file]').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-      if(!/^image\//.test(f.type||'image/')){toast('هاد الملف مو صورة');return}
+      if(!/^image\//.test(f.type||'image/')){toast('هذا الملف ليس صورة');return}
       const u=URL.createObjectURL(f);const img=await compress(u);URL.revokeObjectURL(u);if(!img){toast('تعذر قراءة الصورة');return}
       PH[k].push({id:'',img,caption:PH[k].length?'':phItemsText(k),dirty:true});phRender(k)};
     w.addEventListener('input',e=>{const i=e.target.dataset.phCap;if(i!=null&&PH[k][i])PH[k][i].caption=e.target.value});
@@ -8247,7 +8247,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
     const list=document.querySelector(`#${k==='rcp'?'receiptOverlay':'invoiceOverlay'} [data-ph-list]`);if(!list)return;
     list.innerHTML=PH[k].map((p,i)=>`<div style="display:flex;gap:10px;align-items:flex-start;border:1px dashed var(--line);border-radius:10px;padding:8px">
       <img data-ph-i="${i}" alt="" style="width:96px;height:96px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px;flex:none">
-      <textarea data-ph-cap="${i}" rows="3" placeholder="اسم المنتج، المقاسات، ملاحظات (بتطلع جنب الصورة بالورقة)" style="flex:1;min-width:0;font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;box-sizing:border-box">${esc(p.caption||'')}</textarea>
+      <textarea data-ph-cap="${i}" rows="3" placeholder="اسم المنتج، المقاسات، ملاحظات (تظهر بجانب الصورة في الورقة)" style="flex:1;min-width:0;font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;box-sizing:border-box">${esc(p.caption||'')}</textarea>
       <button type="button" class="btn btn-ghost btn-sm" data-ph-del="${i}" title="إزالة الصورة">✕</button></div>`).join('');
     for(const im of list.querySelectorAll('img[data-ph-i]')){const src=await phSrc(PH[k][+im.dataset.phI]);if(src)im.src=src}
   }
@@ -8256,7 +8256,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
     const out=[];
     for(const p of PH[k]){
       if(p.dirty){const id='mirsam_drw_'+uid();drwCache[id]=p.img;await IDB.set(id,p.img);
-        try{await Promise.race([db.collection(FS_COLLECTION).doc(id).set({img:p.img,kind:'photo',createdAt:new Date().toISOString()}),new Promise(r=>setTimeout(r,8000))])}catch(e){console.error(e);toast('تعذر رفع الصورة — بتضل محفوظة على هالجهاز وبتنرفع لما يرجع النت')}
+        try{await Promise.race([db.collection(FS_COLLECTION).doc(id).set({img:p.img,kind:'photo',createdAt:new Date().toISOString()}),new Promise(r=>setTimeout(r,8000))])}catch(e){console.error(e);toast('تعذر رفع الصورة — تبقى محفوظة على هذا الجهاز وتُرفع عند عودة الإنترنت')}
         p.id=id;p.dirty=false}
       out.push({id:p.id,caption:p.caption||''});
     }
@@ -8292,7 +8292,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
     const photos=phOut(doc&&doc.productPhotos);if(!photos.length)return;
     area.insertAdjacentHTML('beforeend',prodPhotosHtml(photos));
     const ims=[...area.querySelectorAll('.prod-photos img[data-ph-load]')];
-    const done=Promise.all(ims.map(async im=>{const src=await phSrc({id:im.dataset.phLoad});if(!src){im.closest('.prod-photo-block').insertAdjacentHTML('afterbegin','<div class="mirsam-missing" style="color:#A6453D;font-size:12px">⚠️ الصورة ما تحمّلت — تأكد من الإنترنت</div>');im.remove();return}
+    const done=Promise.all(ims.map(async im=>{const src=await phSrc({id:im.dataset.phLoad});if(!src){im.closest('.prod-photo-block').insertAdjacentHTML('afterbegin','<div class="mirsam-missing" style="color:#A6453D;font-size:12px">⚠️ لم تُحمَّل الصورة — تأكد من الإنترنت</div>');im.remove();return}
       await new Promise(r=>{im.onload=im.onerror=r;im.src=src})}));
     lastLoad=Promise.all([lastLoad,done]).then(()=>{const ov=area.closest('.overlay');if(ov&&window.fitPrintWhenReady)fitPrintWhenReady(ov)});
   }
@@ -8323,13 +8323,13 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
   const ordNo=j=>j.no?('ط-'+String(j.no).padStart(3,'0')):'';
   // كتابة مع رقم تسلسلي وسجل وإشعار للطرف التاني
   async function osave(fn,txt){try{const d=await oref().get();const data=d.exists?d.data():{};let arr=data.jobs||[];const r=fn(arr,data.seq||0);
-      await oref().set({jobs:r.jobs||r,...(r.seq!=null?{seq:r.seq}:{})},{merge:true});if(txt!==false)toast('✓ انحفظ');return true}
-    catch(e){console.error(e);toast('ما انحفظ — تأكد من الإنترنت');return false}}
+      await oref().set({jobs:r.jobs||r,...(r.seq!=null?{seq:r.seq}:{})},{merge:true});if(txt!==false)toast('✓ حُفظ');return true}
+    catch(e){console.error(e);toast('لم يُحفظ — تأكد من الإنترنت');return false}}
   const stamp=(x,txt)=>({...x,upd:{by:ME,at:Date.now(),txt},log:[...(x.log||[]),{by:ME,at:Date.now(),txt}].slice(-30)});
   async function createOrder(o){
     let no=0;const ok=await osave((arr,seq)=>{no=seq+1;const job={id:'job_'+Date.now().toString(36),no,at:Date.now(),status:'بدون تنفيذ',photos:[],...o};
       return{jobs:[...arr,stamp(job,'أُرسلت الطلبية')],seq:no}},false);
-    if(ok){toast('✓ انبعتت الطلبية '+('ط-'+String(no).padStart(3,'0'))+' للمعمل');waNotify({...o,no})}return ok;
+    if(ok){toast('✓ أُرسلت الطلبية '+('ط-'+String(no).padStart(3,'0'))+' للمعمل');waNotify({...o,no})}return ok;
   }
   // ---- تبليغ المعمل على واتساب (لأنو الإشعار ما بيوصل إذا برنامجه مسكّر) ----
   const waNum=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('0'))d='213'+d.slice(1);return d};
@@ -8338,9 +8338,9 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
     const items=(o.items||[]).slice(0,15).map(x=>'• '+(x.qty?x.qty+' × ':'')+(x.desc||'')+(x.unit?' ('+x.unit+')':'')).join('\n');
     const msg='🏭 '+(upd?'تحديث طلبية ':'طلبية جديدة ')+ordNo(o)+' من '+ME_NAME+'\nالزبون: '+((o.cust&&o.cust.name)||'-')+(o.due?'\nالتسليم المطلوب: '+fmtD(new Date(o.due).getTime()):'')+(items?'\n\n'+items:'')+((o.items||[]).length>15?'\n…':'')+'\n\nافتح برنامج '+OTHER_NAME+': '+url;
     const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
-    ov.innerHTML=`<div style="background:var(--marble,#faf8f4);border-radius:14px;padding:20px;width:100%;max-width:340px;text-align:center"><b>📲 بلّغ ${OTHER_NAME} على واتساب؟</b><div style="font-size:12.5px;color:var(--text-dim);margin:6px 0 10px">إذا برنامج ${OTHER_NAME} مسكّر ما بيوصله إشعار، فابعتله رسالة.</div>
+    ov.innerHTML=`<div style="background:var(--marble,#faf8f4);border-radius:14px;padding:20px;width:100%;max-width:340px;text-align:center"><b>📲 هل تبلّغ ${OTHER_NAME} على واتساب؟</b><div style="font-size:12.5px;color:var(--text-dim);margin:6px 0 10px">إذا كان برنامج ${OTHER_NAME} مغلقًا فلن يصله إشعار، فأرسل إليه رسالة.</div>
       <input type="tel" dir="ltr" data-n placeholder="رقم واتساب ${OTHER_NAME}" value="${esc(settings[key]||'')}" style="width:100%;margin-bottom:10px;text-align:center">
-      <button type="button" class="btn btn-primary" data-s style="width:100%;margin-bottom:8px;background:#25D366;border-color:#25D366">ابعت على واتساب</button><button type="button" class="btn btn-ghost" data-c style="width:100%">لا، شكراً</button></div>`;
+      <button type="button" class="btn btn-primary" data-s style="width:100%;margin-bottom:8px;background:#25D366;border-color:#25D366">أرسل على واتساب</button><button type="button" class="btn btn-ghost" data-c style="width:100%">لا، شكراً</button></div>`;
     document.body.appendChild(ov);
     ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-c]')){ov.remove();return}
       if(!e.target.closest('[data-s]'))return;const n=waNum(ov.querySelector('[data-n]').value);if(n.length<9){toast('اكتب رقم واتساب صحيح');return}
@@ -8363,7 +8363,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
   async function sendOrder(o){
     const ex=jobs.find(j=>(o.rcpId&&j.rcpId===o.rcpId)||(o.invId&&j.invId===o.invId));
     const dueTxt=o.due?' — التسليم: '+fmtD(new Date(o.due).getTime()):'';
-    if(ex){if(!confirm(`هالوصل إله طلبية ${ordNo(ex)} بالمعمل. بدك تحدّثها بالبنود الجديدة؟${dueTxt}`))return;
+    if(ex){if(!confirm(`لهذا الوصل طلبية ${ordNo(ex)} في المعمل. هل تريد تحديثها بالبنود الجديدة؟${dueTxt}`))return;
       await osave(a=>a.map(x=>x.id===ex.id?stamp({...x,cust:o.cust,items:o.items,draw:o.draw||x.draw||null,...(o.prodPhotos?{prodPhotos:o.prodPhotos}:{}),note:o.note,due:o.due||x.due||'',seen:{...(x.seen||{}),[ME]:Date.now()}},'حدّث المعرض الطلبية'):x));waNotify({...o,no:ex.no},true);return}
     if(!confirm(`إرسال طلبية «${o.cust.name||'بدون اسم'}» للمعمل؟ (${o.items.length} بند، بلا أسعار)${dueTxt}`))return;
     await createOrder(o);
@@ -8380,7 +8380,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
     if(!ex)return false;
     const hadDraw=!!mk(prev).draw; // الرسمة انشالت من الوصل = بتنشال من الطلبية كمان
     const ok=await osave(a=>a.map(x=>x.id===ex.id?stamp({...x,cust:o.cust,items:o.items,draw:o.draw||(hadDraw?null:x.draw)||null,prodPhotos:o.prodPhotos,note:o.note,due:o.due||x.due||'',...(kind==='rcp'?{rcpId:row.id,rcpNo:o.rcpNo}:{}),seen:{...(x.seen||{}),[ME]:Date.now()}},'حدّث المعرض الطلبية (تعديل '+(kind==='rcp'?'الوصل':'المستند')+')'):x),false);
-    if(ok)toast('✓ تحدّثت الطلبية '+ordNo(ex)+' بالمعمل');
+    if(ok)toast('✓ حُدّثت الطلبية '+ordNo(ex)+' بالمعمل');
     return ok;
   };
   window.__sendOrderReceipt=id=>{const r=receipts.find(x=>x.id===id);if(r)sendOrder(fromReceipt(r))};
@@ -8494,7 +8494,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
     const p=prepJob(j),base='طلبية-'+ordNo(j);
     p.promise.then(b=>{if(!w.closed)btn.textContent=b?'📤 واتساب':'⚠️ واتساب'});if(p.blob)btn.textContent='📤 واتساب';
     btn.onclick=()=>{
-      if(!p.blob){w.alert('ثانية، عم تتجهز صورة الطلبية… جرّب كمان شوي');return}
+      if(!p.blob){w.alert('لحظة، صورة الطلبية قيد التجهيز… حاول بعد قليل');return}
       const bl=Array.isArray(p.blob)?p.blob:[p.blob];
       const files=bl.map((b,i)=>new w.File([b],base+(bl.length>1?'-'+(i+1):'')+'.jpg',{type:'image/jpeg'}));
       if(w.navigator.canShare&&w.navigator.canShare({files})){w.navigator.share({files}).catch(()=>{});return}
@@ -8506,7 +8506,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
   // ---- طباعة كل الطلبيات (بدون تنفيذ + قيد التنفيذ) مع الرسومات للمعمل — بلا أسعار ---
   async function printAllJobs(){
     const L=jobs.filter(j=>j.status==='بدون تنفيذ'||j.status==='قيد التنفيذ').sort((a,b)=>(ST.indexOf(a.status)-ST.indexOf(b.status))||(a.at-b.at));
-    if(!L.length){toast('ما في طلبيات بدون تنفيذ أو قيد التنفيذ');return}
+    if(!L.length){toast('لا توجد طلبيات بدون تنفيذ أو قيد التنفيذ');return}
     const w=window.open('','_blank');if(!w){toast('اسمح بالنوافذ المنبثقة للطباعة');return}
     w.document.write('<p style="font-family:sans-serif">جاري التجهيز...</p>');
     const blocks=[];
@@ -8545,8 +8545,8 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
   ov.innerHTML=`<div class="topbar"><h1>🏭 الطلبيات</h1></div>
     <div class="panel"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
       <input data-q placeholder="بحث بالاسم أو الرقم أو البند أو التاريخ (20.01.2026)..." style="flex:1;min-width:180px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px">
-      <select data-f style="font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);width:auto"><option value="all">الكل</option><option value="open">الشغّالة</option><option value="بدون تنفيذ">⚪ بدون تنفيذ</option><option value="قيد التنفيذ">🟠 قيد التنفيذ</option><option value="تم التنفيذ">🟢 تم التنفيذ</option><option value="جاهزة للاستلام">🔵 جاهزة للاستلام</option><option value="تم التسليم">✅ تم التسليم</option><option value="late">🔴 تأخر الزبون بالاستلام</option><option value="archive">📦 الأرشيف</option></select><button type="button" class="btn btn-sm" data-pall title="كل الطلبيات اللي بدون تنفيذ وقيد التنفيذ، مع الرسومات، بورقة وحدة للمعمل">🖨️ طباعة الطلبيات للمعمل</button></div>
-      <div style="font-size:12px;color:var(--text-dim);margin-bottom:10px">مشتركة بين المعرض والمعمل، بلا أسعار ولا دفعات. أي تعديل بيوصل إشعار للطرف التاني.</div>
+      <select data-f style="font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);width:auto"><option value="all">الكل</option><option value="open">الجارية</option><option value="بدون تنفيذ">⚪ بدون تنفيذ</option><option value="قيد التنفيذ">🟠 قيد التنفيذ</option><option value="تم التنفيذ">🟢 تم التنفيذ</option><option value="جاهزة للاستلام">🔵 جاهزة للاستلام</option><option value="تم التسليم">✅ تم التسليم</option><option value="late">🔴 تأخر الزبون بالاستلام</option><option value="archive">📦 الأرشيف</option></select><button type="button" class="btn btn-sm" data-pall title="كل الطلبيات غير المنفذة وقيد التنفيذ، مع الرسومات، في ورقة واحدة للمعمل">🖨️ طباعة الطلبيات للمعمل</button></div>
+      <div style="font-size:12px;color:var(--text-dim);margin-bottom:10px">مشتركة بين المعرض والمعمل، بلا أسعار ولا دفعات. أي تعديل يُرسل إشعارًا إلى الطرف الآخر.</div>
       <div data-list></div><input type="file" accept="image/*" data-photo hidden></div>`;
   {const lv=document.getElementById('view-settings');(lv?lv.parentElement:document.body).appendChild(ov)}
   const jobModalHtml=j=>{const st=j.status;return `<div data-jmbg style="position:fixed;inset:0;z-index:1000;background:rgba(30,20,10,.55);display:flex;align-items:center;justify-content:center;padding:14px"><div role="dialog" aria-modal="true" aria-label="تعديل الطلبية" style="background:var(--paper,#fff);color:var(--ink,#222);border-radius:14px;width:min(720px,100%);max-height:94vh;display:flex;flex-direction:column;box-shadow:0 14px 48px rgba(0,0,0,.35);overflow:hidden"><div style="display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)"><b style="font-size:16px">تعديل الطلبية <span style="color:var(--brass-deep)">${ordNo(j)}</span> — ${esc(j.cust.name||'بدون اسم')}</b><span style="flex:1"></span><button type="button" class="btn btn-sm btn-ghost" data-cx="${j.id}" aria-label="إغلاق" title="إغلاق">✕</button></div><div style="padding:6px 16px 14px;overflow:auto;flex:1">
@@ -8559,7 +8559,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
         <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:6px">📞 تاريخ إبلاغ الزبون <input type="text" class="date-dmy" placeholder="DD.MM.YYYY" maxlength="10" inputmode="numeric" autocomplete="off" data-nf="${j.id}" value="${j.notifiedAt?dmyOf(localDate(new Date(j.notifiedAt))):''}" style="font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:8px;width:9.5em"></label>
         ${(j.prodPhotos||[]).length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center"><span style="font-size:12.5px">🖼 صور المنتج:</span>${j.prodPhotos.map(p=>`<img data-pid="${p.id}" title="${esc(p.caption||'')}" style="width:72px;height:72px;object-fit:contain;background:#fff;border-radius:8px;border:1px solid var(--line);cursor:pointer">`).join('')}</div>`:''}
         <div data-ph="${j.id}" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${j.photos.map(p=>`<img data-pid="${p.id}" style="width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer">`).join('')}</div>
-        <details style="margin-top:8px;font-size:12px;color:var(--text-dim)"><summary style="cursor:pointer">سجل التعديلات (${(j.log||[]).length})</summary>${(j.log||[]).slice().reverse().map(l=>`<div>• ${l.by==='factory'?'المعمل':'المعرض'}: ${esc(l.txt)} — ${fmtT(l.at)}</div>`).join('')}</details></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-top:1px solid var(--line);background:var(--marble,#faf7f2)"><button type="button" class="btn btn-sm btn-primary" data-sv="${j.id}">حفظ التعديل</button><button type="button" class="btn btn-sm" data-cx="${j.id}">إلغاء</button><button type="button" class="btn btn-sm" data-addph="${j.id}">📷 صورة الشغل</button><span style="flex:1"></span><button type="button" class="btn btn-sm" data-vw="${j.id}">👁 إظهار الوصل</button><button type="button" class="btn btn-sm" data-wa="${j.id}" style="background:#25D366;color:#fff;border-color:#25D366">واتساب</button><button type="button" class="btn btn-sm btn-ghost" data-del="${j.id}" style="color:#A6453D">حذف الطلبية</button></div></div></div>`};
+        <details style="margin-top:8px;font-size:12px;color:var(--text-dim)"><summary style="cursor:pointer">سجل التعديلات (${(j.log||[]).length})</summary>${(j.log||[]).slice().reverse().map(l=>`<div>• ${l.by==='factory'?'المعمل':'المعرض'}: ${esc(l.txt)} — ${fmtT(l.at)}</div>`).join('')}</details></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-top:1px solid var(--line);background:var(--marble,#faf7f2)"><button type="button" class="btn btn-sm btn-primary" data-sv="${j.id}">حفظ التعديل</button><button type="button" class="btn btn-sm" data-cx="${j.id}">إلغاء</button><button type="button" class="btn btn-sm" data-addph="${j.id}">📷 صورة العمل</button><span style="flex:1"></span><button type="button" class="btn btn-sm" data-vw="${j.id}">👁 إظهار الوصل</button><button type="button" class="btn btn-sm" data-wa="${j.id}" style="background:#25D366;color:#fff;border-color:#25D366">واتساب</button><button type="button" class="btn btn-sm btn-ghost" data-del="${j.id}" style="color:#A6453D">حذف الطلبية</button></div></div></div>`};
   let jmDirty=false;
   function render(){
     const fl=jobs.filter(j=>filter==='archive'?!!j.archived:(!j.archived&&(filter==='all'||(filter==='open'&&j.status!=='تم التسليم')||(filter==='late'&&pickupLate(j))||j.status===filter)))
@@ -8568,11 +8568,11 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
     const keepOld=cardTop();
     ov.querySelector('[data-list]').innerHTML=list.map((j,ji)=>{const st=j.status,op=openIds.has(j.id),dro=!!j.draw&&drawOpen.has(j.id),un=isUnseen(j)||freshIds.has(j.id),du=dueInfo(j);const hd=(ji===0||list[ji-1].status!==st)&&ST.includes(filter)===false?`<div data-sthd style="font-weight:800;font-size:14px;color:${STC[st]};margin:${ji?14:2}px 2px 6px">${STI[st]} ${st} (${list.filter(x=>x.status===st).length})</div>`:'';const pl=pickupLate(j);return hd+`<div data-job="${j.id}" data-late="${pl?1:''}" style="border:1px solid ${un||pl?'#C0392B':'var(--line)'};border-inline-start:5px solid ${pl?'#C0392B':STC[st]};border-radius:10px;padding:10px 12px;margin-bottom:8px;background:${pl?'#FBE9E7':'var(--marble,#fff)'}">
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="color:var(--brass-deep)">${ordNo(j)}</b><b${j.draw?` data-nm="${j.id}" role="button" tabindex="0" aria-expanded="${dro}" title="${dro?'إخفاء الرسمة':'اضغط لإظهار الرسمة'}" style="cursor:pointer"`:''}>${j.draw?`<span style="display:inline-block;color:var(--text-dim);font-size:12px;margin-inline-end:4px">${dro?'▾':'◂'}</span>`:''}${esc(j.cust.name||'بدون اسم')}${j.draw?' 📐':''}</b>${ME!=='factory'&&j.cust.phone?`<a href="tel:${esc(j.cust.phone)}" dir="ltr" style="font-size:12.5px">${esc(j.cust.phone)}</a>`:''}
-        <span style="background:${STC[st]};color:#fff;border-radius:20px;padding:1px 10px;font-size:12px;font-weight:700">${STI[st]} ${st}</span>${du?`<span style="color:${du.c};font-size:12px;font-weight:700">📅 ${du.t}</span>`:''}${pl?`<span style="background:#C0392B;color:#fff;border-radius:20px;padding:1px 9px;font-size:12px;font-weight:700">🔴 لم يستلمها الزبون، مدة التأخر: ${pl} يوم</span>`:''}${j.doneAt&&!pl?`<span style="font-size:11.5px;color:var(--text-dim)">خلصت ${fmtD(j.doneAt)}</span>`:''}${j.notifiedAt&&!pl?`<span style="font-size:11.5px;color:var(--text-dim)">انبلّغ الزبون ${fmtD(j.notifiedAt)}</span>`:''}${j.deliveredAt?`<span style="font-size:11.5px;color:var(--text-dim)">انسلّمت ${fmtD(j.deliveredAt)}</span>`:''}${un?'<span style="background:#C0392B;color:#fff;border-radius:20px;padding:1px 8px;font-size:11.5px">🔔 جديد</span>':''}<span style="flex:1"></span>
+        <span style="background:${STC[st]};color:#fff;border-radius:20px;padding:1px 10px;font-size:12px;font-weight:700">${STI[st]} ${st}</span>${du?`<span style="color:${du.c};font-size:12px;font-weight:700">📅 ${du.t}</span>`:''}${pl?`<span style="background:#C0392B;color:#fff;border-radius:20px;padding:1px 9px;font-size:12px;font-weight:700">🔴 لم يستلمها الزبون، مدة التأخر: ${pl} يوم</span>`:''}${j.doneAt&&!pl?`<span style="font-size:11.5px;color:var(--text-dim)">اكتملت ${fmtD(j.doneAt)}</span>`:''}${j.notifiedAt&&!pl?`<span style="font-size:11.5px;color:var(--text-dim)">أُبلغ الزبون ${fmtD(j.notifiedAt)}</span>`:''}${j.deliveredAt?`<span style="font-size:11.5px;color:var(--text-dim)">سُلّمت ${fmtD(j.deliveredAt)}</span>`:''}${un?'<span style="background:#C0392B;color:#fff;border-radius:20px;padding:1px 8px;font-size:11.5px">🔔 جديد</span>':''}<span style="flex:1"></span>
         <button type="button" class="btn btn-sm" data-ed="${j.id}">✏️ تعديل</button><button type="button" class="btn btn-sm" data-vw="${j.id}">👁 إظهار الوصل</button><button type="button" class="btn btn-sm" data-wa="${j.id}" style="background:#25D366;color:#fff;border-color:#25D366">واتساب</button>${ME==='main'&&j.rcpId&&receipts.some(x=>x.id===j.rcpId)?`<button type="button" class="btn btn-sm" data-rv="${j.rcpId}" title="وصل الزبون الأصلي (مع الأسعار)">🧾 وصل الزبون</button>`:''}<button type="button" class="btn btn-sm btn-ghost" data-del="${j.id}" title="حذف الطلبية" style="color:#A6453D">🗑</button></div>
       <div style="font-size:13px;color:var(--text-dim);margin-top:4px">${j.items.map(x=>esc((x.qty?x.qty+' × ':'')+x.desc)+(x.draws?' 📏':'')).join(' · ')}${(j.prodPhotos||[]).length?' · 🖼 '+j.prodPhotos.length+' صورة منتج':''}${j.photos.length?' · 📷 '+j.photos.length:''}${j.note?' · 📝 '+esc(j.note):''}</div>${dro?`<img data-jdraw="${j.id}" data-vw="${j.id}" alt="" title="الرسمة" style="display:block;margin-top:8px;max-width:280px;max-height:260px;min-width:80px;min-height:60px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;cursor:pointer">`:''}
       ${j.upd?`<div style="font-size:11.5px;color:${un?'#C0392B':'var(--text-dim)'};margin-top:3px">آخر تعديل: ${j.upd.by==='factory'?'المعمل':'المعرض'} — ${esc(j.upd.txt||'')} — ${fmtT(j.upd.at)}</div>`:''}
-    </div>`}).join('')||'<div style="color:var(--text-dim);padding:10px 0">ما في طلبيات.</div>';
+    </div>`}).join('')||'<div style="color:var(--text-dim);padding:10px 0">لا توجد طلبيات.</div>';
     {const opJ=jobs.find(x=>openIds.has(x.id));let jm=ov.querySelector('[data-jm]');if(!jm){jm=document.createElement('div');jm.dataset.jm='';ov.appendChild(jm)}
      const sig=opJ?opJ.id+'|'+opJ.status+'|'+((opJ.upd&&opJ.upd.at)||0)+'|'+((opJ.draw&&opJ.draw.id)||'')+'|'+((opJ.photos||[]).length):'';
      if(jm.dataset.sig!==sig){jm.dataset.sig=sig;jm.innerHTML=opJ?jobModalHtml(opJ):'';jmDirty=false;if(opJ)setTimeout(()=>{const t=jm.querySelector('textarea');if(t)t.focus({preventScroll:true})},60)}}
@@ -8601,10 +8601,10 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
   ov.addEventListener('input',e=>{if(e.target.dataset.q!==undefined){q=e.target.value.trim().toLowerCase();render()}});
   ov.addEventListener('change',async e=>{const t=e.target;
     if(t.dataset.f!==undefined){filter=t.value;render()}
-    else if(t.dataset.photo!==undefined){const id=t.dataset.for,f=t.files[0];t.value='';if(!f||!id)return;toast('عم ترفع الصورة...');
+    else if(t.dataset.photo!==undefined){const id=t.dataset.for,f=t.files[0];t.value='';if(!f||!id)return;toast('جارٍ رفع الصورة...');
       const img=await compress(URL.createObjectURL(f));if(!img){toast('تعذر قراءة الصورة');return}
       const pid='mirsam_drw_'+uid();try{await db.collection(FS_COLLECTION).doc(pid).set({img,kind:'photo',createdAt:new Date().toISOString()});drwCache[pid]=img;
-        await osave(a=>a.map(x=>x.id===id?stamp({...x,photos:[...(x.photos||[]),{id:pid}]},'أضاف صورة للشغل'):x))}catch(err){console.error(err);toast('ما انرفعت الصورة')}}});
+        await osave(a=>a.map(x=>x.id===id?stamp({...x,photos:[...(x.photos||[]),{id:pid}]},'أضاف صورة للعمل'):x))}catch(err){console.error(err);toast('لم تُرفع الصورة')}}});
   const closeEd=()=>{if(jmDirty&&!confirm('توجد تعديلات غير محفوظة. هل تريد الإغلاق دون حفظ؟'))return false;jmDirty=false;openIds.clear();render();return true};
   ov.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('[data-jm]'))jmDirty=true});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openIds.size&&ov.classList.contains('active'))closeEd()});
@@ -8635,9 +8635,9 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
       const pcs=[...ov.querySelectorAll(`[data-pc^="${id}|"]`)].map(inp=>{const [,ii,pi,f]=inp.dataset.pc.split('|');return{ii:+ii,pi:+pi,f,v:inp.value.trim()}});
       const withDraws=(it,i,x)=>{const src=x.items[i]&&x.items[i].draws;if(!src)return it;const dr=src.map(pc=>({...pc}));pcs.filter(q=>q.ii===i).forEach(q=>{if(dr[q.pi])dr[q.pi][q.f]=q.f==='note'?q.v:(q.v.replace(',','.')===''?dr[q.pi][q.f]:+q.v.replace(',','.')||q.v)});return{...it,draws:dr}};
       {const j=jobs.find(x=>x.id===id);const same=j&&tx.trim()===lines(j).trim()&&nt===(j.note||'')&&du===(j.due||'')&&(nfEl?nfEl.value:'')===(j.notifiedAt?localDate(new Date(j.notifiedAt)):'')&&!pcs.some(q=>{const o=j.items[q.ii]&&j.items[q.ii].draws&&j.items[q.ii].draws[q.pi];return String(o&&o[q.f]!=null?o[q.f]:'')!==q.v});
-       if(same){jmDirty=false;openIds.delete(id);render();toast('ما في تعديل — ما انبعت إشعار');return}}
+       if(same){jmDirty=false;openIds.delete(id);render();toast('لا يوجد تعديل — لم يُرسل إشعار');return}}
       jmDirty=false;openIds.delete(id);await osave(a=>a.map(x=>x.id===id?stamp({...x,items:parse(tx).map((it,i)=>withDraws(it,i,x)),note:nt,due:du,...(nf?{notifiedAt:nf}:{notifiedAt:null}),seen:{...(x.seen||{}),[ME]:Date.now()}},'عدّل البنود/الملاحظة/التسليم'):x));return}
-    if(b=g('[data-del]')){if(!confirm('حذف هالطلبية من المعرض والمعمل؟'))return;const id=b.dataset.del;await osave(a=>a.filter(x=>x.id!==id))}
+    if(b=g('[data-del]')){if(!confirm('حذف هذه الطلبية من المعرض والمعمل؟'))return;const id=b.dataset.del;await osave(a=>a.filter(x=>x.id!==id))}
   });
   // ---- لوحة التحكم: الطلبيات اللي خلصت والزبون ما إجا يستلمها (بالأحمر) + إعداد عدد الأيام ----
   const lateBox=document.createElement('div');lateBox.id='latePickupPanel';lateBox.style.display='none';
@@ -8654,7 +8654,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
     const inp=pn.querySelector('[data-late-days]');const fill=()=>{inp.value=lateDays()};fill();
     document.querySelector('.nav-item[data-view="settings"]')?.addEventListener('click',()=>setTimeout(fill,0));
     inp.addEventListener('change',async()=>{const n=parseInt(inp.value,10);if(!(n>0&&n<=365)){toast('اكتب عدد أيام بين 1 و 365');fill();return}
-      settings.pickupLateDays=n;try{await saveSettings();toast('✓ انحفظ: '+n+' يوم')}catch(e){toast('ما انحفظ — تأكد من الإنترنت')}renderLatePanel();if(ov.classList.contains('active'))render();markRcpTable()});}}
+      settings.pickupLateDays=n;try{await saveSettings();toast('✓ حُفظ: '+n+' يوم')}catch(e){toast('لم يُحفظ — تأكد من الإنترنت')}renderLatePanel();if(ov.classList.contains('active'))render();markRcpTable()});}}
   // ---- ربط حالة الطلبية بحالة العمل بالوصل/الـ Facture (المعرض) ----
   async function setJobStatus(id,v){const now=Date.now(),dates=x=>({...(MADE.has(v)&&!x.doneAt?{doneAt:now}:{}),...(v==='جاهزة للاستلام'&&!x.notifiedAt?{notifiedAt:now}:{}),...(v==='تم التسليم'?{deliveredAt:now}:{})});
     const ok=await osave(a=>a.map(x=>x.id===id?stamp({...x,...dates(x),status:v,seen:{...(x.seen||{}),[ME]:now}},'الحالة: '+v):x));
@@ -8752,8 +8752,8 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
         const done=jm.filter(j=>['تم التنفيذ','جاهزة للاستلام','تم التسليم'].includes(j.status)).length,late=js.filter(j=>j.due&&!['تم التنفيذ','جاهزة للاستلام','تم التسليم'].includes(j.status)&&new Date(j.due+'T23:59')<Date.now()).length;
         const card=(t,v,c)=>`<div style="background:var(--marble-2,#f5ecdd);border-radius:10px;padding:10px 12px"><div style="font-size:12px;color:var(--text-dim)">${t}</div><div style="font-weight:800;font-size:17px;${c?'color:'+c:''}">${v}</div></div>`;
         pn.querySelector('[data-o]').innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">
-          ${card('عدد الوصولات',rs.length)}${card('مجموع الشغل',F(tot))}${card('المقبوض ب'+P,F(paid),'#1F8F55')}${card('الباقي على وصولات '+P,F(rem),'#A6453D')}${card('المصاريف',F(ex),'#A6453D')}${card('العمولة ('+pctLabel(cp)+'%)',F(com),'#A6453D')}${card('الصافي (المقبوض − العمولة − المصاريف)',F(paid-com-ex),(paid-com-ex)<0?'#A6453D':'')}${card('طلبيات '+P,jm.length+' (منفّذة '+done+')')}${card('طلبيات متأخرة الآن',late,late?'#C0392B':'')}</div>
-          ${top.length?`<div style="margin-top:10px;font-size:13px"><b>أكتر المنتجات مبيعاً (الكمية):</b> ${top.map(t=>esc(t.name)+' ('+tsQtyText(t)+')').join(' · ')}</div>`:''}`;};
+          ${card('عدد الوصولات',rs.length)}${card('مجموع العمل',F(tot))}${card('المقبوض ب'+P,F(paid),'#1F8F55')}${card('الباقي على وصولات '+P,F(rem),'#A6453D')}${card('المصاريف',F(ex),'#A6453D')}${card('العمولة ('+pctLabel(cp)+'%)',F(com),'#A6453D')}${card('الصافي (المقبوض − العمولة − المصاريف)',F(paid-com-ex),(paid-com-ex)<0?'#A6453D':'')}${card('طلبيات '+P,jm.length+' (منفّذة '+done+')')}${card('طلبيات متأخرة الآن',late,late?'#C0392B':'')}</div>
+          ${top.length?`<div style="margin-top:10px;font-size:13px"><b>أكثر المنتجات مبيعاً (الكمية):</b> ${top.map(t=>esc(t.name)+' ('+tsQtyText(t)+')').join(' · ')}</div>`:''}`;};
       ki.addEventListener('change',build);mi.addEventListener('change',build);
       // طباعة مباشرة من نفس الصفحة (بلا ما تفتح صفحة جديدة): نسخة مخفية عالشاشة وبتبيّن بالطباعة بس
       pn.querySelector('[data-p]').onclick=()=>{build();
@@ -8821,7 +8821,7 @@ window.popBar=function(withPrint,withWa){
 };
 </script>
 <script>
-// ورقة قياس فاضية (متر مربع، 30 سطر) — للتسجيل باليد عالموقع قبل التنفيذ. خانة النتيجة بتضل فاضية
+// ورقة قياس فارغة (متر مربع، 30 سطر) — للتسجيل باليد عالموقع قبل التنفيذ. خانة النتيجة بتضل فاضية
 window.printBlankMeasSheet=function(type){const ml=type==='ml';
   const w=window.open('','_blank');if(!w){if(typeof toast==='function')toast('اسمح بالنوافذ المنبثقة للطباعة');return}
   const name=String(document.title||'').split(' — ')[0];

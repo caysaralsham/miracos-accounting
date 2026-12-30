@@ -298,7 +298,7 @@ test('التقارير: تقرير شهر / 6 أشهر / سنة يحسب الف�
   expect(val(r.m, 'عدد الوصولات')).toBe(1);
   expect(val(r.m, 'المقبوض')).toBe(400);
   expect(val(r.six, 'عدد الوصولات')).toBe(2);       // 05/2026 → 10/2026
-  expect(val(r.six, 'مجموع الشغل')).toBe(3000);
+  expect(val(r.six, 'مجموع العمل')).toBe(3000);
   expect(val(r.y, 'عدد الوصولات')).toBe(3);         // سنة 2026 كاملة
   expect(val(r.y, 'المقبوض')).toBe(3400);
   expect(val(r.y, 'المصاريف')).toBe(150);
@@ -589,7 +589,7 @@ test('تقرير الدفعات المشكوك فيها: بيلقط التكرا
   expect(r.untouched).toBe(true);
   const has = (lvl, name, rx) => r.out.some(x => x.level === lvl && x.name === name && rx.test(x.why));
   expect(has('مؤكد', 'أحمد', /الدفعة نفسها/)).toBe(true);
-  expect(has('مشتبه', 'سمير', /تحوّل للوصل 11/)).toBe(true);
+  expect(has('مشتبه', 'سمير', /حُوّل إلى الوصل 11/)).toBe(true);
   expect(has('مشتبه', 'كريم', /المبلغ نفسه والتاريخ نفسه مرتين/)).toBe(true);
   expect(has('غير مطابق', 'غلط بالباقي', /الباقي المحفوظ/)).toBe(true);
   expect(r.out.some(x => x.name === 'نظيف')).toBe(false);
@@ -1500,11 +1500,11 @@ test('الطلبيات المتأخرة: بلا «خلصت / انبلّغ الز
     const badge = [...document.querySelectorAll('#view-fjobs [data-job="L"] span')].find(s => /لم يستلمها/.test(s.textContent));
     return { late: t('L'), fresh: t('N'), red: badge && getComputedStyle(badge).backgroundColor };
   });
-  expect(r.late).not.toContain('خلصت');
-  expect(r.late).not.toContain('انبلّغ الزبون');
+  expect(r.late).not.toContain('اكتملت');
+  expect(r.late).not.toContain('أُبلغ الزبون');
   expect(r.late).toMatch(/مدة التأخر: \d+ يوم/);
   expect(r.red).toBe('rgb(192, 57, 43)');
-  expect(r.fresh).toContain('خلصت');
+  expect(r.fresh).toContain('اكتملت');
 });
 
 test('طباعة الطلبيات للمعمل: بدون تنفيذ وقيد التنفيذ بس، بورقة وحدة بلا أسعار', async ({ page }) => {
