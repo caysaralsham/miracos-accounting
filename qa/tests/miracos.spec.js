@@ -724,7 +724,7 @@ test('جاهز للتسليم: أزرق بدل «متأخر»، وبعد الم�
   expect(r.readyEarly).toContain('جاهز للتسليم'); expect(r.readyEarly).not.toContain('متأخر');
   expect(r.readyLate).toContain('متأخر 10 يوم'); expect(r.readyLate).toContain('#2D6FA3');
   expect(r.readyAfter).toContain('متأخر 4 يوم');
-  expect(r.deliv).toContain('تم التسليم');
+  expect(r.deliv).toContain('سُلّم');
 });
 
 
@@ -976,7 +976,7 @@ test('الـ Facture بتطلع مع الزبائن والوصولات (TTC)، �
   expect(r.wrapShown).toBe(true); expect(r.fxDelivered).toBe(true);
   expect(r.deliv).toContain('اللجنة الدينية'); expect(r.ddue).toContain('اللجنة الدينية');
   // مسلَّمة وعليها دين (1.000.000) → بتضل بالقائمة الرئيسية لحد ما تتسدّد
-  expect(r.rcpAfter).toContain('اللجنة الدينية'); expect(r.rcpAfter).toContain('عليه دين');
+  expect(r.rcpAfter).toContain('اللجنة الدينية'); expect(r.rcpAfter).toContain('— دين');
   expect(r.fcCancelled).toBe(true);
 });
 
