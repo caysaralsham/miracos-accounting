@@ -15,6 +15,12 @@ html.sawmill-app .app{ display:block !important; }
 html.sawmill-app .main{ margin:0 !important; width:100% !important; max-width:none !important; padding:12px !important; }
 html.sawmill-app #view-sawmill{ display:block !important; }
 html.sawmill-app #cloudBanner, html.sawmill-app .sidebar-toggle, html.sawmill-app .menu-btn, html.sawmill-app .mobile-menu{ display:none !important; }
+/* الهاتف: الصفحة تتحرك صعوداً ونزولاً فقط، والشريط العلوي وحده يتحرك أفقياً */
+@media screen and (max-width:700px){
+  html{ overflow-x:hidden; overscroll-behavior-x:none; }
+  body{ overflow-x:clip; max-width:100vw; touch-action:pan-y pinch-zoom; }
+  .sidebar{ touch-action:pan-x pan-y; overscroll-behavior-x:contain; }
+}
 /* توحيد الشكل بين آيفون وأندرويد */
 html.sawmill-app{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 html.sawmill-app #view-sawmill input, html.sawmill-app #view-sawmill select, html.sawmill-app #view-sawmill textarea, html.sawmill-app #view-sawmill button{ font-family:inherit; font-size:16px; }
@@ -9964,7 +9970,7 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     '.rd-money b{margin-inline-start:6px}',
     '.rd-money .rd-rest b{color:var(--danger)}',
     '.rd-acts{display:flex;flex-wrap:wrap;gap:8px}',
-    '#rdSheet{position:fixed;inset:0;z-index:95;background:rgba(33,38,43,.45);display:flex;align-items:flex-end}',
+    '#rdSheet{position:fixed;inset:0;z-index:95;background:rgba(33,38,43,.45);display:flex;align-items:flex-end;overscroll-behavior:contain;touch-action:pan-y}',
     '#rdSheet .rd-box{width:100%;max-height:85vh;overflow-y:auto;overscroll-behavior:contain;background:var(--marble,#fff);border-radius:18px 18px 0 0;padding:6px 16px calc(18px + env(safe-area-inset-bottom))}',
     '#rdSheet .rd-close{display:block;width:100%;background:none;border:0;padding:8px 0 10px;cursor:pointer}',
     '#rdSheet .rd-close i{display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto}',
@@ -10015,6 +10021,15 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     return first;
   }
 
+  // الرسالة الجاهزة: الاسم ورقم الوصل والمجموع والمدفوع والباقي
+  function waText(r){
+    return ['السلام عليكم ' + (r.name || ''),
+      (r._inv ? 'فاتورة' : 'وصل') + ' رقم ' + (r.no || '—'),
+      'المجموع: ' + fmt(r.total),
+      'المدفوع: ' + fmt((Number(r.total)||0) - (Number(r.remaining)||0)),
+      'الباقي: ' + fmt(r.remaining)].join('\n');
+  }
+
   // محتوى اللوحة. source() ترجع الصف الحالي في الجدول حتى تعمل أزرارها الأصلية (بنفس رسائل التأكيد)
   function build(tr, r, source, before){
     var box = el('div','rd');
@@ -10051,7 +10066,7 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     var num = waNumber(r.phone);
     var wa = el('button','btn btn-sm','واتساب'); wa.type = 'button';
     wa.style.cssText = 'background:#25D366;color:#fff;border-color:#25D366';
-    wa.addEventListener('click', function(){ window.openWA(num.length >= 9 ? num : ''); });
+    wa.addEventListener('click', function(){ window.openWA(num.length >= 9 ? num : '', waText(r)); });
     acts.appendChild(wa);
     box.appendChild(acts);
     return box;
@@ -10065,7 +10080,14 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     document.querySelectorAll('tr.rd-row').forEach(function(x){ x.remove(); });
     document.querySelectorAll('tr.rd-open').forEach(function(x){ x.classList.remove('rd-open'); });
   }
-  function closeSheet(){ var s = document.getElementById('rdSheet'); if(s){ s.remove(); document.body.style.overflow = ''; } }
+  var lockedY = 0;
+  // الآيفون يتجاهل overflow:hidden وحده، لذلك نثبّت جسم الصفحة في مكانه ثم نعيده
+  function lockPage(on){
+    var b = document.body.style;
+    if(on){ lockedY = window.scrollY; b.position = 'fixed'; b.top = -lockedY + 'px'; b.left = '0'; b.right = '0'; b.overflow = 'hidden'; }
+    else { b.position = b.top = b.left = b.right = b.overflow = ''; window.scrollTo(0, lockedY); }
+  }
+  function closeSheet(){ var s = document.getElementById('rdSheet'); if(s){ s.remove(); lockPage(false); } }
   function openPanel(tr, r, wrapId){
     closePanels();
     var row = el('tr','rd-row'), td = el('td','rd-cell'); td.colSpan = tr.cells.length;
@@ -10081,7 +10103,7 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     var id = r && r.id;
     box.appendChild(x); box.appendChild(build(tr, r, function(){ return id ? findRow(wrapId, id) : tr; }, closeSheet));
     sheet.appendChild(box); sheet.addEventListener('click', function(e){ if(e.target===sheet) closeSheet(); });
-    document.body.appendChild(sheet); document.body.style.overflow = 'hidden';
+    document.body.appendChild(sheet); lockPage(true);
   }
 
   // وسم صفوف الوصولات حتى يُفتح الصف بالضغط على أي مكان فيه، وإعادة فتح اللوحة بعد تحديث الجدول

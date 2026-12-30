@@ -668,7 +668,7 @@ test('البيان بجدول الوصولات: الصف يبقى سطراً و�
       const out = { h1, h2, sheet: !!document.getElementById('rdSheet'), text: box.textContent, width: box.getBoundingClientRect().width };
       renderReceiptsTable(); await wait();
       out.kept = !!document.querySelector('#rdSheet .rd, tr.rd-row .rd');
-      const urls = [], real = window.openWA; window.openWA = p => urls.push(p);
+      const urls = [], real = window.openWA; const texts = []; window.openWA = (p, t) => { urls.push(p); texts.push(t); };
       [...document.querySelectorAll('#rdSheet .rd button, tr.rd-row .rd button')].find(b => b.textContent === 'واتساب').click();
       // وصل بلا رقم: الزر يبقى ظاهراً ويفتح واتساب لاختيار المحادثة
       const rec = receipts.find(x => x.id === 'RD1'), saved = rec.phone; rec.phone = '';
@@ -676,7 +676,7 @@ test('البيان بجدول الوصولات: الصف يبقى سطراً و�
       find().querySelector('.details-wrap').click(); await wait();
       [...document.querySelectorAll('#rdSheet .rd button, tr.rd-row .rd button')].find(b => b.textContent === 'واتساب').click();
       rec.phone = saved;
-      window.openWA = real; out.wa = urls[0]; out.noPhone = urls[1];
+      window.openWA = real; out.wa = urls[0]; out.noPhone = urls[1]; out.msg = texts[0];
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
       out.closed = !document.querySelector('#rdSheet, tr.rd-row');
       return out;
@@ -688,6 +688,8 @@ test('البيان بجدول الوصولات: الصف يبقى سطراً و�
     expect(r.kept && r.closed, 'w ' + w).toBe(true);
     expect(r.wa).toBe('213551000000');
     expect(r.noPhone).toBe('');
+    expect(r.msg).toContain('وصل رقم 100');
+    expect(r.msg).toContain('الباقي: 100.000 دج');
   }
 });
 
@@ -1589,4 +1591,29 @@ test('أكبر الزبائن حسب المدفوع: ترتيب وعدد وتج�
   expect(r.rows[1]).toBe('سامر|1');
   expect(r.rows.length).toBe(3);
   expect(r.title).toContain('أكبر الزبائن');
+});
+
+test('الهاتف: لا تمرير أفقي للصفحة، والخلفية ثابتة تحت نافذة التفاصيل ثم تعود لمكانها', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const r = await page.evaluate(async () => {
+    const wait = () => new Promise(res => setTimeout(res, 150));
+    document.getElementById('loginScreen').style.display = 'none';
+    for (let i = 0; i < 30; i++) receipts.push({ id: 'LK' + i, no: 200 + i, name: 'زبون ' + i, date: '2026-12-01', items: [{ qty: 1, desc: 'رخام', price: 1000, amount: 1000 }], total: 1000, remaining: 1000, payments: [] });
+    renderAllViews(); document.querySelector('.nav-item[data-view="customers"]').click(); await wait();
+    const out = { html: getComputedStyle(document.documentElement).overflowX, side: getComputedStyle(document.querySelector('.sidebar')).overflowX };
+    window.scrollTo(0, 900); await wait(); out.y = scrollY;
+    [...document.querySelectorAll('#receiptsTableWrap tbody tr.rd-can')].find(t => t.getBoundingClientRect().top > 100).querySelector('.details-wrap').click(); await wait();
+    out.locked = document.body.style.position;
+    out.bottom = Math.round(document.querySelector('#rdSheet .rd-box').getBoundingClientRect().bottom);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); await wait();
+    out.after = scrollY; out.free = document.body.style.position;
+    return out;
+  });
+  expect(r.html).toBe('hidden');
+  expect(r.side).toBe('auto');
+  expect(r.y).toBeGreaterThan(0);
+  expect(r.locked).toBe('fixed');
+  expect(r.bottom).toBe(844);
+  expect(r.free).toBe('');
+  expect(r.after).toBe(r.y);
 });
