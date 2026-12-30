@@ -384,6 +384,21 @@ if(/[?&]app=sawmill\b/.test(location.search)){ try{ document.getElementById('app
     #invItemsBody td:has(> .inv-it-unit){ flex:0 0 70px; }
     #itemsBody td[colspan], #invItemsBody td[colspan]{ flex:1 1 100%; }
   }
+  /* جوال: صف الدفعة — المبلغ يأخذ أكبر مساحة، والتاريخ وطريقة الدفع بقدر الحاجة */
+  @media screen and (max-width:700px){
+    table.items-editor:has(> #paymentsBody), table.items-editor:has(> #invPaymentsBody){ table-layout:fixed; width:100%; }
+    table.items-editor:has(> #paymentsBody) th, table.items-editor:has(> #invPaymentsBody) th,
+    #paymentsBody td, #invPaymentsBody td{ padding:5px 2px !important; }
+    table.items-editor:has(> #paymentsBody) th:nth-child(1), table.items-editor:has(> #invPaymentsBody) th:nth-child(1){ width:84px !important; }
+    table.items-editor:has(> #paymentsBody) th:nth-child(3), table.items-editor:has(> #invPaymentsBody) th:nth-child(3){ width:64px !important; }
+    table.items-editor:has(> #paymentsBody) th:nth-child(4), table.items-editor:has(> #invPaymentsBody) th:nth-child(4){ width:30px !important; }
+    #paymentsBody input, #paymentsBody select, #invPaymentsBody input, #invPaymentsBody select{ width:100% !important; min-width:0 !important; box-sizing:border-box; height:40px; }
+    #paymentsBody .date-field, #invPaymentsBody .date-field{ font-size:13px !important; padding:4px 3px !important; text-align:center; }
+    #paymentsBody select, #invPaymentsBody select{ font-size:13px !important; padding:4px 3px !important; }
+    #paymentsBody .pm-amount, #invPaymentsBody .inv-pm-amount{ font-size:16px !important; font-weight:700; padding:4px 3px !important; }
+    #paymentsBody .btn, #invPaymentsBody .btn{ padding:4px 0 !important; width:100%; min-width:0; }
+    .modal-foot{ flex-wrap:wrap; padding:12px 14px; }
+  }
   .receipt-view{
     background:#fff; border:1px solid var(--line); border-radius:10px; padding:28px 30px; position:relative;
   }
