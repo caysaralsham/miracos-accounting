@@ -4500,7 +4500,7 @@ function downloadBlob(blob, fileName){
 // رسالة المشاركة: رقم الوصل + طلب تقييم على غوغل + الموقع
 function shareMsg(title){
   let head=String(title||'').split(' — ')[0].trim();head=/#/.test(head)?head.replace(/\s*#\s*/,' رقم '):head.replace(/\s+(\S*\d\S*)$/,' رقم $1');
-  return 'السلام عليكم،\n'+head;
+  return 'السلام عليكم،\n'+head+'\n\nالموقع على الخريطة والكتالوج وصفحاتنا:\nhttps://cesar-alcham.com/links';
 }
 async function blobToPng(blob){
   const url=URL.createObjectURL(blob);
@@ -10066,6 +10066,19 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
     var wa = el('button','btn btn-sm','واتساب'); wa.type = 'button';
     wa.style.cssText = 'background:#25D366;color:#fff;border-color:#25D366';
     wa.addEventListener('click', function(){ window.openWA(num.length >= 9 ? num : '', waText(r)); });
+    // على الهاتف: «مشاركة» ترسل صورة الوصل (يُختار الزبون من واتساب). على الكمبيوتر يبقى «واتساب»
+    if(phone.matches){
+      wa.textContent = 'مشاركة';
+      var sh = wa.cloneNode(true);   // نسخة بلا مستمع فتح المحادثة
+      sh.addEventListener('click', function(){
+        var row = source(); if(before) before();
+        var view = row && [].find.call(row.querySelectorAll('.row-actions button'), function(b){ return /^view/.test(b.getAttribute('onclick') || ''); });
+        if(!view) return;
+        view.click();
+        document.getElementById(r._inv ? 'btnShareInvoice' : 'btnShareReceipt').click();
+      });
+      wa = sh;
+    }
     acts.appendChild(wa);
     box.appendChild(acts);
     return box;

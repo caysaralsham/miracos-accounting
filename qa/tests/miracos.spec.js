@@ -669,12 +669,12 @@ test('البيان بجدول الوصولات: الصف يبقى سطراً و�
       renderReceiptsTable(); await wait();
       out.kept = !!document.querySelector('#rdSheet .rd, tr.rd-row .rd');
       const urls = [], real = window.openWA; const texts = []; window.openWA = (p, t) => { urls.push(p); texts.push(t); };
-      [...document.querySelectorAll('#rdSheet .rd button, tr.rd-row .rd button')].find(b => b.textContent === 'واتساب').click();
+      [...document.querySelectorAll('#rdSheet .rd button, tr.rd-row .rd button')].find(b => b.textContent === 'واتساب')?.click();
       // وصل بلا رقم: الزر يبقى ظاهراً ويفتح واتساب لاختيار المحادثة
       const rec = receipts.find(x => x.id === 'RD1'), saved = rec.phone; rec.phone = '';
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); renderReceiptsTable(); await wait();
       find().querySelector('.details-wrap').click(); await wait();
-      [...document.querySelectorAll('#rdSheet .rd button, tr.rd-row .rd button')].find(b => b.textContent === 'واتساب').click();
+      [...document.querySelectorAll('#rdSheet .rd button, tr.rd-row .rd button')].find(b => b.textContent === 'واتساب')?.click();
       rec.phone = saved;
       window.openWA = real; out.wa = urls[0]; out.noPhone = urls[1]; out.msg = texts[0];
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
@@ -686,10 +686,12 @@ test('البيان بجدول الوصولات: الصف يبقى سطراً و�
     expect(r.width, 'w ' + w).toBeGreaterThan(w <= 700 ? 340 : 700);
     expect(r.text).toContain('المدفوع75.000 دج');
     expect(r.kept && r.closed, 'w ' + w).toBe(true);
-    expect(r.wa).toBe('213551000000');
-    expect(r.noPhone).toBe('');
-    expect(r.msg).toContain('وصل رقم 100');
-    expect(r.msg).toContain('الباقي: 100.000 دج');
+    if (w > 700) {
+      expect(r.wa).toBe('213551000000');
+      expect(r.noPhone).toBe('');
+      expect(r.msg).toContain('وصل رقم 100');
+      expect(r.msg).toContain('الباقي: 100.000 دج');
+    }
   }
 });
 
@@ -1616,4 +1618,23 @@ test('الهاتف: لا تمرير أفقي للصفحة، والخلفية ث�
   expect(r.bottom).toBe(844);
   expect(r.free).toBe('');
   expect(r.after).toBe(r.y);
+});
+
+test('الهاتف: زر «مشاركة» في تفاصيل الوصل يفتح الإرسال، والرسالة فيها رابط صفحة الروابط', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const r = await page.evaluate(async () => {
+    const wait = () => new Promise(res => setTimeout(res, 150));
+    document.getElementById('loginScreen').style.display = 'none';
+    receipts.push({ id: 'SH1', no: 46, name: 'زبون مشاركة', date: '2026-12-01', items: [{ qty: 1, desc: 'رخام', price: 1000, amount: 1000 }], total: 1000, remaining: 1000, payments: [] });
+    renderAllViews(); document.querySelector('.nav-item[data-view="customers"]').click(); await wait();
+    [...document.querySelectorAll('#receiptsTableWrap tbody tr.rd-can')].find(t => t.textContent.includes('زبون مشاركة')).querySelector('.details-wrap').click(); await wait();
+    const names = [...document.querySelectorAll('#rdSheet .rd-acts button')].map(b => b.textContent);
+    [...document.querySelectorAll('#rdSheet .rd-acts button')].find(b => b.textContent === 'مشاركة').click(); await wait();
+    return { names, sheet: !!document.getElementById('rdSheet'), chooser: !!document.getElementById('shareChoiceOverlay'), id: currentViewedReceiptId, msg: shareMsg('وصل #46') };
+  });
+  expect(r.names).not.toContain('واتساب');
+  expect(r.sheet).toBe(false);
+  expect(r.chooser).toBe(true);
+  expect(r.id).toBe('SH1');
+  expect(r.msg).toBe('السلام عليكم،\nوصل رقم 46\n\nالموقع على الخريطة والكتالوج وصفحاتنا:\nhttps://cesar-alcham.com/links');
 });
