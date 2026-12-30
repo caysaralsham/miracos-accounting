@@ -10047,12 +10047,12 @@ document.addEventListener('click',function(e){var h=e.target.closest&&e.target.c
       n.addEventListener('click', function(){ var row = source(); if(before) before(); var o = row && row.querySelectorAll('.row-actions button')[i]; if(o) o.click(); });
       acts.appendChild(n);
     });
-    if(r.phone && waNumber(r.phone).length >= 9){
-      var wa = el('button','btn btn-sm','واتساب'); wa.type = 'button';
-      wa.style.cssText = 'background:#25D366;color:#fff;border-color:#25D366';
-      wa.addEventListener('click', function(){ window.openWA(waNumber(r.phone)); });   // يفتح تطبيق واتساب مباشرة، مثل بقية البرنامج
-      acts.appendChild(wa);
-    }
+    // الزر يظهر دائماً: مع رقم صالح يفتح محادثة الزبون فوراً، ومن دونه يفتح واتساب لاختيار المحادثة
+    var num = waNumber(r.phone);
+    var wa = el('button','btn btn-sm','واتساب'); wa.type = 'button';
+    wa.style.cssText = 'background:#25D366;color:#fff;border-color:#25D366';
+    wa.addEventListener('click', function(){ window.openWA(num.length >= 9 ? num : ''); });
+    acts.appendChild(wa);
     box.appendChild(acts);
     return box;
   }

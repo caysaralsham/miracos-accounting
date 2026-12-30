@@ -670,7 +670,13 @@ test('البيان بجدول الوصولات: الصف يبقى سطراً و�
       out.kept = !!document.querySelector('#rdSheet .rd, tr.rd-row .rd');
       const urls = [], real = window.openWA; window.openWA = p => urls.push(p);
       [...document.querySelectorAll('#rdSheet .rd button, tr.rd-row .rd button')].find(b => b.textContent === 'واتساب').click();
-      window.openWA = real; out.wa = urls[0];
+      // وصل بلا رقم: الزر يبقى ظاهراً ويفتح واتساب لاختيار المحادثة
+      const rec = receipts.find(x => x.id === 'RD1'), saved = rec.phone; rec.phone = '';
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); renderReceiptsTable(); await wait();
+      find().querySelector('.details-wrap').click(); await wait();
+      [...document.querySelectorAll('#rdSheet .rd button, tr.rd-row .rd button')].find(b => b.textContent === 'واتساب').click();
+      rec.phone = saved;
+      window.openWA = real; out.wa = urls[0]; out.noPhone = urls[1];
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
       out.closed = !document.querySelector('#rdSheet, tr.rd-row');
       return out;
@@ -681,6 +687,7 @@ test('البيان بجدول الوصولات: الصف يبقى سطراً و�
     expect(r.text).toContain('المدفوع75.000 دج');
     expect(r.kept && r.closed, 'w ' + w).toBe(true);
     expect(r.wa).toBe('213551000000');
+    expect(r.noPhone).toBe('');
   }
 });
 
