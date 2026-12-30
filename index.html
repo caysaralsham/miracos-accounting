@@ -3429,6 +3429,11 @@ const PAYMENT_METHODS = ['نقدي','تحويل بنكي','شيك','أخرى'];
 function paymentMethodOptions(selected){
   return PAYMENT_METHODS.map(m=>`<option value="${m}" ${m===selected?'selected':''}>${m}</option>`).join('');
 }
+// مبلغ الدفعة: المجموع والباقي يتحدثان عند الانتهاء من الحقل (خروج أو Enter)، لا أثناء الكتابة
+function onAmountDone(el, recalc){
+  el.addEventListener('blur', recalc);
+  el.addEventListener('keydown', e=>{ if(e.key==='Enter') recalc(); });
+}
 function newPaymentRow(payment){
   payment = payment || {date: localDate(), amount:'', method:'نقدي'};
   if(!payment.id) payment.id = uid();
@@ -3444,7 +3449,7 @@ function newPaymentRow(payment){
   `;
   try{ const _cl = yearClosings(), _pi = payPeriodIdx(payment); if(_cl.length && _pi < _cl.length){ const _t = document.createElement('div'); _t.style.cssText = 'font-size:11px;color:var(--text-dim);margin-top:2px'; _t.textContent = 'دفعة سابقة — سنة ' + _cl[_pi].label; row.querySelector('td').appendChild(_t); } }catch(e){}
   document.getElementById('paymentsBody').appendChild(row);
-  row.querySelector('.pm-amount').addEventListener('input', recalcTotals);
+  onAmountDone(row.querySelector('.pm-amount'), recalcTotals);
   row.querySelector('.pm-date').addEventListener('input', recalcTotals);
   row.querySelector('.pm-remove').addEventListener('click', ()=>{ row.remove(); recalcTotals(); });
 }
@@ -4729,7 +4734,7 @@ function newInvoicePaymentRow(payment){
     <td><button class="btn btn-ghost btn-sm inv-pm-remove">✕</button></td>
   `;
   document.getElementById('invPaymentsBody').appendChild(row);
-  row.querySelector('.inv-pm-amount').addEventListener('input', recalcInvoiceTotals);
+  onAmountDone(row.querySelector('.inv-pm-amount'), recalcInvoiceTotals);
   row.querySelector('.inv-pm-date').addEventListener('input', recalcInvoiceTotals);
   row.querySelector('.inv-pm-remove').addEventListener('click', ()=>{ row.remove(); recalcInvoiceTotals(); });
 }
