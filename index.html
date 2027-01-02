@@ -367,6 +367,16 @@ if(/[?&]app=sawmill\b/.test(location.search)){ try{ document.getElementById('app
 
   .items-editor th, .items-editor td{padding:6px;}
   .items-editor input{padding:7px 8px; font-size:13px;}
+  .items-editor .qty-td{position:relative;}
+  .items-editor .qty-td > input{text-align:right;}
+  .qty-sp{display:none;}
+  @media (hover:hover) and (pointer:fine) and (min-width:701px){
+    .items-editor .qty-td > input{padding-left:22px;}
+    .qty-sp{position:absolute; left:8px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; opacity:.55;}
+    .qty-td:hover .qty-sp, .qty-td:focus-within .qty-sp{opacity:1;}
+    .qty-sp button{all:unset; cursor:pointer; width:16px; height:12px; line-height:12px; text-align:center; font-size:8px; color:var(--text-dim);}
+    .qty-sp button:hover{color:var(--brass-deep);}
+  }
   .items-editor .amount-cell{font-weight:700; color:var(--brass-deep);}
   .totals-box{margin-top:14px; background:var(--marble-2); border-radius:9px; padding:14px 16px;}
   .totals-row{display:flex; justify-content:space-between; padding:5px 0; font-size:13.5px;}
@@ -3256,7 +3266,7 @@ function newItemRow(item){
   item = item || {qty:'', desc:'', price:''};
   const row = document.createElement('tr');
   row.innerHTML = `
-    <td><input type="number" class="it-qty" value="${item.qty}" min="0" step="0.01" placeholder="العدد"></td>
+    <td class="qty-td"><input type="text" inputmode="decimal" autocomplete="off" dir="ltr" class="it-qty" value="${item.qty}" placeholder="العدد"><span class="qty-sp" aria-hidden="true"><button type="button" tabindex="-1" data-step="1">▲</button><button type="button" tabindex="-1" data-step="-1">▼</button></span></td>
     <td class="desc-td"><textarea class="it-desc desc-grow" rows="1">${escHtmlText(item.desc||'')}</textarea>${drawsHtml(item.draws)}</td>
     <td><input type="text" inputmode="decimal" autocomplete="off" class="it-price" value="${item.price||''}" placeholder="السعر"></td>
     <td class="amount-cell it-amount">0 دج</td>
@@ -3268,7 +3278,7 @@ function newItemRow(item){
   if(item.md) row.dataset.md = String(item.md);
   document.getElementById('itemsBody').appendChild(row);
   requestAnimationFrame(()=>autoGrow(row.querySelector('.it-desc')));
-  const qty = row.querySelector('.it-qty');
+  const qty = wireQtyField(row.querySelector('.it-qty'));
   const price = row.querySelector('.it-price');
   const amount = row.querySelector('.it-amount');
   const recalc = ()=>{
@@ -3294,6 +3304,56 @@ function cleanMeasDecimal(value){
   if(digits.length === 0) return '';
   if(digits[0] === '0' && digits.length > 1) return '0.' + digits.slice(1);
   return digits;
+}
+
+// خانة العدد: ".45" و "045" تصبح 0.45 فوراً، و "45." تُحسب 0.45 وتُكتب كذلك عند الخروج من الخانة (حتى يبقى 45.5 ممكناً)
+const QTY_RAW = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+function cleanQty(v){
+  let s = String(v==null ? '' : v);
+  if(window.latinDigits) s = window.latinDigits(s, true);
+  if(s.includes('.')) s = s.replace(/[,،]/g, '');
+  return cleanMeasDecimal(s);
+}
+function finalQty(v){
+  const s = cleanQty(v);
+  if(!s.endsWith('.')) return s;
+  const n = s.slice(0, -1);
+  return Number(n) ? '0.' + n : '0';
+}
+function wireQtyField(el){
+  const show = v=>QTY_RAW.set.call(el, v), shown = ()=>QTY_RAW.get.call(el);
+  // القيمة المقروءة مصحّحة دائماً، فالحساب والحفظ صحيحان حتى قبل الخروج من الخانة
+  Object.defineProperty(el, 'value', {configurable:true, get:()=>finalQty(shown()), set:v=>show(finalQty(v))});
+  show(finalQty(shown()));
+  el.addEventListener('input', ()=>{
+    const v = shown(), c = cleanQty(v);
+    if(c === v) return;
+    const fromEnd = v.length - (el.selectionStart==null ? v.length : el.selectionStart);
+    show(c);
+    try{ const p = Math.max(0, c.length - fromEnd); el.setSelectionRange(p, p); }catch(e){}
+  });
+  el.addEventListener('blur', ()=>{ const c = finalQty(shown()); if(c !== shown()) show(c); });
+  const step = dir=>{
+    el.value = Math.max(0, Number(((Number(el.value)||0) + dir*0.01).toFixed(4)));
+    el.dispatchEvent(new Event('input', {bubbles:true}));
+  };
+  el.addEventListener('keydown', e=>{
+    if(e.key==='ArrowUp' || e.key==='ArrowDown'){ e.preventDefault(); step(e.key==='ArrowUp' ? 1 : -1); }
+  });
+  const sp = el.nextElementSibling;
+  if(sp && sp.classList.contains('qty-sp')){
+    let t = null;
+    const stop = ()=>{ clearTimeout(t); clearInterval(t); t = null; };
+    sp.addEventListener('pointerdown', e=>{
+      const b = e.target.closest('[data-step]'); if(!b || e.button) return;
+      e.preventDefault(); stop(); el.focus();
+      const dir = Number(b.dataset.step); step(dir);
+      t = setTimeout(()=>{ t = setInterval(()=>{ if(el.isConnected) step(dir); else stop(); }, 60); }, 400);
+      window.addEventListener('pointerup', stop, {once:true}); window.addEventListener('pointercancel', stop, {once:true});
+    });
+    sp.addEventListener('pointerleave', stop);
+  }
+  return el;
 }
 
 // خانات القياس تحت سطر البند (بالوصل والفاتورة): تنظيف الأرقام + تنقل يمين/يسار بالأسهم متل الحاسبة
@@ -3459,7 +3519,13 @@ function newPaymentRow(payment){
 }
 // «إضافة دفعة»: بيروح دغري على خانة المبلغ تبع الدفعة الجديدة
 function focusNewPayment(bodyId,cls){const b=document.getElementById(bodyId).lastElementChild,a=b&&b.querySelector(cls);if(a){a.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>a.focus(),60)}}
-document.getElementById('btnAddPaymentRow').addEventListener('click', ()=>{newPaymentRow();focusNewPayment('paymentsBody','.pm-amount')});
+// سطر دفعة فارغ جاهز للكتابة دائماً (لا يُحفظ ولا يُحسب إذا بقي بلا مبلغ)، ولا يتكرر إذا كان موجوداً
+function ensureEmptyPayment(bodyId, cls, addRow){
+  const b = document.getElementById(bodyId);
+  const empty = [...b.children].find(r=>{ const a = r.querySelector(cls); return a && !a.value.trim(); });
+  if(empty) b.appendChild(empty); else addRow();
+}
+document.getElementById('btnAddPaymentRow').addEventListener('click', ()=>{ensureEmptyPayment('paymentsBody','.pm-amount',newPaymentRow);focusNewPayment('paymentsBody','.pm-amount')});
 document.getElementById('btnAddItemRow').addEventListener('click', ()=>newItemRow());
 document.getElementById('rcpDiscount').addEventListener('input', recalcTotals);
 
@@ -3653,6 +3719,7 @@ function openReceiptModal(receipt){
     newItemRow();
     receiptMeasTables = [];
   }
+  ensureEmptyPayment('paymentsBody', '.pm-amount', newPaymentRow);
   renderReceiptMeasTables();
   recalcTotals();
   document.getElementById('rcpDelivered').checked = !!(receipt && receipt.delivered);
@@ -4610,7 +4677,7 @@ function newInvoiceItemRow(item){
   item = item || {qty:'', desc:'', unit:'', price:''};
   const row = document.createElement('tr');
   row.innerHTML = `
-    <td><input type="number" class="inv-it-qty" value="${item.qty}" min="0" step="0.01" placeholder="العدد"></td>
+    <td class="qty-td"><input type="text" inputmode="decimal" autocomplete="off" dir="ltr" class="inv-it-qty" value="${item.qty}" placeholder="العدد"><span class="qty-sp" aria-hidden="true"><button type="button" tabindex="-1" data-step="1">▲</button><button type="button" tabindex="-1" data-step="-1">▼</button></span></td>
     <td class="desc-td"><textarea class="inv-it-desc desc-grow" rows="1">${escHtmlText(item.desc||'')}</textarea>${drawsHtml(item.draws)}</td>
     <td><input type="text" class="inv-it-unit" list="unitOptions" value="${(item.unit||'').replace(/"/g,'&quot;')}" placeholder="الوحدة"></td>
     <td><input type="text" inputmode="decimal" autocomplete="off" class="inv-it-price" value="${item.price||''}" placeholder="السعر"></td>
@@ -4623,7 +4690,7 @@ function newInvoiceItemRow(item){
   if(item.md) row.dataset.md = String(item.md);
   document.getElementById('invItemsBody').appendChild(row);
   requestAnimationFrame(()=>autoGrow(row.querySelector('.inv-it-desc')));
-  const qty = row.querySelector('.inv-it-qty');
+  const qty = wireQtyField(row.querySelector('.inv-it-qty'));
   const price = row.querySelector('.inv-it-price');
   const amount = row.querySelector('.inv-it-amount');
   const recalc = ()=>{
@@ -4743,7 +4810,7 @@ function newInvoicePaymentRow(payment){
   row.querySelector('.inv-pm-remove').addEventListener('click', ()=>{ row.remove(); recalcInvoiceTotals(); });
 }
 document.getElementById('btnAddInvoiceItemRow').addEventListener('click', ()=>newInvoiceItemRow());
-document.getElementById('btnAddInvoicePaymentRow').addEventListener('click', ()=>{newInvoicePaymentRow();focusNewPayment('invPaymentsBody','.inv-pm-amount')});
+document.getElementById('btnAddInvoicePaymentRow').addEventListener('click', ()=>{ensureEmptyPayment('invPaymentsBody','.inv-pm-amount',newInvoicePaymentRow);focusNewPayment('invPaymentsBody','.inv-pm-amount')});
 
 // الرقم = أكبر رقم انستعمل لهالنوع بهالسنة + 1 (من المستندات الموجودة ومن عدّاد محفوظ)
 // هيك حذف فاتورة ما بيرجّع رقمها لفاتورة تانية، والترقيم بيبلّش من 001 كل سنة جديدة
@@ -4846,6 +4913,7 @@ function openInvoiceModal(invoice){
     document.getElementById('invNote').value = '';
     newInvoiceItemRow();
   }
+  ensureEmptyPayment('invPaymentsBody', '.inv-pm-amount', newInvoicePaymentRow);
   updateInvNoLabel();
   recalcInvoiceTotals();
   fillWorkSelect('invWorkStatus','invReady','invDelivered','invWorkOrderNote', invoice && invoice.id ? factureAsRow(invoice) : null);
@@ -8422,7 +8490,7 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
         const g=id=>{const el=document.getElementById(id);return el?el.value.trim():''};
         const cust=k==='rcp'?{name:g('rcpName'),phone:g('rcpPhone'),addr:g('rcpAddress')}:{name:g('invClientName'),phone:g('invClientPhone'),addr:g('invClientAddress')};
         const body=document.getElementById(k==='rcp'?'itemsBody':'invItemsBody');
-        const items=[...body.querySelectorAll('tr')].map(r=>({qty:(r.querySelector('input[type=number]')||{}).value||'',desc:((r.querySelector('textarea')||{}).value||'').trim(),unit:(r.querySelector('.inv-it-unit')||{}).value||'',...(r.dataset.draws?{draws:JSON.parse(r.dataset.draws)}:{}),...(r.dataset.measType?{measType:r.dataset.measType}:{})})).filter(x=>x.desc||x.draws);
+        const items=[...body.querySelectorAll('tr')].map(r=>({qty:(r.querySelector('.it-qty,.inv-it-qty')||{}).value||'',desc:((r.querySelector('textarea')||{}).value||'').trim(),unit:(r.querySelector('.inv-it-unit')||{}).value||'',...(r.dataset.draws?{draws:JSON.parse(r.dataset.draws)}:{}),...(r.dataset.measType?{measType:r.dataset.measType}:{})})).filter(x=>x.desc||x.draws);
         if(!cust.name&&!items.length){toast('اكتب الزبون والبنود أول');return}
         b.disabled=true;
         try{const draw=await persist(k);const prodPhotos=await window.__phCurrent(k);
